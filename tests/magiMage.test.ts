@@ -130,13 +130,13 @@ describe('마기법사 카드 풀', () => {
       expect(ok, s.id).toBe(s.school === 'baekon' || s.school === 'hwigang');
     }
   });
-  it('전직 후: 모든 직업의 스킬(숙련 제외)', () => {
-    for (const s of S.skills) expect(skillAllowed(s, mage, 'baekon'), s.id).toBe(s.kind !== 'mastery');
+  it('전직 후: 마기법사 스킬만(백온·휘강 둘 다)', () => {
+    for (const s of S.skills) expect(skillAllowed(s, mage, 'baekon'), s.id).toBe(s.job === 'magiMage');
     const seen = new Set<string>();
     for (let seed = 0; seed < 80; seed++) {
       for (const c of drawSkillCards(new Rng(seed), emptyLoadout(S.activeSlots), S, gameData.cards, (id) => skillAllowed(findSkill(S, id), mage, 'hwigang'))) seen.add(findSkill(S, c.skillId).job);
     }
-    expect([...seen].sort()).toEqual(['magiMage', 'magiScholar', 'warrior']);
+    expect([...seen]).toEqual(['magiMage']);
   });
   it('마기학자·전사 카드 풀은 그대로', () => {
     expect(skillAllowed(findSkill(S, 'fireWall'), scholar, null)).toBe(false);

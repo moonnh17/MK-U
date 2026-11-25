@@ -143,7 +143,7 @@
     },
     {
       "id": "aviorStaff", "codexNo": 11, "flavor": "codex.itemFlavor.aviorStaff", "nameKey": "weapon.aviorStaff", "category": "staff", "grade": "unique", "classes": ["homing"], "tags": ["magic", "ranged"],
-      "baseDamage": 6, "fireIntervalSec": 0.25, "energyCost": 1, "pattern": { "kind": "homing", "turnRate": 5 },
+      "baseDamage": 5, "fireIntervalSec": 0.25, "energyCost": 1, "pattern": { "kind": "homing", "turnRate": 5 },
       "signature": { "every": 5, "kind": "laser", "nameKey": "weapon.sig.aviorStaff", "damageMul": 2.5, "length": 240, "width": 8 },
       "qSkill": { "kind": "purifyingFlame", "nameKey": "weapon.q.purifyingFlame", "descKey": "weapon.q.purifyingFlame.desc", "cooldownSec": 14, "durationSec": 2, "volleySec": 0.25, "laserEverySec": 0.06, "lanes": 3, "jitterDeg": 2, "beamLength": 230, "beamWidth": 6, "beamDamageMul": 0.45, "flameRadius": 64, "flameDamageMul": 0.6, "burnStacks": 1, "color": "#c9b8ff", "flame": { "spriteKey": "fx_w_flame", "color": "#c9b8ff", "size": 14 } },
       "projectileSpeed": 260, "range": 300, "cutsProjectiles": false, "droppable": true,
@@ -180,7 +180,7 @@
     },
     {
       "id": "alGulBlade", "codexNo": 15, "flavor": "codex.itemFlavor.alGulBlade", "nameKey": "weapon.alGulBlade", "category": "blade", "fxColor": "#d8f0ff", "grade": "unique", "classes": ["slash"], "tags": ["physical", "melee"],
-      "baseDamage": 18, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 120, "radius": 53 },
+      "baseDamage": 12, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 120, "radius": 53 },
       "critChance": 0.3,
       "equipBonus": { "bossDamage": 0.2 },
       "signature": { "every": 3, "kind": "bigSmash", "damageMul": 3, "radiusMul": 1.6, "nameKey": "weapon.sig.alGulBlade", "sparks": { "streaks": 22, "dots": 26, "color": "#ffffff", "lifeSec": 0.45, "speed": [60, 150] } },
@@ -210,7 +210,7 @@
     },
     {
       "id": "algiebaSling", "codexNo": 19, "sfx": "shotBow", "nameKey": "weapon.algiebaSling", "abilityNameKey": "weapon.ability.algiebaSling", "category": "gun", "grade": "unique", "classes": ["single"], "tags": ["tech", "ranged"],
-      "baseDamage": 16, "fireIntervalSec": 0.7, "energyCost": 2, "pattern": { "kind": "single" },
+      "baseDamage": 13, "fireIntervalSec": 0.7, "energyCost": 2, "pattern": { "kind": "single" },
       "critChance": 1,
       "ricochet": { "bounces": 3, "range": 160 },
       "projectileSpeed": 480, "range": 360, "cutsProjectiles": false, "droppable": true,
@@ -218,7 +218,7 @@
     },
     {
       "id": "nekkarCleaver", "codexNo": 20, "fxColor": "#e8343a", "nameKey": "weapon.nekkarCleaver", "abilityNameKey": "weapon.ability.nekkarCleaver", "category": "blade", "grade": "unique", "classes": ["slash"], "tags": ["physical", "melee", "bleed"],
-      "baseDamage": 5, "fireIntervalSec": 0.2, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 100, "radius": 43 },
+      "baseDamage": 4, "fireIntervalSec": 0.2, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 100, "radius": 43 },
       "bleed": { "base": 5, "stacks": 1 },
       "projectileSpeed": 0, "range": 43, "cutsProjectiles": true, "droppable": true,
       "spriteKey": "weapon_nekkar_cleaver", "color": "#a03a3a", "size": 9
@@ -344,7 +344,7 @@
         "phaseSec": 2,
         "primary": { "rateMul": 3, "damageMul": 0.5, "speedMul": 1.8, "pierce": 0, "ghost": false, "hitSize": 4, "shot": { "spriteKey": "fx_mintaka_bolt", "color": "#bfe6ff", "size": 11 }, "look": { "spriteKey": "weapon_mintaka_primary", "color": "#4a8aff", "size": 12 } },
         "eclipse": { "rateMul": 0.5, "damageMul": 3, "speedMul": 0.5, "pierce": 99, "ghost": true, "hitSize": 10, "shot": { "spriteKey": "fx_mintaka_gravity", "color": "#3a6aff", "size": 15 }, "look": { "spriteKey": "weapon_mintaka_eclipse", "color": "#2a3a8a", "size": 12 } },
-        "align": { "rateMul": 3, "damageMul": 3, "speedMul": 1.2, "pierce": 99, "ghost": true, "hitSize": 12, "shot": { "spriteKey": "fx_mintaka_align", "color": "#e0f4ff", "size": 19 }, "look": { "spriteKey": "weapon_mintaka_align", "color": "#6a9aff", "size": 12 }, "sec": 3, "cooldownSec": 10, "burst": { "spriteKey": "fx_mintaka_burst", "color": "#9ad8ff", "size": 90 }, "color": "#9ad8ff" }
+        "align": { "rateMul": 3, "damageMul": 3, "speedMul": 1.2, "pierce": 99, "ghost": true, "hitSize": 12, "shot": { "spriteKey": "fx_mintaka_align", "color": "#e0f4ff", "size": 19 }, "look": { "spriteKey": "weapon_mintaka_align", "color": "#6a9aff", "size": 12 }, "sec": 1.5, "cooldownSec": 10, "burst": { "spriteKey": "fx_mintaka_burst", "color": "#9ad8ff", "size": 90 }, "color": "#9ad8ff" }
       },
       "projectileSpeed": 300, "range": 300, "cutsProjectiles": false, "droppable": true,
       "spriteKey": "weapon_mintaka_primary", "color": "#4a8aff", "size": 12
@@ -390,8 +390,8 @@
     },
     {
       "id": "denebolaWhipSword", "codexNo": 40, "flavor": "codex.itemFlavor.denebolaWhipSword", "nameKey": "weapon.denebolaWhipSword", "category": "blade", "fxColor": "#5ad0ff", "critChance": 0.2, "grade": "unique", "classes": ["slash"], "tags": ["tech", "melee"],
-      "baseDamage": 14, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 140, "radius": 64 },
-      "meleeShot": { "damageMul": 0.35, "speed": 300, "range": 170, "energyCost": 2, "color": "#5ad0ff", "pellets": 5, "spreadDeg": 40, "tags": ["tech", "ranged"], "shot": { "spriteKey": "proj_denebola_shard", "color": "#5ad0ff", "size": 9 } },
+      "baseDamage": 12, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 140, "radius": 64 },
+      "meleeShot": { "damageMul": 0.2, "speed": 300, "range": 170, "energyCost": 2, "color": "#5ad0ff", "pellets": 5, "spreadDeg": 40, "tags": ["tech", "ranged"], "shot": { "spriteKey": "proj_denebola_shard", "color": "#5ad0ff", "size": 9 } },
       "whip": { "sprite": { "spriteKey": "fx_denebola_whip", "color": "#5ad0ff", "size": 64 } },
       "qSkill": { "kind": "variableControl", "nameKey": "weapon.q.variableControl", "descKey": "weapon.q.variableControl.desc", "cooldownSec": 14, "school": "hectar", "range": 170, "targets": 3, "bindSec": 3, "bossBindSec": 2, "barrageEverySec": 0.05, "barrageDamageMul": 0.3, "barrageSpeed": 360, "color": "#5ad0ff",
         "shot": { "spriteKey": "proj_denebola_shard", "color": "#5ad0ff", "size": 9 } },
