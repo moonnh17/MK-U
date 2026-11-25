@@ -736,7 +736,11 @@ for (const st of ['primary', 'align', 'eclipse']) userWhite(`weapon_mintaka_${st
   const sheetIm = knockWhite(k.read(path.join(__dirname, 'art-src/weapons/soul_sheet.png')));
   sprites.fx_soul_burst = sheet('fx_soul_burst', [k.crop(sheetIm, 714, 553, 658, 217)], 44, { alphaCut: 0.25 });
 }
-function userWeapon(key, file, { rotate = 0, flip = false, fit, gripX, black = 40, dim }) {
+/**
+ * holes: 가장자리와 이어지지 않아 남은 배경 칸(활시위 안쪽 등)의 씨앗 좌표(원본 기준).
+ * 아주 어두운 곳(36 미만)만 따라 퍼진 뒤 black 미만 테두리로 12px까지만 넓혀, 몸통 그림자로 새지 않게 한다.
+ */
+function userWeapon(key, file, { rotate = 0, flip = false, fit, gripX, black = 40, dim, holes = [] }) {
   let im = k.read(path.join(__dirname, 'art-src/weapons', file));
   const seen = new Uint8Array(im.w * im.h);
   const stack = [];
@@ -753,6 +757,29 @@ function userWeapon(key, file, { rotate = 0, flip = false, fit, gripX, black = 4
     if (x < im.w - 1) stack.push(p + 1);
     if (p >= im.w) stack.push(p - im.w);
     if (p < im.w * (im.h - 1)) stack.push(p + im.w);
+  }
+  if (holes.length) {
+    const w = im.w, h = im.h;
+    const lum = (p) => Math.max(im.px[p * 4], im.px[p * 4 + 1], im.px[p * 4 + 2]);
+    const near = (p) => { const x = p % w; return [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < w * (h - 1) ? p + w : -1]; };
+    const hole = new Uint8Array(w * h);
+    let front = [];
+    for (const [sx, sy] of holes) {
+      const st = [sy * w + sx];
+      while (st.length) {
+        const p = st.pop();
+        if (hole[p] || lum(p) >= 36) continue;
+        hole[p] = 1;
+        front.push(p);
+        for (const q of near(p)) if (q >= 0) st.push(q);
+      }
+    }
+    for (let i = 0; i < 12; i++) {
+      const next = [];
+      for (const p of front) for (const q of near(p)) if (q >= 0 && !hole[q] && lum(q) < black) { hole[q] = 1; next.push(q); }
+      front = next;
+    }
+    for (let p = 0; p < w * h; p++) if (hole[p]) im.px[p * 4 + 3] = 0;
   }
   if (flip) im = k.flipX(im);
   if (rotate) im = k.rotate(im, rotate);
@@ -773,7 +800,8 @@ userWeapon('weapon_hwan_remnant', 'hwan_remnant.png', { fit: 32, gripX: 0.25, bl
   // 환국의 잔명 충전 단계 0~5 (무기 위에 작게 띄운다)
   sprites.fx_hwan_gauge = sheet('fx_hwan_gauge', [0, 1, 2, 3, 4, 5].map((i) => w(`hwan_gauge_${i}.png`)), 12, { alphaCut: 0.25 });
 }
-userWeapon('weapon_algieba_sling', 'algieba.png', { flip: true, rotate: -32, fit: 28, gripX: 0.3, black: 46 });
+// 활시위·활대 사이 세 칸은 둘러싸여 배경 지우기가 닿지 않는다
+userWeapon('weapon_algieba_sling', 'algieba.png', { flip: true, rotate: -32, fit: 28, gripX: 0.3, black: 46, holes: [[350, 110], [295, 145], [430, 235]] });
 userWeapon('weapon_argo_banner', 'argo.png', { fit: 40, gripX: 0.2 });
 bigWeapon('weapon_gihwan_arm', 'rewards/arm.png', -90, 26, 0.2);
 bigWeapon('weapon_ancient_core', 'golem/vfx-core.png', 0, 16, 0.5);

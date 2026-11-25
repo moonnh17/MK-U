@@ -13,7 +13,7 @@ const REPO = path.resolve(__dirname, '..');
 const art = JSON.parse(fs.readFileSync(path.join(REPO, 'src/data/art.json'), 'utf8'));
 const write = process.argv.includes('--write');
 /** 구멍이 난 그림만 (눈으로 확인) */
-const KEYS = ['item_sirius_armor', 'item_master_g_statue', 'item_lee_seal', 'weapon_gihwan_arm', 'weapon_magi_fang'];
+const KEYS = ['item_sirius_armor'];
 /** 이 폭(×2)보다 좁은 틈만 메운다 */
 const R = 2;
 /** 지워진 곳은 검은 부분이었으니 둘레 색을 이만큼 어둡게 */
