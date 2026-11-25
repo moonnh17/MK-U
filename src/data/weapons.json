@@ -103,7 +103,7 @@
     },
     {
       "id": "grenadeLauncher", "codexNo": 5, "nameKey": "weapon.grenadeLauncher", "sfx": "shotLob", "category": "gun", "grade": "rare", "classes": ["explosive"], "tags": ["tech", "ranged"],
-      "baseDamage": 12, "fireIntervalSec": 0.8, "energyCost": 4, "pattern": { "kind": "lob", "radius": 30 },
+      "baseDamage": 16, "fireIntervalSec": 0.8, "energyCost": 4, "pattern": { "kind": "lob", "radius": 30 },
       "projectileSpeed": 200, "range": 220, "cutsProjectiles": false, "droppable": true,
       "spriteKey": "weapon_grenade_launcher", "color": "#8a7a3a", "size": 9
     },
@@ -115,14 +115,14 @@
     },
     {
       "id": "greatsword", "codexNo": 7, "nameKey": "weapon.greatsword", "category": "blade", "fxColor": "#8ab0ff", "critChance": 0.3, "grade": "rare", "classes": ["slash"], "tags": ["physical", "melee", "charging"],
-      "baseDamage": 12, "fireIntervalSec": 0.7, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 220, "radius": 63 },
+      "baseDamage": 16, "fireIntervalSec": 0.7, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 220, "radius": 63 },
       "charge": { "maxSec": 1.0, "damageMul": 2.5, "radiusMul": 1.4 },
       "projectileSpeed": 0, "range": 63, "cutsProjectiles": true, "droppable": true,
       "spriteKey": "weapon_greatsword", "color": "#b0b8d0", "size": 12
     },
     {
       "id": "spear", "codexNo": 8, "nameKey": "weapon.spear", "category": "blade", "fxColor": "#ffe08a", "grade": "rare", "classes": ["thrust"], "tags": ["physical", "melee"],
-      "baseDamage": 9, "fireIntervalSec": 0.45, "energyCost": 0, "pattern": { "kind": "line", "length": 91, "width": 8 },
+      "baseDamage": 12, "fireIntervalSec": 0.45, "energyCost": 0, "pattern": { "kind": "line", "length": 91, "width": 8 },
       "projectileSpeed": 0, "range": 91, "cutsProjectiles": false, "droppable": true,
       "spriteKey": "weapon_spear", "color": "#c8b07a", "size": 12
     },
@@ -172,7 +172,7 @@
     },
     {
       "id": "hanabi", "codexNo": 14, "flavor": "codex.itemFlavor.hanabi", "nameKey": "weapon.hanabi", "category": "blade", "fxColor": "#ff9a4a", "critChance": 0.3, "grade": "legendary", "classes": ["slash"], "tags": ["physical", "melee"],
-      "baseDamage": 14, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 140, "radius": 53 },
+      "baseDamage": 12, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 140, "radius": 53 },
       "equipBonus": { "jobDamage": { "barbarian": 0.3 } },
       "signature": { "every": 3, "kind": "bigSmash", "damageMul": 2, "radiusMul": 1.3, "nameKey": "weapon.sig.bigSmash" },
       "projectileSpeed": 0, "range": 53, "cutsProjectiles": true, "droppable": true,
@@ -242,7 +242,7 @@
     },
     {
       "id": "mg70", "codexNo": 23, "nameKey": "weapon.mg70", "sfx": "shotSmg", "abilityNameKey": "weapon.ability.mg70", "category": "gun", "grade": "rare", "classes": ["rapid"], "tags": ["tech", "ranged"],
-      "baseDamage": 2.5, "fireIntervalSec": 0.2, "energyCost": 0.5, "pattern": { "kind": "single", "jitterDeg": 6 },
+      "baseDamage": 2, "fireIntervalSec": 0.2, "energyCost": 0.5, "pattern": { "kind": "single", "jitterDeg": 6 },
       "spinUp": { "perShot": 0.08, "maxMul": 2.8, "resetSec": 0.7 },
       "projectileSpeed": 340, "range": 280, "cutsProjectiles": false, "droppable": true,
       "spriteKey": "weapon_mg70", "color": "#3a9ad9", "size": 11
@@ -267,7 +267,7 @@
     },
     {
       "id": "soulCalibur", "codexNo": 26, "sfx": "shotSniper", "nameKey": "weapon.soulCalibur", "category": "gun", "critChance": 0.3, "grade": "legendary", "classes": ["sniper"], "tags": ["tech", "ranged"],
-      "baseDamage": 34, "fireIntervalSec": 1.6, "energyCost": 10, "pattern": { "kind": "single" }, "pierce": 99,
+      "baseDamage": 40, "fireIntervalSec": 1.6, "energyCost": 10, "pattern": { "kind": "single" }, "pierce": 99,
       "core": { "u": 0.36, "v": 0.36, "color": "#c060ff" },
       "fireFlash": { "spriteKey": "fx_soul_burst", "color": "#c060ff", "size": 20 },
       "projectileSpeed": 640, "range": 460, "cutsProjectiles": false, "droppable": true,
@@ -275,7 +275,7 @@
     },
     {
       "id": "magiFang", "codexNo": 27, "fxColor": "#ff2a4a", "nameKey": "weapon.magiFang", "abilityNameKey": "weapon.ability.magiFang", "category": "blade", "critChance": 0.3, "grade": "legendary", "classes": ["slash"], "tags": ["physical", "melee"],
-      "baseDamage": 12, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 110, "radius": 50 },
+      "baseDamage": 10.5, "fireIntervalSec": 0.5, "energyCost": 0, "pattern": { "kind": "arc", "arcDeg": 110, "radius": 50 },
       "meleeShot": { "damageMul": 0.7, "speed": 300, "range": 200, "energyCost": 1, "color": "#ff2a4a" },
       "attackParticles": { "color": "#ff2a4a" },
       "projectileSpeed": 0, "range": 50, "cutsProjectiles": true, "droppable": true,
@@ -283,7 +283,7 @@
     },
     {
       "id": "antimatterPistol", "codexNo": 28, "nameKey": "weapon.antimatterPistol", "sfx": "shotLob", "category": "gun", "grade": "legendary", "classes": ["explosive"], "tags": ["tech", "ranged", "charging"],
-      "baseDamage": 20, "fireIntervalSec": 0.9, "energyCost": 5, "pattern": { "kind": "lob", "radius": 30 },
+      "baseDamage": 21, "fireIntervalSec": 0.9, "energyCost": 5, "pattern": { "kind": "lob", "radius": 30 },
       "charge": { "maxSec": 1, "damageMul": 2.5, "radiusMul": 1.3, "minRatio": 0.5 },
       "core": { "u": 0.56, "v": 0.47, "color": "#5ab0ff", "onCharge": true },
       "shot": { "spriteKey": "skill_antimatter_shellA", "color": "#5ab0ff", "size": 9 },
@@ -293,7 +293,7 @@
     },
     {
       "id": "orbitalDisc", "codexNo": 29, "nameKey": "weapon.orbitalDisc", "sfx": "shotDisc", "abilityNameKey": "weapon.ability.orbitalDisc", "category": "gun", "grade": "rare", "classes": ["spread"], "tags": ["tech", "ranged"],
-      "baseDamage": 6.5, "fireIntervalSec": 0.3, "energyCost": 1, "pattern": { "kind": "single" },
+      "baseDamage": 6, "fireIntervalSec": 0.3, "energyCost": 1, "pattern": { "kind": "single" },
       "boomerang": { "charges": 3, "maxExtraCharges": 1, "range": 150, "returnSpeed": 140, "catchPx": 14, "maxSec": 5, "spinPerSec": 14, "scale": 1.7, "overshootPx": 70, "missRechargeSec": 1.5, "shot": { "spriteKey": "proj_orbital_disc", "color": "#5ad9ff", "size": 10 } },
       "attackParticles": { "color": "#5ad9ff" },
       "projectileSpeed": 280, "range": 150, "cutsProjectiles": false, "droppable": true,
@@ -310,7 +310,7 @@
     {
       "id": "bootlegGun", "codexNo": 31, "nameKey": "weapon.bootlegGun", "sfx": "shotSmg", "category": "gun", "grade": "rare", "classes": ["rapid"], "tags": ["tech", "ranged"],
       "abilityNameKey": "weapon.ability.bootlegGun",
-      "baseDamage": 3.2, "fireIntervalSec": 0.2, "energyCost": 0.5, "pattern": { "kind": "single", "jitterDeg": 8 },
+      "baseDamage": 2.4, "fireIntervalSec": 0.2, "energyCost": 0.5, "pattern": { "kind": "single", "jitterDeg": 8 },
       "spinUp": { "perShot": 0.08, "maxMul": 2.8, "resetSec": 0.7 },
       "energyRange": [0.2, 2.6], "selfDestruct": { "chance": 0.005 },
       "projectileSpeed": 340, "range": 280, "cutsProjectiles": false, "droppable": true,
@@ -327,7 +327,7 @@
     },
     {
       "id": "hwanRemnant", "codexNo": 33, "flavor": "codex.itemFlavor.hwanRemnant", "nameKey": "weapon.hwanRemnant", "sfx": "shotLaser", "abilityNameKey": "weapon.ability.hwanRemnant", "category": "staff", "grade": "legendary", "classes": ["laser"], "tags": ["magic", "ranged"],
-      "baseDamage": 14, "fireIntervalSec": 0.55, "energyCost": 6, "pattern": { "kind": "single" },
+      "baseDamage": 11, "fireIntervalSec": 0.55, "energyCost": 6, "pattern": { "kind": "single" },
       "beam": {
         "length": 260, "width": 6, "energyGain": 8, "stacks": 5,
         "empowered": { "damageMul": 4, "length": 340, "width": 18 },
@@ -357,7 +357,7 @@
     },
     {
       "id": "spiritFist", "codexNo": 36, "flavor": "codex.itemFlavor.spiritFist", "nameKey": "weapon.spiritFist", "category": "staff", "grade": "rare", "classes": ["explosive"], "tags": ["magic", "ranged"],
-      "baseDamage": 14, "fireIntervalSec": 0.85, "energyCost": 4, "pattern": { "kind": "lob", "radius": 32 },
+      "baseDamage": 16, "fireIntervalSec": 0.85, "energyCost": 4, "pattern": { "kind": "lob", "radius": 32 },
       "shot": { "spriteKey": "proj_spirit_fist", "color": "#5adf8a", "size": 10 },
       "lobBlast": { "spriteKey": "fx_spirit_fist_blast", "color": "#5adf8a", "size": 24 },
       "projectileSpeed": 230, "range": 230, "cutsProjectiles": false, "droppable": true,
@@ -372,7 +372,7 @@
     },
     {
       "id": "unstableShard", "codexNo": 38, "flavor": "codex.itemFlavor.unstableShard", "nameKey": "weapon.unstableShard", "abilityNameKey": "weapon.ability.unstableShard", "category": "staff", "grade": "rare", "classes": ["explosive"], "tags": ["magic", "ranged"],
-      "baseDamage": 9, "fireIntervalSec": 0.7, "energyCost": 3, "pattern": { "kind": "nova", "radius": 56 },
+      "baseDamage": 15, "fireIntervalSec": 0.7, "energyCost": 3, "pattern": { "kind": "nova", "radius": 56 },
       "shot": { "spriteKey": "fx_hw_recoil", "color": "#b266ff", "size": 60 },
       "selfHarm": { "chance": 0.1, "damage": 3 },
       "projectileSpeed": 200, "range": 56, "cutsProjectiles": false, "droppable": true,
@@ -380,7 +380,7 @@
     },
     {
       "id": "sevenStarGavel", "codexNo": 39, "flavor": "codex.itemFlavor.sevenStarGavel", "nameKey": "weapon.sevenStarGavel", "category": "staff", "grade": "legendary", "classes": ["explosive"], "tags": ["magic", "ranged"],
-      "baseDamage": 20, "fireIntervalSec": 0.7, "energyCost": 4, "pattern": { "kind": "lob", "radius": 34 },
+      "baseDamage": 19, "fireIntervalSec": 0.7, "energyCost": 4, "pattern": { "kind": "lob", "radius": 34 },
       "shot": { "spriteKey": "proj_seven_star_orb", "color": "#ffe9a8", "size": 9 },
       "lobBlast": { "spriteKey": "fx_seven_star_blast", "color": "#ffe9a8", "size": 30 },
       "qSkill": { "kind": "judgment", "nameKey": "weapon.q.judgment", "descKey": "weapon.q.judgment.desc", "cooldownSec": 16, "range": 200, "ahead": 80, "durationSec": 3, "tickSec": 0.25, "radius": 40, "damageMul": 0.45, "color": "#ffe9a8",

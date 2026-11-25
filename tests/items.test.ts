@@ -58,27 +58,27 @@ describe('그룹 배율', () => {
 describe('효과 합산', () => {
   it('같은 종류의 +%는 더한 뒤 한 번 곱한다', () => {
     const t = totals(['namelessSword', 'combatTheory', 'leeSeal']);
-    expect(t.damage.all).toBeCloseTo(0.07 + 0.15);
-    expect(itemDamageMultiplier(t, 0, false, null)).toBeCloseTo(1.22);
+    expect(t.damage.all).toBeCloseTo(0.05 + 0.15);
+    expect(itemDamageMultiplier(t, 0, false, null)).toBeCloseTo(1.2);
   });
   it('신검 영디·마기만 있으면 4배', () => {
     expect(itemDamageMultiplier(totals(['divineSword']), 0, false, null)).toBeCloseTo(4);
   });
   it('모든 적이 받는 피해·보스 피해는 따로 곱한다', () => {
     const t = totals(['magowikiCodex']);
-    expect(itemDamageMultiplier(t, 0, false, null)).toBeCloseTo(1.05);
-    expect(itemDamageMultiplier(totals(['magowikiCodex', 'elegantMagi']), 0, false, null)).toBeCloseTo(1.05);
+    expect(itemDamageMultiplier(t, 0, false, null)).toBeCloseTo(1.08);
+    expect(itemDamageMultiplier(totals(['magowikiCodex', 'elegantMagi']), 0, false, null)).toBeCloseTo(1.08);
   });
   it('각성 아이템 효과: 태그 피해·쿨타임·정신력·탄수·받는 피해', () => {
     expect(totals(['magnetResonator'])).toMatchObject({ damage: { tech: 0, magic: 0 }, moveSpeed: 0.1 });
     expect(totals(['magowikiCodex']).energyGain).toBeCloseTo(0.05);
-    expect(totals(['lk99', 'warDiary', 'helaCell']).skillCooldown).toBeCloseTo(0.3);
-    expect(totals(['warDiary'])).toMatchObject({ lifesteal: 0.005, damage: { magic: 0, tech: 0 } });
+    expect(totals(['lk99', 'warDiary', 'helaCell']).skillCooldown).toBeCloseTo(0.37);
+    expect(totals(['warDiary'])).toMatchObject({ lifesteal: 0.01, damage: { magic: 0, tech: 0 } });
     expect(totals(['helaCell']).maxSanity).toBe(-5);
     expect(totals(['extraArms']).pellets).toBe(1);
     expect(totals(['forbiddenVirus']).damage.magic).toBeCloseTo(0.05);
     expect(totals(['forbiddenGift']).damageTaken).toBeCloseTo(-0.1);
-    expect(totals(['steelCastleFigure'])).toMatchObject({ maxHp: 20, damageTaken: 0.05, maxEnergy: 20 });
+    expect(totals(['steelCastleFigure'])).toMatchObject({ maxHp: 15, damageTaken: 0.05, maxEnergy: 20 });
   });
   it('각성 아이템은 모두 일반 풀·보스 드롭·세트 합성으로 얻는다', () => {
     const skills = gameData.skills.skills.flatMap((s) => (s.awakening ? [s.awakening.requiredItem] : []));
@@ -199,10 +199,10 @@ describe('아이템 카드', () => {
 });
 
 describe('샹트포레의 기운', () => {
-  it('레어, 최대 체력 +10, 자연 치유 2초마다 체력 1', () => {
+  it('레어, 최대 체력 +10, 자연 치유 3초마다 체력 1', () => {
     const def = I.items.find((x) => x.id === 'chantforetSpirit')!;
     expect(def.grade).toBe('rare');
-    expect(def.effects).toEqual([{ kind: 'maxHp', value: 10, group: 'hpFlat' }, { kind: 'regen', value: 1, everySec: 2 }]);
+    expect(def.effects).toEqual([{ kind: 'maxHp', value: 10, group: 'hpFlat' }, { kind: 'regen', value: 1, everySec: 3 }]);
   });
 });
 
@@ -220,10 +220,10 @@ describe('아이템 조합기', () => {
 
 
 describe('브이로드 신규 아이템', () => {
-  it('투르비용: 회피 쿨타임 -10%, 회피 시 3초 공격 속도 / 크레퓌스퀼: 치명타 +15%, 치명 피해 +25%', () => {
+  it('투르비용: 회피 쿨타임 -15%, 회피 시 3초 공격 속도 / 크레퓌스퀼: 치명타 +20%, 치명 피해 +50%', () => {
     const t = (id: string) => gameData.items.items.find((x) => x.id === id)!;
-    expect(itemDescParams(t('tourbillon'), gameData.groupMultipliers)).toMatchObject({ v0: '10', dur1: '3' });
-    expect(itemDescParams(t('crepuscule'), gameData.groupMultipliers)).toMatchObject({ v0: '15', v1: '25' });
+    expect(itemDescParams(t('tourbillon'), gameData.groupMultipliers)).toMatchObject({ v0: '15', dur1: '3' });
+    expect(itemDescParams(t('crepuscule'), gameData.groupMultipliers)).toMatchObject({ v0: '20', v1: '50' });
     expect([t('tourbillon').grade, t('crepuscule').grade]).toEqual(['rare', 'legendary']);
     expect(gameData.items.codexLore.vroad).toEqual(expect.arrayContaining(['tourbillon', 'crepuscule']));
   });
