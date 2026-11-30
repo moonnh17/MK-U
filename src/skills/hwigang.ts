@@ -300,7 +300,7 @@ class Condenser implements SkillObject {
     bus.emit('sfx', { id: 'explosion', size: r });
     host.blastProps(this.at, r, v.damage!);
     for (const e of [...host.enemies()]) if (Math.hypot(e.sprite.x - this.at.x, e.sprite.y - this.at.y) <= r + e.radius) host.hit(e, v.damage! * k, this.s.def.sources.blast!);
-    playFx(host.scene, this.s.def.sprites.blast!, this.at.x, this.at.y, { w: r * 2.4 * fxScale(host, this.s.owned.level) });
+    playFx(host.scene, this.s.def.sprites.blast!, this.at.x, this.at.y, { w: r * 2.2 * fxScale(host, this.s.owned.level), alpha: fxLook(host).burstAlpha });
     impactFx(host, this.s.owned.level, this.at.x, this.at.y, this.s.def.color, r * 1.2, 2);
     shake(host.scene, 'light');
   }
