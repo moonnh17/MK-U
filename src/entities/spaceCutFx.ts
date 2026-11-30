@@ -23,10 +23,8 @@ uniform float uBand;
 uniform float uEdge;
 uniform float uRim;
 uniform float uSlide;
+uniform vec3 uGlow;
 varying vec2 outTexCoord;
-
-const vec3 GLOW = vec3(0.62, 0.86, 1.0);
-const vec3 RIM = vec3(0.8, 0.93, 1.0);
 
 void main() {
   vec2 p = outTexCoord * uRes;
@@ -55,9 +53,9 @@ void main() {
     }
   }
   // 검은 틈: 가운데는 검게, 가장자리만 청백색
-  if (gapEdge >= 0.0) { gl_FragColor = vec4(GLOW * gapEdge, 1.0); return; }
+  if (gapEdge >= 0.0) { gl_FragColor = vec4(uGlow * gapEdge, 1.0); return; }
   vec4 col = texture2D(uMainSampler, clamp(src / uRes, 0.0, 1.0));
-  col.rgb = mix(col.rgb, RIM, rim * 0.55);
+  col.rgb = mix(col.rgb, mix(uGlow, vec3(1.0), 0.45), rim * 0.55);
   gl_FragColor = col;
 }
 `;
@@ -93,6 +91,9 @@ export class SpaceCutPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXPipe
     const px = getContext().renderScale;
     const toScreen = (w: Vec2): [number, number] => [cam.x + (w.x - cam.worldView.x) * cam.zoom, r.height - (cam.y + (w.y - cam.worldView.y) * cam.zoom)];
     this.set2f('uRes', r.width, r.height);
+    // 틈 빛 색: 기본 청백색 (아크로 미모사 공간격은 def.glow로 붉게)
+    const g = Phaser.Display.Color.HexStringToColor(def?.glow ?? '#9edbff');
+    this.set3f('uGlow', g.redGL, g.greenGL, g.blueGL);
     if (!c || !f || !f.on || !def) {
       this.set1f('uShift', 0);
       this.set1f('uGap', 0);

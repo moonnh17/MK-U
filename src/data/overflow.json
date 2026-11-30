@@ -118,7 +118,7 @@
     },
     "bossHpBonus": {
       "hectarMimosa": 1.5,
-      "acroMimosa": 0.8
+      "acroMimosa": 1.1
     }
   },
   "portalColor": "#ff4a6a",
@@ -808,19 +808,21 @@
   "acro": {
     "enemyId": "acroMimosa",
     "phases": [
-      0.66,
-      0.33
+      0.75,
+      0.5,
+      0.25
     ],
     "firstDelaySec": 0.9,
     "gapSec": {
-      "1": 1.0,
-      "2": 0.8,
-      "3": 0.45
+      "1": 1,
+      "2": 0.85,
+      "3": 0.65,
+      "4": 0.45
     },
     "transitionSec": 1.6,
     "color": "#ff2a3a",
     "intro": {
-      "riftSec": 1.0,
+      "riftSec": 1,
       "appearSec": 0.5,
       "bandSec": 2.6,
       "riftPx": 70
@@ -834,87 +836,259 @@
     },
     "patterns": [
       {
-        "id": "cut",
-        "phases": [
-          1,
-          2
-        ],
-        "weight": 3,
-        "cooldownSec": 2.5,
-        "durationSec": 1.6
-      },
-      {
-        "id": "shards",
+        "id": "petra",
         "phases": [
           1,
           2,
           3
         ],
-        "weight": 2,
-        "cooldownSec": 3.5,
-        "durationSec": 2.0
+        "weight": 3,
+        "cooldownSec": 2.6,
+        "durationSec": 1.7
+      },
+      {
+        "id": "triple",
+        "phases": [
+          1,
+          3
+        ],
+        "weight": 3,
+        "cooldownSec": 5,
+        "durationSec": 2.6
       },
       {
         "id": "brand",
         "phases": [
           1,
           2,
-          3
+          4
         ],
-        "weight": 2.2,
+        "weight": 2,
         "cooldownSec": 6.5,
         "durationSec": 1.9
       },
       {
-        "id": "rewind",
+        "id": "shards",
+        "phases": [
+          1,
+          3
+        ],
+        "weight": 1.8,
+        "cooldownSec": 3.5,
+        "durationSec": 2
+      },
+      {
+        "id": "claves",
         "phases": [
           2,
           3
         ],
+        "weight": 3,
+        "cooldownSec": 3.2,
+        "durationSec": 2.2
+      },
+      {
+        "id": "echo",
+        "phases": [
+          2,
+          4
+        ],
+        "weight": 2.4,
+        "cooldownSec": 6,
+        "durationSec": 3.6
+      },
+      {
+        "id": "causality",
+        "phases": [
+          2
+        ],
+        "weight": 1.8,
+        "cooldownSec": 12,
+        "durationSec": 5.6
+      },
+      {
+        "id": "rewind",
+        "phases": [
+          2
+        ],
         "weight": 1.6,
         "cooldownSec": 8,
-        "durationSec": 3.0
+        "durationSec": 3
       },
       {
         "id": "summon",
         "phases": [
-          1,
           2
         ],
         "weight": 2.4,
-        "cooldownSec": 22,
-        "durationSec": 40
+        "cooldownSec": 999,
+        "durationSec": 24
       },
       {
-        "id": "crossCut",
+        "id": "paradox",
         "phases": [
-          3
+          3,
+          4
         ],
-        "weight": 3,
-        "cooldownSec": 2.2,
-        "durationSec": 1.7
+        "weight": 2.4,
+        "cooldownSec": 10,
+        "durationSec": 4.6
       },
       {
         "id": "riftChain",
         "phases": [
-          3
+          3,
+          4
         ],
-        "weight": 2.2,
+        "weight": 2.5,
         "cooldownSec": 4.5,
         "durationSec": 2.6
+      },
+      {
+        "id": "spacetime",
+        "phases": [
+          4
+        ],
+        "weight": 3,
+        "cooldownSec": 3,
+        "durationSec": 2
+      },
+      {
+        "id": "crossCut",
+        "phases": [
+          4
+        ],
+        "weight": 2.6,
+        "cooldownSec": 2.2,
+        "durationSec": 1.7
       }
     ],
-    "cut": {
+    "auraColors": [
+      "#ff4a5a",
+      "#e8f0ff",
+      "#ff2a3a",
+      "#ff0018"
+    ],
+    "petra": {
       "linesByPhase": {
         "1": 2,
-        "2": 3,
-        "3": 5
+        "2": 2,
+        "3": 3,
+        "4": 3
       },
       "warnSec": 0.85,
       "widthPx": 9,
-      "damage": 40,
+      "ratioByPhase": {
+        "1": 0.22,
+        "2": 0.22,
+        "3": 0.28,
+        "4": 0.3
+      },
       "lengthPx": 640,
-      "stepSec": 0.12
+      "stepSec": 0.12,
+      "glow": "#ff4a5a",
+      "spaceCut": { "compressPx": 1.5, "shiftPx": 7, "closeSec": 0.35, "bandPx": 34, "edgeFadePx": 40, "rimPx": 1.4, "hitStopSec": 0.05, "shards": 10, "afterSec": 0.35, "slidePx": 9, "glow": "#ff4a5a" },
+      "linger": {
+        "fromPhase": 3,
+        "sec": 4,
+        "widthPx": 7,
+        "tickDamage": 8,
+        "tickSec": 0.5
+      }
+    },
+    "claves": {
+      "linesByPhase": {
+        "2": 1,
+        "3": 2,
+        "4": 1
+      },
+      "warnSec": 0.95,
+      "widthPx": 10,
+      "damage": 12,
+      "lengthPx": 640,
+      "rewindSec": 1.5,
+      "cooldownSec": 3,
+      "stopSec": 0.5,
+      "seamSec": 3.5,
+      "seamWidthPx": 14,
+      "color": "#f4e7b8"
+    },
+    "triple": {
+      "warnSec": 0.55,
+      "gapSec": 0.6,
+      "lineWidthPx": 12,
+      "lineLengthPx": 260,
+      "sweepRadius": 72,
+      "sweepDeg": 170,
+      "damage": 26
+    },
+    "echo": {
+      "blinks": 3,
+      "gapSec": 0.55,
+      "warnSec": 0.6,
+      "replaySec": 0.7,
+      "replayWarnSec": 0.55,
+      "damage": 24,
+      "widthPx": 9,
+      "lengthPx": 520,
+      "ghostAlpha": 0.45
+    },
+    "causality": {
+      "recordSec": 4.5,
+      "warnSec": 1,
+      "ratio": 0.06,
+      "min": 14,
+      "max": 55,
+      "ringSec": 0.9,
+      "thickness": 14,
+      "gapDeg": 0
+    },
+    "paradox": {
+      "pullSec": 1.6,
+      "pullSpeed": 70,
+      "rollSec": 1,
+      "weights": {
+        "collapse": 3,
+        "multiply": 2.5,
+        "mutate": 2.5,
+        "overload": 2,
+        "fail": 1
+      },
+      "collapse": {
+        "radius": 96,
+        "damage": 38
+      },
+      "multiply": {
+        "count": 3,
+        "spreadPx": 70,
+        "radius": 40,
+        "damage": 26,
+        "stepSec": 0.35
+      },
+      "mutate": {
+        "waves": 3,
+        "count": 16,
+        "speed": 105,
+        "range": 280,
+        "damage": 18,
+        "gapSec": 0.35
+      },
+      "overload": {
+        "beams": 3,
+        "length": 300,
+        "width": 10,
+        "spin": 1.1,
+        "liveSec": 2.2,
+        "damage": 22
+      },
+      "fail": {
+        "exposeSec": 2.5,
+        "takenMul": 1.6
+      }
+    },
+    "spacetime": {
+      "petraLines": 2,
+      "warnSec": 1
     },
     "shards": {
       "countByPhase": {
@@ -951,12 +1125,11 @@
     },
     "summon": {
       "normalsByPhase": {
-        "1": 5,
-        "2": 7
+        "2": 6
       },
       "bossHpMul": 0.3,
       "bossDamageMul": 0.7,
-      "timeoutSec": 36,
+      "timeoutSec": 20,
       "hopSec": 0.8,
       "themeChapters": [
         1,
@@ -1004,6 +1177,13 @@
       "rubbleColor": "#2a0a0e",
       "voidPad": 900
     },
+    "voidShrink": {
+      "fullSec": 60,
+      "maxInset": 0.36,
+      "tickDamage": 10,
+      "tickSec": 0.5,
+      "color": "#ff1a2a"
+    },
     "crossCut": {
       "lines": 6,
       "warnSec": 0.7,
@@ -1019,6 +1199,23 @@
       "ringThickness": 8,
       "damage": 34,
       "gapDeg": 70
+    },
+    "finale": {
+      "hpRatio": 0.1,
+      "patterns": [
+        "petra",
+        "claves",
+        "crossCut",
+        "riftChain",
+        "paradox"
+      ],
+      "gapSec": 0.5
+    },
+    "phaseFx": {
+      "timeStopSec": 1.4,
+      "desaturate": 0.35,
+      "crackLines": 7,
+      "crackColor": "#ff3a4a"
     },
     "art": {
       "blink": "fx_royal_blink_flash",

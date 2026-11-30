@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
 import { gameData } from '../src/data/index';
-import { blinkTarget, clashTimes, crossLines, cutLines, hopRoom, segmentDist, summonPlan, themeBosses } from '../src/systems/acroMimosa';
+import { blinkTarget, causalityDamage, clashTimes, crossLines, cutLines, hopRoom, paradoxOutcome, petraDamage, rewindPos, segmentDist, summonPlan, themeBosses, voidInset, voidSafeRect } from '../src/systems/acroMimosa';
 
 const arena = { x: 0, y: 0, w: 320, h: 200 };
 const A = gameData.overflow.acro;
@@ -62,5 +62,52 @@ describe('아크로 미모사 (순수 함수)', () => {
   });
   it('1~3장 보스 풀은 모든 장에서 하나 이상', () => {
     for (const ch of A.summon.themeChapters) expect(themeBosses(gameData, ch, A.summon.excludeBosses).length).toBeGreaterThan(0);
+  });
+});
+
+describe('아크로 미모사 4페이즈 재구성', () => {
+  it('페이즈 문턱 75·50·25%, 페이즈마다 쓸 패턴이 있다', () => {
+    expect(A.phases).toEqual([0.75, 0.5, 0.25]);
+    for (const ph of [1, 2, 3, 4]) expect(A.patterns.some((p) => p.phases.includes(ph))).toBe(true);
+    // 페이즈가 바뀌면 패턴 세트가 크게 바뀐다: 이웃 페이즈와 겹치는 패턴은 절반 미만
+    const ids = (ph: number) => A.patterns.filter((p) => p.phases.includes(ph)).map((p) => p.id);
+    for (const ph of [1, 2, 3]) {
+      const a = ids(ph);
+      const b = ids(ph + 1);
+      expect(a.filter((x) => b.includes(x)).length).toBeLessThan(Math.min(a.length, b.length) / 2 + 1);
+    }
+  });
+  it('공간격[Petra]: 최대 체력 비례, 페이즈가 오를수록 세진다', () => {
+    expect(petraDamage(200, 0.22)).toBe(44);
+    expect(petraDamage(1, 0.1)).toBe(1);
+    const r = [1, 2, 3, 4].map((ph) => A.petra.ratioByPhase[String(ph)]!);
+    for (let i = 1; i < r.length; i++) expect(r[i]!).toBeGreaterThanOrEqual(r[i - 1]!);
+  });
+  it('시간격[Claves] 되감기: sec초 전 자리, 기록이 짧으면 가장 오래된 자리', () => {
+    const h = Array.from({ length: 31 }, (_, i) => ({ t: i * 0.1, x: i, y: 0 }));
+    expect(rewindPos(h, 3, 1.5)).toEqual({ x: 15, y: 0 });
+    expect(rewindPos(h, 3, 9)).toEqual({ x: 0, y: 0 });
+    expect(rewindPos([], 3, 1)).toBeNull();
+  });
+  it('인과 역전: 기록의 일부를 최소~최대 사이로 되돌린다', () => {
+    const C = A.causality;
+    expect(causalityDamage(0, C.ratio, C.min, C.max)).toBe(C.min);
+    expect(causalityDamage(1e6, C.ratio, C.min, C.max)).toBe(C.max);
+    expect(causalityDamage(500, 0.06, 0, 999)).toBe(30);
+  });
+  it('특이점 역설: 다섯 결과가 모두 나온다', () => {
+    const rng = new Rng(9);
+    const seen = new Set(Array.from({ length: 300 }, () => paradoxOutcome(rng, A.paradox.weights)));
+    expect([...seen].sort()).toEqual(['collapse', 'fail', 'multiply', 'mutate', 'overload']);
+  });
+  it('붉은 허공: 시간이 갈수록 안전 구역이 줄다가 멈춘다', () => {
+    const V = A.voidShrink;
+    expect(voidInset(0, V.fullSec, V.maxInset)).toBe(0);
+    expect(voidInset(V.fullSec * 2, V.fullSec, V.maxInset)).toBeCloseTo(V.maxInset);
+    const r = voidSafeRect(arena, 0.5);
+    expect(r).toEqual({ x: 80, y: 50, w: 160, h: 100 });
+  });
+  it('마지막 발악·시공 절단에 쓰는 패턴은 모두 정의돼 있다', () => {
+    for (const id of A.finale.patterns) expect(A.patterns.some((p) => p.id === id)).toBe(true);
   });
 });

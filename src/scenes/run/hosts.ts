@@ -68,5 +68,14 @@ export function buildHosts(run: RunScene): void {
     chapterRoster: () => run.roomRt.chapterRoster(),
     arena: () => run.roomRt.currentArena(),
     bossPhaseFx: (text, color, at) => run.stageFx.bossPhaseFx(text, color, at),
+    hurtPlayerRatio: (ratio) => run.playerLife.hurtPlayer(run.session.player.maxHp * ratio, null, undefined, true),
+    timeCut: (sec) => {
+      const p = run.session.player;
+      const cds = { ...p.cooldowns };
+      for (const id of p.loadout.active) if (id) cds[id] = (cds[id] ?? 0) + sec;
+      p.cooldowns = cds;
+      run.floatLabel({ x: run.player.x, y: run.player.y - 16 }, run.ctx.t('boss.timeCut'), '#f4e7b8');
+    },
+    addSeam: (a, b, r, sec) => run.bulletRt.addSeam(a, b, r, sec),
   };
 }

@@ -1,5 +1,6 @@
 /** 오버플로우 모드 (무한 모드) 데이터 */
 import type { GradeId, TagId } from './common';
+import type { SpaceCutDef } from './skills';
 
 /** 4장부터 무작위로 뽑는 장 하나 */
 export interface OverflowThemeDef {
@@ -193,7 +194,7 @@ export interface EvolutionData {
   dropOffsetPx: number;
 }
 
-export type AcroPatternId = 'cut' | 'shards' | 'brand' | 'rewind' | 'summon' | 'crossCut' | 'riftChain';
+export type AcroPatternId = 'petra' | 'claves' | 'triple' | 'echo' | 'causality' | 'paradox' | 'spacetime' | 'shards' | 'brand' | 'rewind' | 'summon' | 'crossCut' | 'riftChain';
 
 export interface AcroPatternDef {
   id: AcroPatternId;
@@ -206,7 +207,7 @@ export interface AcroPatternDef {
 /** 7-5 아크로 학파 연구원 미모사 (제안, 수치 임시). 시간·공간에 손대는 정체 공개 보스 */
 export interface AcroData {
   enemyId: string;
-  /** 체력 비율 문턱 (2페이즈·3페이즈) */
+  /** 체력 비율 문턱 (2·3·4페이즈). 마지막 문턱이 합 겨루기 → 살의의 공간 */
   phases: number[];
   firstDelaySec: number;
   gapSec: Record<string, number>;
@@ -216,8 +217,55 @@ export interface AcroData {
   /** 순간이동: 사라짐·나타남 시간, 플레이어와의 거리, 방 가장자리 여백 */
   blink: { vanishSec: number; appearSec: number; minDistPx: number; maxDistPx: number; edgePx: number };
   patterns: AcroPatternDef[];
-  /** 공간 베기: 플레이어를 지나는 선 n개 */
-  cut: { linesByPhase: Record<string, number>; warnSec: number; widthPx: number; damage: number; lengthPx: number; stepSec: number };
+  /** 페이즈마다 미모사를 감싸는 기운 색 (1~4) */
+  auraColors: string[];
+  /**
+   * 공간격[Petra]: 플레이어를 지나는 선 n개. 맞으면 최대 체력 × ratio (피해 감소 무시, 회피 무적·막기로는 피한다).
+   * linger: 이 페이즈부터 벤 자국이 sec초 남아 닿으면 tickDamage (방을 나누는 벽)
+   */
+  petra: {
+    linesByPhase: Record<string, number>;
+    warnSec: number;
+    widthPx: number;
+    ratioByPhase: Record<string, number>;
+    lengthPx: number;
+    stepSec: number;
+    glow: string;
+    /** 화면 절단 연출 (벼락과 같은 셰이더, glow로 붉게) */
+    spaceCut: SpaceCutDef;
+    linger: { fromPhase: number; sec: number; widthPx: number; tickDamage: number; tickSec: number };
+  };
+  /**
+   * 시간격[Claves]: 시간을 베는 선. 맞으면 rewindSec초 전 자리로 되감기고 장착 스킬 재사용 대기 +cooldownSec,
+   * stopSec 동안 멈춘다. 벤 자리는 seamSec 동안 '시간의 틈'으로 남아 지나는 탄(적·플레이어)을 멈춰 둔다
+   */
+  claves: { linesByPhase: Record<string, number>; warnSec: number; widthPx: number; damage: number; lengthPx: number; rewindSec: number; cooldownSec: number; stopSec: number; seamSec: number; seamWidthPx: number; color: string };
+  /** 개벽·역천·창세: 세로 베기 → 역방향 휘두르기(부채꼴) → 십자 베기 */
+  triple: { warnSec: number; gapSec: number; lineWidthPx: number; lineLengthPx: number; sweepRadius: number; sweepDeg: number; damage: number };
+  /** 잔상 재생: blinks번 베며 잔상을 남기고, replaySec 뒤 잔상들이 같은 선을 다시 벤다 */
+  echo: { blinks: number; gapSec: number; warnSec: number; replaySec: number; replayWarnSec: number; damage: number; widthPx: number; lengthPx: number; ghostAlpha: number };
+  /** 인과 역전: recordSec 동안 받은 실제 피해를 기록해 ratio만큼 방 전체 충격파로 되돌린다 */
+  causality: { recordSec: number; warnSec: number; ratio: number; min: number; max: number; ringSec: number; thickness: number; gapDeg: number };
+  /** 특이점 실험 : 역설 — 끌어당긴 뒤 결과 룰렛 */
+  paradox: {
+    pullSec: number;
+    pullSpeed: number;
+    rollSec: number;
+    weights: Record<'collapse' | 'multiply' | 'mutate' | 'overload' | 'fail', number>;
+    collapse: { radius: number; damage: number };
+    multiply: { count: number; spreadPx: number; radius: number; damage: number; stepSec: number };
+    mutate: { waves: number; count: number; speed: number; range: number; damage: number; gapSec: number };
+    overload: { beams: number; length: number; width: number; spin: number; liveSec: number; damage: number };
+    fail: { exposeSec: number; takenMul: number };
+  };
+  /** 시공 동시 절단 (4페이즈): 공간격 petraLines + 시간격 한 줄을 함께 */
+  spacetime: { petraLines: number; warnSec: number };
+  /** 붉은 허공: 4페이즈 동안 안전 구역이 fullSec에 걸쳐 maxInset만큼 줄고, 밖에 있으면 tickDamage */
+  voidShrink: { fullSec: number; maxInset: number; tickDamage: number; tickSec: number; color: string };
+  /** 마지막 발악: 체력 hpRatio 아래에서 한 번, 패턴들을 gapSec 간격으로 몰아 쓴다 */
+  finale: { hpRatio: number; patterns: AcroPatternId[]; gapSec: number };
+  /** 페이즈 전환 연출: 2 시간 정지(회색·시곗바늘), 3 공간 접기(바닥이 갈라짐) */
+  phaseFx: { timeStopSec: number; desaturate: number; crackLines: number; crackColor: string };
   shards: { countByPhase: Record<string, number>; waves: number; waveGapSec: number; speed: number; range: number; damage: number; gapDeg: number };
   /** 각인: 맞으면 디버프 아이템 (아크로) */
   brand: { countByPhase: Record<string, number>; warnSec: number; stepSec: number; radius: number; damage: number; spreadPx: number };
@@ -238,9 +286,8 @@ export interface AcroData {
     attackGapSec: number;
     spreadPx: number;
   };
-  /** 2→3 전환: 맵 곳곳에서 합을 겨룬다 (점점 빨라지고 카메라가 멀어진다) */
   /**
-   * 2→3 전환 시네마틱: 확대해 보스방에서 introClashes번 → 맵 곳곳에서 hops번(간격 start→end로 줄고, 카메라 introZoom→zoomTo,
+   * 3→4 전환 시네마틱: 확대해 보스방에서 introClashes번 → 맵 곳곳에서 hops번(간격 start→end로 줄고, 카메라 introZoom→zoomTo,
    * 스테이지 표시의 숫자가 labelGrowth^i자리로 늘다 labelDigits자리면 ∞, whiteFrom부터 하얘짐) → 새하얗게 whiteHoldSec → 걷히며 최종전(체력 refillSec에 가득)
    */
   clash: {
