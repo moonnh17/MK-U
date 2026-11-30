@@ -262,3 +262,26 @@ export function observation(st: EvolutionState | null, rules: ObservationRules):
 export function mimosaPhase(hpRatio: number, thresholds: readonly number[]): number {
   return 1 + thresholds.filter((t) => hpRatio <= t).length;
 }
+
+// ---------- 4페이즈 재구성 (재현 실험·대조군·예측 사격) ----------
+
+/**
+ * 재현 실험에 쓸 스킬: 플레이어 장착 스킬에서 fromPlayer개(있는 만큼), 나머지는 다른 스킬(다른 직업 포함)에서 채워 total개.
+ * 같은 스킬은 한 번만
+ */
+export function replicaPicks(rng: Rng, playerActives: readonly (string | null)[], allActives: readonly string[], fromPlayer: number, total: number): string[] {
+  const mine = rng.shuffle(playerActives.filter((x): x is string => !!x && allActives.includes(x))).slice(0, fromPlayer);
+  const rest = rng.shuffle(allActives.filter((x) => !mine.includes(x)));
+  return [...mine, ...rest].slice(0, total);
+}
+
+/** 대조군/실험군: 칸 중 방의 왼쪽(left) 또는 오른쪽 절반에 있는 것만 */
+export function halfCells(g: Grid, cells: readonly Cell[], left: boolean): Cell[] {
+  const mid = g.cols / 2;
+  return cells.filter((c) => (left ? c.c < mid : c.c >= mid));
+}
+
+/** 예측 사격: 지금 자리 + 속도 × lead초 (방 안으로) */
+export function predictAim(pos: { x: number; y: number }, vel: { x: number; y: number }, lead: number, a: Rect): { x: number; y: number } {
+  return { x: Math.max(a.x, Math.min(a.x + a.w, pos.x + vel.x * lead)), y: Math.max(a.y, Math.min(a.y + a.h, pos.y + vel.y * lead)) };
+}

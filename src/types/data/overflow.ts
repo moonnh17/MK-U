@@ -63,8 +63,11 @@ export interface OverflowData {
   kaiserLearning: KaiserLearningData;
 }
 
+/** 재현 실험이 스킬을 보스 규모로 따라 하는 모양 */
+export type ReplicaKind = 'turret' | 'mines' | 'beam' | 'artillery' | 'wave' | 'slash' | 'barrage';
+
 export interface MimosaPatternDef {
-  id: 'drones' | 'gridDrop' | 'field' | 'scan' | 'call' | 'gridShift' | 'pulse' | 'satellite' | 'laser' | 'purge' | 'sample';
+  id: 'drones' | 'gridDrop' | 'field' | 'scan' | 'call' | 'gridShift' | 'pulse' | 'satellite' | 'laser' | 'purge' | 'sample' | 'control' | 'collect' | 'replica' | 'thunder' | 'predict' | 'keraunos';
   phases: number[];
   weight: number;
   cooldownSec: number;
@@ -109,6 +112,39 @@ export interface MimosaData {
   /** 패턴 그림 (art.json 키)과 화면 크기(px) */
   /** 실험 샘플 투여 (디버프 아이템): 페이즈별 개수, 예고·고임 시간, 반경, 피해, 날아가는 높이, 아이콘 크기 */
   sample: { count: Record<string, number>; warnSec: number; lingerSec: number; radius: number; damage: number; flightPx: number; iconPx: number; color: string };
+  /** 페이즈마다 바닥 격자 색과 4페이즈 암전 (1 통제 실험 · 2 변수 통제 · 3 재현 실험 · 4 관측 종료) */
+  phaseLook: { gridColors: string[]; warnColor: string; darkAlpha: number };
+  /** 대조군/실험군 (1페이즈): 방을 반으로 나눠 '실험군' 쪽에만 격자 낙하가 쏟아지고, swaps번 서로 바뀐다 */
+  control: { swaps: number; stepSec: number; warnSec: number; ratio: number; damage: number };
+  /** 표본 채집 (2페이즈): 집게 광선이 플레이어를 표시 칸으로 끌어당긴 뒤 그 둘레에 격자 낙하 */
+  collect: { aimSec: number; pullSec: number; pullSpeed: number; warnSec: number; radiusCells: number; damage: number; color: string };
+  /**
+   * 재현 실험 (3·4페이즈): 플레이어 장착 스킬 fromPlayer개 + 다른 직업 스킬로 총 total개를 골라 돌아가며 보스 규모로 재현.
+   * map: 스킬 id → 재현 모양 (없으면 fallback). 4페이즈는 boost배
+   */
+  replica: {
+    fromPlayer: number;
+    total: number;
+    boost: number;
+    fallback: ReplicaKind;
+    map: Record<string, ReplicaKind>;
+    hologramPx: number;
+    turret: { count: number; liveSec: number; fireEverySec: number; burst: number; spreadDeg: number; speed: number; range: number; damage: number };
+    mines: { count: number; radius: number; warnSec: number; stepSec: number; damage: number };
+    beam: { count: number; spreadDeg: number; length: number; width: number; warnSec: number; liveSec: number; damage: number };
+    artillery: { count: number; radius: number; warnSec: number; stepSec: number; damage: number };
+    wave: { rings: number; gapSec: number; toR: number; moveSec: number; thickness: number; gapDeg: number; warnSec: number; damage: number };
+    slash: { sweeps: number; radius: number; arcDeg: number; warnSec: number; gapSec: number; damage: number };
+    barrage: { waves: number; count: number; gapSec: number; spin: number; speed: number; range: number; damage: number };
+  };
+  /** 벼락 실증 (3페이즈): 낙뢰가 플레이어를 strikes번 쫓은 뒤 화면을 가르는 절단 한 줄 */
+  thunder: { strikes: number; stepSec: number; warnSec: number; radius: number; damage: number; cutWarnSec: number; cutWidthPx: number; cutDamage: number; color: string };
+  /** 예측 사격 (4페이즈): 플레이어가 갈 자리(속도 × lead)를 향해 여러 포구에서 일제 사격 */
+  predict: { volleys: number; gapSec: number; lead: number; emitters: number; perEmitter: number; spreadDeg: number; speed: number; range: number; damage: number };
+  /** 케라우노스 (4페이즈): 방을 사선으로 가르는 절단 lines줄. 벼락 궁극기와 같은 화면 절단 */
+  keraunos: { lines: number; warnSec: number; widthPx: number; damage: number; spaceCut: SpaceCutDef };
+  /** 실험 종료 (마지막 발악): 체력 hpRatio 아래에서 한 번, countdownSec 동안 장비 과부하(격자 낙하·펄스를 everySec마다) 뒤 최종 정리 */
+  finale: { hpRatio: number; countdownSec: number; everySec: number };
   art: {
     drone: string; shot: string; cube: string; slam: string; beam: string; reticle: string; cover: string; dome: string; emp: string; warp: string; rune: string;
     dronePx: number; cubePx: number; slamPx: number; beamGap: number; beamPx: number; reticlePx: number; maxGridFx: number; domePx: number; empPx: number; warpPx: number; runePx: number;
