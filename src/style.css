@@ -1943,70 +1943,272 @@ body {
   font-size: 12px;
 }
 
-/* 선택 카드: 큰 아이콘과 읽기 쉬운 글자 */
-#card-window.pc .cw-card {
-  width: min(250px, 31vw);
-  min-height: 320px;
-  padding: 12px;
-  gap: 7px;
+/* ===== 선택 카드 (스킬·아이템·진화·전직) =====
+   --accent: 등급·레벨 색. 띠 → 아이콘 칸 → 이름·레벨 칩 → 태그 → 설명 → 보상 */
+#card-window {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(40, 60, 90, 0.35), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    rgba(4, 7, 11, 0.94);
+  gap: 14px;
 }
+#card-window .cw-head b {
+  font-size: 21px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 12px rgba(120, 180, 255, 0.35);
+}
+#card-window .cw-head small {
+  color: #8d9aab;
+  font-size: 12px;
+}
+#card-window .cw-list {
+  gap: 16px;
+}
+#card-window .cw-card {
+  --accent: #fff;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, #0f1620) 0, #0d131b 38%, #0a0f15 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
+  animation: cw-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes cw-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+#card-window .cw-card:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, #121b26) 0, #101822 40%, #0b1118 100%);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+#card-window.pc .cw-card {
+  width: min(250px, 30vw);
+  min-height: 330px;
+  padding: 0 0 12px;
+  gap: 8px;
+}
+/* 띠: 번호 · 종류 · 등급 */
+#card-window .cw-band {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 38%, transparent), transparent 85%);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #dfe6ef;
+}
+#card-window .cw-key {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  font: bold 11px monospace;
+  color: #fff;
+}
+#card-window .cw-kind {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#card-window .cw-grade {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 30%, #000);
+  border: 1px solid var(--accent);
+  color: color-mix(in srgb, var(--accent) 55%, #fff);
+  font-weight: bold;
+}
+/* 아이콘 칸: 등급 색으로 은은히 빛나는 표본 유리 */
 #card-window .cw-hero {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 2px solid;
-  border-radius: 8px;
-  background: #070b11;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%), #060a0f;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8), 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 #card-window .cw-hero span {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 6px;
+  border-radius: 8px;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent));
 }
 #card-window .cw-hero.empty {
   display: none;
 }
 #card-window.pc .cw-hero {
-  width: 104px;
-  height: 104px;
-  padding: 4px;
+  width: 96px;
+  height: 96px;
+  padding: 6px;
   align-self: center;
+  margin-top: 4px;
 }
 #card-window.mobile .cw-hero {
-  width: 60px;
-  height: 60px;
-  padding: 2px;
+  width: 56px;
+  height: 56px;
+  padding: 3px;
 }
-#card-window.pc .cw-top {
-  font-size: 12px;
-  color: #c4ccd8;
+#card-window .cw-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
 }
-#card-window.pc .cw-name {
+#card-window .cw-name {
+  color: #fff;
   font-size: 19px;
-  line-height: 1.25;
+  font-weight: bold;
+  line-height: 1.2;
   text-align: center;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 #card-window .cw-sub {
-  color: #c4ccd8;
+  font-size: 12px;
+  color: #aab5c4;
 }
-#card-window.pc .cw-sub,
-#card-window.pc .cw-level {
-  text-align: center;
-  font-size: 13px;
+#card-window .cw-level {
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, #000);
+  color: color-mix(in srgb, var(--accent) 45%, #fff);
+  font: bold 12px monospace;
 }
-#card-window.pc .cw-badges {
+#card-window .cw-badges {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+}
+#card-window .cw-badges span {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #fff;
+  background: color-mix(in srgb, var(--tag) 35%, #0b1016);
+  border: 1px solid var(--tag);
+  text-shadow: none;
+}
+#card-window .cw-rule {
+  height: 1px;
+  margin: 0 12px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent), transparent);
 }
 #card-window .cw-desc {
-  font-size: 14px;
-  line-height: 1.5;
-  color: #eef2f7;
+  padding: 0 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #d8dfe8;
+  word-break: keep-all;
+}
+#card-window .cw-num {
+  color: #fff;
+  font-weight: bold;
+}
+#card-window .cw-imprint {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-left: 2px solid #7fd8ff;
+  background: rgba(127, 216, 255, 0.07);
+  color: #9fe2ff;
+}
+#card-window .cw-reward {
+  margin: auto 12px 0;
+  padding: 6px 10px;
+  border: 1px dashed rgba(255, 216, 106, 0.55);
+  border-radius: 6px;
+  background: rgba(255, 216, 106, 0.08);
+  color: #ffe08a;
+  font-size: 13px;
+  font-weight: bold;
+}
+#card-window .cw-card.selected {
+  box-shadow: 0 0 0 2px #ffd23f, 0 0 18px rgba(255, 210, 63, 0.45);
+}
+/* 등급 꾸밈 (도감과 같은 불꽃·빛줄기) */
+#card-window .cw-card.fx-spark::after,
+#card-window .cw-card.fx-mythic::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 10px 1px var(--accent), inset 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+  pointer-events: none;
+  animation: cx-cell-glow 1.8s ease-in-out infinite;
+}
+#card-window .cw-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#card-window .cw-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px 1px var(--accent);
+  opacity: 0;
+  animation: cw-spark 1.6s ease-out infinite;
+}
+@keyframes cw-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift, 0), -30px) scale(0.3);
+  }
+}
+#card-window .cw-rays {
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 35%, transparent) 0deg 4deg, transparent 4deg 20deg);
+  /* 아이콘 칸 뒤(위쪽)에서 뿜어져 글자 쪽은 옅게 */
+  -webkit-mask: radial-gradient(circle at 50% 30%, #000 15%, transparent 60%);
+  mask: radial-gradient(circle at 50% 30%, #000 15%, transparent 60%);
+  animation: cx-rays-spin 9s linear infinite, cx-rays-pulse 1.6s ease-in-out infinite;
+}
+/* 모바일: 한 장을 두 칸으로 */
+#card-window.mobile .cw-card {
+  width: 100%;
+  min-height: 0;
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
 }
 #card-window.mobile .cw-left {
-  width: 200px;
+  width: 190px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -2016,21 +2218,45 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: 3px;
+}
+#card-window.mobile .cw-right {
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+#card-window.mobile .cw-band {
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 #card-window.mobile .cw-name {
   font-size: 15px;
-  line-height: 1.2;
+  text-align: left;
+}
+#card-window.mobile .cw-badges {
+  justify-content: flex-start;
+  padding: 0;
 }
 #card-window.mobile .cw-desc {
-  font-size: 13px;
-  line-height: 1.35;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
 }
-#card-window {
-  background: rgba(5, 8, 12, 0.93);
+#card-window.mobile .cw-reward {
+  margin: 2px 0 0;
+  padding: 3px 8px;
+  font-size: 12px;
 }
-#card-window .cw-name {
-  color: #fff;
+@media (prefers-reduced-motion: reduce) {
+  #card-window .cw-card,
+  #card-window .cw-rays,
+  #card-window .cw-card::after {
+    animation: none;
+  }
+  #card-window .cw-spark {
+    display: none;
+  }
 }
 
 /* 바닥 무기 안내 */
