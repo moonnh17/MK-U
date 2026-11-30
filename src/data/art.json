@@ -9716,6 +9716,234 @@
       "frameWidth": 64,
       "frameHeight": 64,
       "frames": 1
+    },
+    "icon_skill_antimatterCannonA": {
+      "file": "mku/icon_skill_antimatterCannonA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_chainThrowA": {
+      "file": "mku/icon_skill_chainThrowA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_combatDroneA": {
+      "file": "mku/icon_skill_combatDroneA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_experimentalWeaponA": {
+      "file": "mku/icon_skill_experimentalWeaponA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_frenzySlashA": {
+      "file": "mku/icon_skill_frenzySlashA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiCorruptionA": {
+      "file": "mku/icon_skill_magiCorruptionA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiFieldA": {
+      "file": "mku/icon_skill_magiFieldA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiMineA": {
+      "file": "mku/icon_skill_magiMineA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiTurretA": {
+      "file": "mku/icon_skill_magiTurretA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_mkPrototypeA": {
+      "file": "mku/icon_skill_mkPrototypeA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_purifyingWingsA": {
+      "file": "mku/icon_skill_purifyingWingsA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_railgunA": {
+      "file": "mku/icon_skill_railgunA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_reductionistA": {
+      "file": "mku/icon_skill_reductionistA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_unstableSubjectA": {
+      "file": "mku/icon_skill_unstableSubjectA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_ult_singularityA": {
+      "file": "mku/icon_ult_singularityA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_ult_thunderboltA": {
+      "file": "mku/icon_ult_thunderboltA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_boilingHeartA": {
+      "file": "mku/icon_skill_boilingHeartA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_chainLightningA": {
+      "file": "mku/icon_skill_chainLightningA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_earthShatterA": {
+      "file": "mku/icon_skill_earthShatterA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_elementCycleA": {
+      "file": "mku/icon_skill_elementCycleA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_elementWardA": {
+      "file": "mku/icon_skill_elementWardA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_executionWillA": {
+      "file": "mku/icon_skill_executionWillA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_fireWallA": {
+      "file": "mku/icon_skill_fireWallA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_fireballA": {
+      "file": "mku/icon_skill_fireballA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_iceOrbA": {
+      "file": "mku/icon_skill_iceOrbA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_iceSpearA": {
+      "file": "mku/icon_skill_iceSpearA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiBoltA": {
+      "file": "mku/icon_skill_magiBoltA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiBurstA": {
+      "file": "mku/icon_skill_magiBurstA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiCondenserA": {
+      "file": "mku/icon_skill_magiCondenserA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiPillarA": {
+      "file": "mku/icon_skill_magiPillarA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_magiWaveA": {
+      "file": "mku/icon_skill_magiWaveA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_pureUnfoldingA": {
+      "file": "mku/icon_skill_pureUnfoldingA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_teleportA": {
+      "file": "mku/icon_skill_teleportA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_warCryA": {
+      "file": "mku/icon_skill_warCryA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_skill_whirlwindA": {
+      "file": "mku/icon_skill_whirlwindA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_ult_berserkerRageA": {
+      "file": "mku/icon_ult_berserkerRageA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_ult_elementConcertA": {
+      "file": "mku/icon_ult_elementConcertA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_ult_sadExecutionA": {
+      "file": "mku/icon_ult_sadExecutionA.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
     }
   }
 }

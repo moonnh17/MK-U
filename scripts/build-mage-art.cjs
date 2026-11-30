@@ -236,6 +236,33 @@ function buildMageArt(outDir) {
     k.write(path.join(outDir, `${key}.png`), k.resize(im, fw, fh, 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
   }
+  // 스킬 각성 아이콘(<키>A)·성기사 기본 아이콘: scripts/art-src/awaken-icons/<키>.png (힉스필드, 기본 아이콘을 참조로 그렸다).
+  // 투명 배경이면 여백을 잘라 정사각으로, 불투명(헥타르·아크로 틀, 야만용사)이면 바깥 검은 여백만 밝기로 잘라 64px로 맞춘다
+  const AW = path.join(SRC, 'awaken-icons');
+  for (const f of fs.existsSync(AW) ? fs.readdirSync(AW).filter((n) => n.endsWith('.png')).sort() : []) {
+    const key = path.basename(f, '.png');
+    const raw = k.read(path.join(AW, f));
+    let clear = 0;
+    for (let p = 3; p < raw.px.length; p += 16) if (raw.px[p] < 128) clear++;
+    let im;
+    if (clear * 16 > raw.w * raw.h * 0.05) {
+      im = trimmed(path.join(AW, f));
+      const side = Math.max(im.w, im.h);
+      const sq = k.blank(side, side);
+      k.paste(sq, im, Math.round((side - im.w) / 2), Math.round((side - im.h) / 2));
+      im = sq;
+    } else {
+      let x0 = raw.w, y0 = raw.h, x1 = 0, y1 = 0;
+      for (let y = 0; y < raw.h; y++) for (let x = 0; x < raw.w; x++) {
+        const o = (y * raw.w + x) * 4;
+        if (Math.max(raw.px[o], raw.px[o + 1], raw.px[o + 2]) < 48) continue;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      im = k.crop(raw, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    }
+    k.write(path.join(outDir, `${key}.png`), k.resize(im, ICON, ICON, 0.5));
+    out[key] = { file: `mku/${key}.png`, frameWidth: ICON, frameHeight: ICON, frames: 1 };
+  }
   for (const [key, f] of Object.entries(ITEMS)) {
     const im = trimmed(path.join(SRC, 'items-hf', `${f}.png`));
     const side = Math.max(im.w, im.h);

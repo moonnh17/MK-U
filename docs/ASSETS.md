@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 897개 · 그림 있음 847개
+전체 897개 · 그림 있음 885개
 
 ## player (9)
 
@@ -728,51 +728,51 @@
 | `icon_ult_divineJudgment` | 심판의 강림 | 16×16 | center | #e8d24a | mku/icon_ult_divineJudgment.png (1프레임) |
 | `icon_ult_elementConcert` | 원소 대합주 | 16×16 | center | #ff6a2a | mku/icon_ult_elementConcert.png (1프레임) |
 | `icon_ult_sadExecution` | 정화 집행 | 16×16 | center | #b266ff | mku/icon_ult_sadExecution.png (1프레임) |
-| `icon_skill_magiTurretA` | 대형권역사수주포 | 16×16 | center | #4fb3d9 | — |
-| `icon_skill_magiMineA` | 무한연쇄기폭 | 16×16 | center | #d9a03b | — |
-| `icon_skill_antimatterCannonA` | 다연장반입자포 | 16×16 | center | #a05ad9 | — |
-| `icon_skill_magiFieldA` | 벡터굴절역장 | 16×16 | center | #8aa4c8 | — |
-| `icon_skill_railgunA` | 초전도 레일건 | 16×16 | center | #3ba7d9 | — |
-| `icon_skill_combatDroneA` | 군집지성 | 16×16 | center | #5ad9c0 | — |
-| `icon_skill_unstableSubjectA` | 증식하는 실패작 | 16×16 | center | #9ad94a | — |
-| `icon_skill_magiCorruptionA` | 적색 반역 | 16×16 | center | #c83a5a | — |
-| `icon_skill_experimentalWeaponA` | 판도라 장치 | 16×16 | center | #d9d03b | — |
-| `icon_skill_purifyingWingsA` | 첫 사람의 날개 | 16×16 | center | #d93a3a | — |
-| `icon_skill_mkPrototypeA` | MK : 오버드라이브 | 16×16 | center | #d9783b | — |
-| `icon_skill_reductionistA` | 제1원리 | 16×16 | center | #5ad95a | — |
-| `icon_skill_frenzySlashA` | 혈풍연참 | 16×16 | center | #e07a2a | — |
-| `icon_skill_chainThrowA` | 철쇄폭진 | 16×16 | center | #e07a2a | — |
-| `icon_skill_earthShatterA` | 네메아의 종말 | 16×16 | center | #e07a2a | — |
-| `icon_skill_whirlwindA` | 훨윈드 | 16×16 | center | #e07a2a | — |
-| `icon_skill_warCryA` | 스텐토리안 | 16×16 | center | #e07a2a | — |
-| `icon_skill_boilingHeartA` | 혈역학적 각성 | 16×16 | center | #e07a2a | — |
+| `icon_skill_magiTurretA` | 대형권역사수주포 | 16×16 | center | #4fb3d9 | mku/icon_skill_magiTurretA.png (1프레임) |
+| `icon_skill_magiMineA` | 무한연쇄기폭 | 16×16 | center | #d9a03b | mku/icon_skill_magiMineA.png (1프레임) |
+| `icon_skill_antimatterCannonA` | 다연장반입자포 | 16×16 | center | #a05ad9 | mku/icon_skill_antimatterCannonA.png (1프레임) |
+| `icon_skill_magiFieldA` | 벡터굴절역장 | 16×16 | center | #8aa4c8 | mku/icon_skill_magiFieldA.png (1프레임) |
+| `icon_skill_railgunA` | 초전도 레일건 | 16×16 | center | #3ba7d9 | mku/icon_skill_railgunA.png (1프레임) |
+| `icon_skill_combatDroneA` | 군집지성 | 16×16 | center | #5ad9c0 | mku/icon_skill_combatDroneA.png (1프레임) |
+| `icon_skill_unstableSubjectA` | 증식하는 실패작 | 16×16 | center | #9ad94a | mku/icon_skill_unstableSubjectA.png (1프레임) |
+| `icon_skill_magiCorruptionA` | 적색 반역 | 16×16 | center | #c83a5a | mku/icon_skill_magiCorruptionA.png (1프레임) |
+| `icon_skill_experimentalWeaponA` | 판도라 장치 | 16×16 | center | #d9d03b | mku/icon_skill_experimentalWeaponA.png (1프레임) |
+| `icon_skill_purifyingWingsA` | 첫 사람의 날개 | 16×16 | center | #d93a3a | mku/icon_skill_purifyingWingsA.png (1프레임) |
+| `icon_skill_mkPrototypeA` | MK : 오버드라이브 | 16×16 | center | #d9783b | mku/icon_skill_mkPrototypeA.png (1프레임) |
+| `icon_skill_reductionistA` | 제1원리 | 16×16 | center | #5ad95a | mku/icon_skill_reductionistA.png (1프레임) |
+| `icon_skill_frenzySlashA` | 혈풍연참 | 16×16 | center | #e07a2a | mku/icon_skill_frenzySlashA.png (1프레임) |
+| `icon_skill_chainThrowA` | 철쇄폭진 | 16×16 | center | #e07a2a | mku/icon_skill_chainThrowA.png (1프레임) |
+| `icon_skill_earthShatterA` | 네메아의 종말 | 16×16 | center | #e07a2a | mku/icon_skill_earthShatterA.png (1프레임) |
+| `icon_skill_whirlwindA` | 훨윈드 | 16×16 | center | #e07a2a | mku/icon_skill_whirlwindA.png (1프레임) |
+| `icon_skill_warCryA` | 스텐토리안 | 16×16 | center | #e07a2a | mku/icon_skill_warCryA.png (1프레임) |
+| `icon_skill_boilingHeartA` | 혈역학적 각성 | 16×16 | center | #e07a2a | mku/icon_skill_boilingHeartA.png (1프레임) |
 | `icon_skill_holyBulwarkA` | 날개방벽 | 16×16 | center | #e8d24a | mku/icon_skill_holyBulwarkA.png (1프레임) |
 | `icon_skill_oathOfRetributionA` | 업보청산 | 16×16 | center | #e8d24a | mku/icon_skill_oathOfRetributionA.png (1프레임) |
 | `icon_skill_sanctuaryAuraA` | 신성한 빛 | 16×16 | center | #e8d24a | mku/icon_skill_sanctuaryAuraA.png (1프레임) |
 | `icon_skill_smiteA` | 처형 | 16×16 | center | #e8d24a | mku/icon_skill_smiteA.png (1프레임) |
 | `icon_skill_holySwordsA` | 천마 강림 | 16×16 | center | #e8d24a | mku/icon_skill_holySwordsA.png (1프레임) |
 | `icon_skill_prayerOfRevivalA` | 관리자의 응답 | 16×16 | center | #e8d24a | mku/icon_skill_prayerOfRevivalA.png (1프레임) |
-| `icon_skill_fireballA` | 백열 연쇄 | 16×16 | center | #ff6a2a | — |
-| `icon_skill_fireWallA` | 불길의 행군 | 16×16 | center | #ff6a2a | — |
-| `icon_skill_iceSpearA` | 쇄빙 | 16×16 | center | #5ad0f0 | — |
-| `icon_skill_iceOrbA` | 절대영도 | 16×16 | center | #5ad0f0 | — |
-| `icon_skill_chainLightningA` | 뇌운 | 16×16 | center | #ffd83a | — |
-| `icon_skill_elementWardA` | 삼원소 수호 | 16×16 | center | #ff9a4a | — |
-| `icon_skill_magiBoltA` | 탄막 전개 | 16×16 | center | #b266ff | — |
-| `icon_skill_magiBurstA` | 마기의 문 | 16×16 | center | #b266ff | — |
-| `icon_skill_magiWaveA` | 충격 연쇄 | 16×16 | center | #b266ff | — |
-| `icon_skill_magiCondenserA` | 붕괴 응축 | 16×16 | center | #b266ff | — |
-| `icon_skill_magiPillarA` | 연쇄 분출 | 16×16 | center | #b266ff | — |
-| `icon_skill_teleportA` | 왕복 도약 | 16×16 | center | #b266ff | — |
-| `icon_skill_executionWillA` | 에너지 이식 | 16×16 | center | #b266ff | — |
-| `icon_skill_elementCycleA` | 원소 일주 | 16×16 | center | #ff6a2a | — |
-| `icon_skill_pureUnfoldingA` | 정령 강림 | 16×16 | center | #b266ff | — |
-| `icon_ult_thunderboltA` | 케라우노스 | 16×16 | center | #4ab0ff | — |
-| `icon_ult_singularityA` | 특이점 실험 : 역설 | 16×16 | center | #ff3a4a | — |
-| `icon_ult_berserkerRageA` | 라스알게티의 기억 | 16×16 | center | #e07a2a | — |
+| `icon_skill_fireballA` | 백열 연쇄 | 16×16 | center | #ff6a2a | mku/icon_skill_fireballA.png (1프레임) |
+| `icon_skill_fireWallA` | 불길의 행군 | 16×16 | center | #ff6a2a | mku/icon_skill_fireWallA.png (1프레임) |
+| `icon_skill_iceSpearA` | 쇄빙 | 16×16 | center | #5ad0f0 | mku/icon_skill_iceSpearA.png (1프레임) |
+| `icon_skill_iceOrbA` | 절대영도 | 16×16 | center | #5ad0f0 | mku/icon_skill_iceOrbA.png (1프레임) |
+| `icon_skill_chainLightningA` | 뇌운 | 16×16 | center | #ffd83a | mku/icon_skill_chainLightningA.png (1프레임) |
+| `icon_skill_elementWardA` | 삼원소 수호 | 16×16 | center | #ff9a4a | mku/icon_skill_elementWardA.png (1프레임) |
+| `icon_skill_magiBoltA` | 탄막 전개 | 16×16 | center | #b266ff | mku/icon_skill_magiBoltA.png (1프레임) |
+| `icon_skill_magiBurstA` | 마기의 문 | 16×16 | center | #b266ff | mku/icon_skill_magiBurstA.png (1프레임) |
+| `icon_skill_magiWaveA` | 충격 연쇄 | 16×16 | center | #b266ff | mku/icon_skill_magiWaveA.png (1프레임) |
+| `icon_skill_magiCondenserA` | 붕괴 응축 | 16×16 | center | #b266ff | mku/icon_skill_magiCondenserA.png (1프레임) |
+| `icon_skill_magiPillarA` | 연쇄 분출 | 16×16 | center | #b266ff | mku/icon_skill_magiPillarA.png (1프레임) |
+| `icon_skill_teleportA` | 왕복 도약 | 16×16 | center | #b266ff | mku/icon_skill_teleportA.png (1프레임) |
+| `icon_skill_executionWillA` | 에너지 이식 | 16×16 | center | #b266ff | mku/icon_skill_executionWillA.png (1프레임) |
+| `icon_skill_elementCycleA` | 원소 일주 | 16×16 | center | #ff6a2a | mku/icon_skill_elementCycleA.png (1프레임) |
+| `icon_skill_pureUnfoldingA` | 정령 강림 | 16×16 | center | #b266ff | mku/icon_skill_pureUnfoldingA.png (1프레임) |
+| `icon_ult_thunderboltA` | 케라우노스 | 16×16 | center | #4ab0ff | mku/icon_ult_thunderboltA.png (1프레임) |
+| `icon_ult_singularityA` | 특이점 실험 : 역설 | 16×16 | center | #ff3a4a | mku/icon_ult_singularityA.png (1프레임) |
+| `icon_ult_berserkerRageA` | 라스알게티의 기억 | 16×16 | center | #e07a2a | mku/icon_ult_berserkerRageA.png (1프레임) |
 | `icon_ult_divineJudgmentA` | 사르비스의 기억 | 16×16 | center | #e8d24a | mku/icon_ult_divineJudgmentA.png (1프레임) |
-| `icon_ult_elementConcertA` | 삼원 합일 | 16×16 | center | #ff6a2a | — |
-| `icon_ult_sadExecutionA` | 정화 연쇄 | 16×16 | center | #b266ff | — |
+| `icon_ult_elementConcertA` | 삼원 합일 | 16×16 | center | #ff6a2a | mku/icon_ult_elementConcertA.png (1프레임) |
+| `icon_ult_sadExecutionA` | 정화 연쇄 | 16×16 | center | #b266ff | mku/icon_ult_sadExecutionA.png (1프레임) |
 | `hud_imprint_frame` | 개전 각인 칸 틀 | 31×31 | center | #7fd8ff | mku/hud_imprint_frame.png (1프레임) |
 | `hud_imprint_frame_gold` | 개전 각인 칸 틀(공명) | 31×31 | center | #ffe27a | mku/hud_imprint_frame_gold.png (1프레임) |
 | `icon_gemini` | 미모사 제미니 (icon) | 16×16 | center | #4ab0ff | mku/icon_gemini.png (1프레임) |

@@ -1546,7 +1546,7 @@ wFx('ult_judgment_shield', 'warrior-v4/p-aura-l1.png', 128, 30, 12, true);
 const W_ICON = {
   masteryWeapon: 'icon-mastery-weapon', masteryBody: 'icon-mastery-body', masteryFaith: 'icon-mastery-faith',
   frenzySlash: 'icon-b-slash', chainThrow: 'icon-b-chain', earthShatter: 'icon-b-slam', whirlwind: 'icon-b-whirl', warCry: 'icon-b-shout', boilingHeart: 'icon-b-heart',
-  holyBulwark: 'icon-p-shield', oathOfRetribution: 'icon-p-oath', sanctuaryAura: 'icon-p-aura', smite: 'icon-p-smite', holySwords: 'icon-p-swords', prayerOfRevival: 'icon-p-prayer',
+  // 성기사 스킬 6종은 힉스필드 그림(scripts/art-src/awaken-icons, build-mage-art.cjs)으로 바꿨다
 };
 for (const [id, f] of Object.entries(W_ICON)) sprites[`icon_skill_${id}`] = icon(`icon_skill_${id}`, `warrior/${f}.png`, CARD_ICON);
 sprites.icon_ult_berserkerRage = icon('icon_ult_berserkerRage', 'warrior/icon-b-rage.png', CARD_ICON);
