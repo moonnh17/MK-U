@@ -234,6 +234,16 @@ function buildMageArt(outDir) {
     k.write(path.join(outDir, `${key}.png`), k.resize(sq, ICON, ICON, 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: ICON, frameHeight: ICON, frames: 1 };
   }
+  // 오버플로우 진화 아이콘 (scripts/art-src/evo-hf/<진화 id>.png) → icon_evo_<id>
+  for (const f of fs.readdirSync(path.join(SRC, 'evo-hf')).filter((n) => n.endsWith('.png')).sort()) {
+    const key = `icon_evo_${path.basename(f, '.png')}`;
+    const im = trimmed(path.join(SRC, 'evo-hf', f));
+    const side = Math.max(im.w, im.h);
+    const sq = k.blank(side, side);
+    k.paste(sq, im, Math.round((side - im.w) / 2), Math.round((side - im.h) / 2));
+    k.write(path.join(outDir, `${key}.png`), k.resize(sq, ICON, ICON, 0.5));
+    out[key] = { file: `mku/${key}.png`, frameWidth: ICON, frameHeight: ICON, frames: 1 };
+  }
   for (const [key, [f, w, cut, gripX]] of Object.entries(WEAPONS)) {
     const im = trimmed(path.join(SRC, 'weapons-hf', `${f}.png`));
     const fw = w * DENSITY;
