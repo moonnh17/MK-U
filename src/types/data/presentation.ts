@@ -120,6 +120,11 @@ export interface JuiceData {
     ringFromLevel: number; ringSec: number; ringWidth: number; ringAlpha: number; ringShake: ShakeLevel;
   };
   spawn: { ringColor: string; ringRadiusMul: number; startScale: number; risePx: number };
+  /**
+   * 스킬 이펙트 가시성. flash: 스킬 번쩍임은 화면을 다 덮지 않게 알파 alpha의 반투명 막을 (원래 시간 × timeMul) 동안 걷어 낸다(depth: 그릴 층).
+   * reduceAlpha: '이펙트 줄이기'를 켜면 스킬 그림 알파에 곱한다(번쩍임은 끈다)
+   */
+  skillFx: { flash: { alpha: number; timeMul: number; depth: number }; reduceAlpha: number };
   /** 보스 등장 컷: 카메라 이동(panSec) → 내려찍기(dropSec, dropHeight) → 이름 띠(nameSec) → 복귀(returnSec) */
   /** zoom: 기본 확대에 곱하는 배율 */
   bossIntro: { panSec: number; dropSec: number; dropHeight: number; nameSec: number; returnSec: number; zoom: number; bandColor: string; bandAlpha: number; nameColor: string; subColor: string };

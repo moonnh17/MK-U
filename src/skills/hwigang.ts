@@ -16,7 +16,7 @@ import { addFireZone, FireZone } from './baekonAwaken';
 import { lineHits } from '../systems/targeting';
 import { inArc } from '../systems/weapons';
 import type { Enemy } from '../entities/enemy';
-import { fxScale, impactFx, loopArt, playFx, ProjectileLook, sparks, stretchFx } from './skillFx';
+import { fxScale, impactFx, loopArt, playFx, ProjectileLook, skillFlash, sparks, stretchFx } from './skillFx';
 import { floatText, nearestEnemy, trimOldest, type PassiveImpl, type UltimateCast, type SkillCast, type SkillHost, type SkillImpl, type SkillObject, type UltimateImpl } from './host';
 
 const RAY_STEP_PX = 4;
@@ -293,7 +293,7 @@ class Condenser implements SkillObject {
     if (this.twin) {
       // 하나로 합쳐지며 안으로 무너졌다가 터진다
       playFx(host.scene, this.s.def.sprites.implosion!, this.at.x, this.at.y, { w: r * 2.8 }).setBlendMode('ADD');
-      host.scene.cameras.main.flash(90, 200, 150, 255);
+      skillFlash(host.scene, 90, 200, 150, 255);
       shake(host.scene, 'heavy');
       host.hitStop?.(0.06);
     }
@@ -616,7 +616,7 @@ function purgeChain(host: SkillHost, u: UltimateCast, from: Vec2, end: Vec2, exe
         const c = host.playerPos();
         const rr = host.area(v.tier3Radius!);
         playFx(host.scene, u.def.sprites.wave!, c.x, c.y, { w: rr * 2.2 }).setBlendMode('ADD');
-        host.scene.cameras.main.flash(260, 230, 200, 255);
+        skillFlash(host.scene, 260, 230, 200, 255);
         shake(host.scene, 'heavy');
         for (const e of [...host.enemies()]) if (Math.hypot(e.sprite.x - c.x, e.sprite.y - c.y) <= rr + e.radius) host.hit(e, v.tier3Damage!, u.def.sources.beam!);
         floatText(host, c.x, c.y - 30, host.ctx.t('skillMsg.executeTier3'), '#ffffff');
@@ -650,7 +650,7 @@ function guillotine(host: SkillHost, u: UltimateCast, at: Vec2, angle: number, w
   shadow.fillStyle(0x000000, 0.35).fillEllipse(at.x, at.y, w, 8);
   host.scene.tweens.add({ targets: blade, y: at.y + 6, alpha: 1, duration: dropSec * 1000, ease: 'Cubic.easeIn', onComplete: () => {
     shadow.destroy();
-    host.scene.cameras.main.flash(120, 255, 255, 255);
+    skillFlash(host.scene, 120, 255, 255, 255);
     shake(host.scene, 'heavy');
     host.hitStop?.(0.08);
     sparks(host.scene, at.x, at.y, u.def.color, host.ctx.data.juice.projectileLook, 2.5);

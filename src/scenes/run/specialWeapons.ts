@@ -16,7 +16,7 @@ import { beamEmpowered, beamStacksAfter, collectDebt, needleLinks, rolledEnergyC
 import { dropWeaponAt, gainEnergy, type WeaponStats } from '../../systems/weapons';
 import { contains, interiorRect } from '../../systems/worldLayout';
 import type { TwinStarMode, WeaponDef } from '../../types/data';
-import { playFx } from '../../skills/skillFx';
+import { playFx, skillFlash } from '../../skills/skillFx';
 import type { RunScene } from '../RunScene';
 import { sfx } from './shared';
 
@@ -233,7 +233,7 @@ export class SpecialWeapons {
       const dot = this.run.add.rectangle(head.x, head.y, this.fx.range(1.5, 3), this.fx.range(1.5, 3), i % 3 ? hexColor(ts.align.color) : 0xffffff).setDepth(7);
       this.run.tweens.add({ targets: dot, x: head.x + Math.cos(a) * dist, y: head.y + Math.sin(a) * dist, alpha: 0, duration: this.fx.range(380, 620), ease: 'Cubic.easeOut', onComplete: () => dot.destroy() });
     }
-    this.run.cameras.main.flash(120, 150, 210, 255);
+    skillFlash(this.run, 120, 150, 210, 255);
     shake(this.run, 'medium');
     sfx('awaken');
     return true;

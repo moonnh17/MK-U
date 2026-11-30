@@ -10,7 +10,7 @@ import { chainTargets, lineHits } from '../systems/targeting';
 import { absorbInto, auraReduction } from '../systems/warrior';
 import type { PlayerMods } from '../systems/vitals';
 import type { SpriteRef } from '../types/data';
-import { levelRef, loopArt, playFx, stretchFx } from './skillFx';
+import { levelRef, loopArt, playFx, skillFlash, stretchFx } from './skillFx';
 import { clearOwner, enemiesWithin, Timed } from './timed';
 import { nearestEnemy, type BuffView, type PassiveImpl, type SkillCast, type SkillHost, type SkillImpl, type SkillObject, type UltimateCast, type UltimateImpl } from './host';
 
@@ -492,7 +492,7 @@ function medusaFall(host: SkillHost, def: UltimateCast['def'], v: Record<string,
   host.scene.time.delayedCall(v.impactDelaySec! * 1000, () => {
     playFx(host.scene, def.sprites.impactA!, at.x, at.y, { w: r * 2.2 });
     host.hitStop?.(0.1);
-    host.scene.cameras.main.flash(120, 200, 200, 190);
+    skillFlash(host.scene, 120, 200, 200, 190);
     for (const e of enemiesWithin(host, at, r)) {
       host.hit(e, v.damage!, def.sources.judgment!);
       if (!e.dead && isBoss(e)) host.hitTrue(e, e.maxHp * v.bossMaxHpPct!, false);

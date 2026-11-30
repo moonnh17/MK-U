@@ -17,7 +17,7 @@ import { shake } from '../entities/juice';
 import { concertFull } from '../systems/magiMage';
 import { chainTargets } from '../systems/targeting';
 import type { ElementId, SpriteRef, TagId } from '../types/data';
-import { fxScale, impactFx, loopArt, playFx, ProjectileLook, sparks, stretchFx } from './skillFx';
+import { fxScale, impactFx, loopArt, playFx, ProjectileLook, skillFlash, sparks, stretchFx } from './skillFx';
 import { addFireZone, CLOUD_OWNER, FireZone, fireWardOrb, LodgedSpear, spawnEmbers, ThunderCloud, wardBurst } from './baekonAwaken';
 import { floatText, trimOldest, type PassiveImpl, type SkillCast, type SkillHost, type SkillImpl, type SkillObject, type UltimateCast, type UltimateImpl } from './host';
 
@@ -742,7 +742,7 @@ function concertUnion(host: SkillHost, u: UltimateCast, solo: ElementId | null):
     const ref = u.def.sprites.union!;
     const b = playFx(host.scene, ref, at.x, at.y, { w: Math.max(ref.size, r * 2.4) });
     if (solo) b.setTint(hexColor(CONCERT_COLOR[solo]));
-    host.scene.cameras.main.flash(140, 255, 250, 235);
+    skillFlash(host.scene, 140, 255, 250, 235);
     shake(host.scene, 'heavy');
     const tags = u.def.sources.fall!;
     const mul = solo ? v.soloUnionMul! : 1;

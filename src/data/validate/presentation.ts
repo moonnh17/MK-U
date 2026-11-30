@@ -57,6 +57,9 @@ export function validateJuice(v: V): void {
     if (!(v.intensity > 0 && v.intensity < 0.05)) errors.push(`juice.shake.${k}.intensity: 0~0.05`);
   }
   checkRange(errors, 'juice.sparks.count', ju.sparks.count);
+  if (!(ju.skillFx.flash.alpha >= 0 && ju.skillFx.flash.alpha <= 1)) errors.push('juice.skillFx.flash.alpha: 0~1');
+  if (!(ju.skillFx.reduceAlpha > 0 && ju.skillFx.reduceAlpha <= 1)) errors.push('juice.skillFx.reduceAlpha: 0~1');
+  checkPositive(errors, 'juice.skillFx.flash.timeMul', ju.skillFx.flash.timeMul);
   checkRange(errors, 'juice.death.shards', ju.death.shards);
   checkRange(errors, 'juice.death.eliteShards', ju.death.eliteShards);
   for (const [k, ref] of Object.entries(ju.fx)) checkSprite(errors, `juice.fx.${k}`, ref);
