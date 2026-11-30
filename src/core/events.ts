@@ -29,7 +29,7 @@ export interface GameEvents {
   restartRequested: Record<string, never>;
 
   /** 게임을 멈추는 창(카드 선택·인벤토리)이 열리거나 닫힘 */
-  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | null };
+  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | null };
   /** 포탈 이동 화면을 덮거나(on) 걷는다 */
   warp: { on: boolean };
   /** 효과음 하나 */
@@ -113,6 +113,8 @@ export interface GameEvents {
   /** 인벤토리 열기 요청(보관 알림의 버튼) / 닫기 요청(닫기 버튼) */
   inventoryOpenRequest: Record<string, never>;
   inventoryCloseRequest: Record<string, never>;
+  /** 오버플로우 실험 기록 창 열기·닫기 (HUD 칩·인벤토리 버튼·닫기 단추) */
+  overflowLogRequest: { open: boolean };
   /** 장착 상태가 바뀜 → 인벤토리 다시 그리기 */
   inventoryChanged: Record<string, never>;
   /** 새 스킬이 칸이 없어 보관됨 */

@@ -18,6 +18,7 @@ export function bindRunEvents(run: RunScene): (() => void)[] {
     bus.on('inventoryDiscardItem', ({ id }) => run.loot.discardItem(id)),
     bus.on('inventoryOpenRequest', () => run.progression.openInventory()),
     bus.on('inventoryCloseRequest', () => run.progression.closeInventory()),
+    bus.on('overflowLogRequest', ({ open }) => run.progression.overflowLog(open)),
     bus.on('debugSetSkill', (e) => run.debugTools.debugSetSkill(e.skillId, e.level, e.awakened)),
     bus.on('debugOpenCards', ({ kind }) => run.progression.queueOffers([{ kind, boss: false }])),
     bus.on('debugFillUltimate', () => {

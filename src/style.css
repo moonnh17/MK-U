@@ -3620,3 +3620,227 @@ body {
   font-style: italic;
   opacity: 0.7;
 }
+
+/* ===== 오버플로우 실험 기록 창: 붉은 단말기 화면 (주사선·고정폭 글씨) ===== */
+#overflow-log {
+  --red: #ff3a4a;
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: max(14px, 3vh) max(14px, 4vw);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 58, 74, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 30%, rgba(120, 10, 20, 0.35), transparent 70%),
+    rgba(6, 3, 5, 0.95);
+  color: #f3d9dc;
+  font-family: sans-serif;
+  pointer-events: auto;
+}
+#overflow-log .ol-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 58, 74, 0.45);
+}
+#overflow-log .ol-title {
+  font: bold 18px monospace;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  text-shadow: 0 0 10px rgba(255, 58, 74, 0.6);
+}
+#overflow-log .ol-meta {
+  flex: 1;
+  font: 12px monospace;
+  color: #c99aa0;
+}
+#overflow-log button {
+  font: bold 13px sans-serif;
+  color: #fff;
+  cursor: pointer;
+}
+#overflow-log .ol-close {
+  padding: 5px 16px;
+  border: 1px solid var(--red);
+  border-radius: 4px;
+  background: rgba(255, 58, 74, 0.15);
+}
+#overflow-log .ol-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+#overflow-log .ol-grid {
+  flex: 1.3;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
+}
+#overflow-log .ol-card {
+  --g: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px 7px;
+  border: 1px solid color-mix(in srgb, var(--g) 55%, transparent);
+  border-radius: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g) 14%, #160709), #0c0507);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+#overflow-log .ol-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--g) 45%, transparent);
+}
+#overflow-log .ol-card.on {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red), 0 0 14px rgba(255, 58, 74, 0.45);
+}
+#overflow-log .ol-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 4px rgba(255, 58, 74, 0.45));
+}
+#overflow-log .ol-name {
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+#overflow-log .ol-pips {
+  display: flex;
+  gap: 3px;
+  font: bold 11px monospace;
+  color: var(--g);
+}
+#overflow-log .ol-pips i {
+  width: 9px;
+  height: 5px;
+  border: 1px solid var(--g);
+  border-radius: 1px;
+}
+#overflow-log .ol-pips i.on {
+  background: var(--g);
+  box-shadow: 0 0 4px var(--g);
+}
+#overflow-log .ol-detail {
+  --g: #fff;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(255, 58, 74, 0.35);
+  border-radius: 6px;
+  background: rgba(20, 5, 8, 0.75);
+  max-height: 100%;
+  overflow-y: auto;
+}
+#overflow-log .ol-dtop {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#overflow-log .ol-dtop .ol-icon {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--g) 60%, transparent);
+  border-radius: 8px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--g) 25%, transparent), transparent 70%), #080304;
+}
+#overflow-log .ol-dinfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#overflow-log .ol-dgrade {
+  font: 11px monospace;
+  color: var(--g);
+  letter-spacing: 0.06em;
+}
+#overflow-log .ol-dname {
+  font-size: 18px;
+  color: #fff;
+}
+#overflow-log .ol-ddesc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#overflow-log .ol-ddesc b {
+  color: #fff;
+}
+#overflow-log .ol-sub {
+  font: bold 11px monospace;
+  letter-spacing: 0.08em;
+  color: #c99aa0;
+}
+#overflow-log .ol-rw {
+  padding: 4px 8px;
+  border-left: 2px solid #ffd86a;
+  background: rgba(255, 216, 106, 0.07);
+  color: #ffe08a;
+  font-size: 13px;
+}
+#overflow-log .ol-log {
+  max-height: 28vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 58, 74, 0.3);
+}
+#overflow-log .ol-row {
+  --g: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+#overflow-log .ol-no {
+  font: bold 12px monospace;
+  color: var(--red);
+}
+#overflow-log .ol-rname {
+  color: var(--g);
+}
+#overflow-log .ol-arrow {
+  color: #7a5a5e;
+}
+#overflow-log .ol-rrw {
+  color: #ffe08a;
+}
+#overflow-log .ol-empty {
+  color: #8a6a6e;
+  font-size: 13px;
+}
+#overflow-log.mobile .ol-body {
+  flex-direction: column;
+}
+#overflow-log.mobile .ol-grid {
+  flex: none;
+  max-height: 34vh;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+#overflow-log.mobile .ol-icon {
+  width: 36px;
+  height: 36px;
+}
+.iw-head button.iw-olog {
+  border-color: #ff3a4a;
+  background: #2a0d12;
+}

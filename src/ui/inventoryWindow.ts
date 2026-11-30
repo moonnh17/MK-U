@@ -97,6 +97,14 @@ export class InventoryWindow {
       }
       head.appendChild(tabs);
     }
+    // 오버플로우: 실험 기록 창으로
+    if (p.overflow) {
+      const log = document.createElement('button');
+      log.className = 'iw-olog';
+      log.textContent = t('olog.open');
+      log.addEventListener('click', () => bus.emit('overflowLogRequest', { open: true }));
+      head.appendChild(log);
+    }
     head.appendChild(close);
 
     const body = document.createElement('div');
