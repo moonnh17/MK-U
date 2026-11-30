@@ -12,7 +12,7 @@ import type { Enemy } from '../entities/enemy';
 import { pickResults, rollChance } from '../systems/acro';
 import { paradoxRatio } from '../systems/advancement';
 import { findSkill, skillValues } from '../systems/skills';
-import { loopArt, playFx, stretchFx } from './skillFx';
+import { fxAlpha, fxLook, loopArt, playFx, stretchFx } from './skillFx';
 import { floatText, nearestEnemy, type BuffView, type SkillHost, type SkillObject, type UltimateCast, type UltimateImpl } from './host';
 import { spawnSubjects } from './unstableSubject';
 
@@ -144,10 +144,11 @@ class Paradox implements SkillObject {
     this.left = v.observeSec!;
     const r = host.area(v.observeRadius!);
     const sp = u.def.sprites;
-    playFx(host.scene, sp.observeStart!, at.x, at.y, { w: r * 2.2 });
-    // 관측 동안 도는 흡인·기록
+    const F = fxLook(host);
+    playFx(host.scene, sp.observeStart!, at.x, at.y, { w: r * 2.2, alpha: F.burstAlpha });
+    // 관측 동안 도는 흡인·기록: 바닥 층에 옅게 (판정 범위만큼 커서 적을 가리지 않게)
     this.field = [sp.pull!, sp.record!].map((ref, i) => {
-      const f = host.sprite(at.x, at.y, ref).setDepth(3 + i).setAlpha(0.7);
+      const f = host.sprite(at.x, at.y, ref).setDepth(F.depth.floor + i * 0.05).setAlpha(fxAlpha(host, F.lingerAlpha));
       if (i === 0) f.setDisplaySize(r * 2, (r * 2 * f.height) / Math.max(1, f.width));
       loopArt(f, ref);
       return f;

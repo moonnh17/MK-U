@@ -134,6 +134,14 @@
     "hazardSector": { "spriteKey": "fx_w_slash3", "color": "#ffffff", "size": 20 },
     "hazardBeam": { "spriteKey": "fx_w_beam3", "color": "#ffffff", "size": 12 }
   },
+  "skillFx": {
+    "flash": { "alpha": 0.3, "timeMul": 1, "depth": 40 },
+    "reduceAlpha": 0.6,
+    "depth": { "floor": 1.8, "wrap": 4 },
+    "lingerAlpha": 0.4,
+    "burstAlpha": 0.55,
+    "auraAlpha": 0.35
+  },
   "projectileLook": {
     "trailEverySec": 0.03,
     "trailFadeSec": 0.22,

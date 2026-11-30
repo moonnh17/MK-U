@@ -5,7 +5,7 @@
  * 각성 '케라우노스': 하늘에서 벼락이 내리꽂힘 → 그 자리를 지나 화면 전체가 사선으로 확 갈라짐(선 위 적 절단,
  * 보스는 최대 체력 비례) → 어긋난 양쪽이 서서히 미끄러져 돌아와 봉합된다.
  */
-import { playFx, tintedFx } from './skillFx';
+import { playFx, skillFlash, tintedFx } from './skillFx';
 import { animKey } from '../systems/art';
 import { bus } from '../core/events';
 import { riftTotalSec } from '../systems/spaceCut';
@@ -126,7 +126,7 @@ class Telegraph implements SkillObject {
     if (this.left > 0) return true;
     cut(host, this.u, this.from, this.dir, this.u.values.length!);
     // 화면 분할이 안 되는 렌더러만 번쩍임으로 대신한다
-    if (!this.split) host.scene.cameras.main.flash(80, 120, 180, 255);
+    if (!this.split) skillFlash(host.scene, 80, 120, 180, 255);
     return false;
   }
 

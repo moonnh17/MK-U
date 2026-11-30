@@ -19,6 +19,8 @@ export const PORTRAIT_SIZE = { w: 48, h: 64 };
 export const artKeys = {
   skillIcon: (skillId: string) => `icon_skill_${skillId}`,
   ultimateIcon: (ultimateId: string) => `icon_ult_${ultimateId}`,
+  /** 오버플로우 진화 아이콘 */
+  evoIcon: (evoId: string) => `icon_evo_${evoId}`,
   /** 각성 아이콘: 기본 아이콘 키 + A. 그림이 없으면(has false) 기본 아이콘 */
   awakenedIcon: (baseKey: string, has: (key: string) => boolean) => (has(`${baseKey}A`) ? `${baseKey}A` : baseKey),
   geminiIcon: 'icon_gemini',
@@ -172,6 +174,10 @@ export function collectAssets(d: GameData): AssetRef[] {
   // 각성 아이콘 (없으면 기본 아이콘을 쓴다)
   for (const s of d.skills.skills) if (s.awakening) add('icon', { spriteKey: `${artKeys.skillIcon(s.id)}A`, color: s.color, size: ICON_SIZE }, s.awakening.nameKey);
   for (const u of d.ultimates.ultimates) if (u.awakening) add('icon', { spriteKey: `${artKeys.ultimateIcon(u.id)}A`, color: u.color, size: ICON_SIZE }, u.awakening.nameKey);
+  // 오버플로우 진화 아이콘 (유니크 진화는 적 그림을 쓴다)
+  const evoColor = d.ui.hud.overflow.color;
+  for (const e of d.overflow.evolution.evolutions) add('icon', { spriteKey: artKeys.evoIcon(e.id), color: evoColor, size: ICON_SIZE }, `evo.${e.id}.name`);
+  add('icon', { spriteKey: artKeys.evoIcon(d.overflow.evolution.overloadCard.id), color: evoColor, size: ICON_SIZE }, `evo.${d.overflow.evolution.overloadCard.id}.name`);
   add('icon', d.ui.hud.skillbar.imprintFrame, 'asset.imprintFrame');
   add('icon', d.ui.hud.skillbar.imprintFrameResonance, 'asset.imprintFrameResonance');
   add('icon', { spriteKey: artKeys.geminiIcon, color: d.gemini.color, size: ICON_SIZE }, 'gemini.name', '#icon');

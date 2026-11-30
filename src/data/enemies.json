@@ -167,7 +167,7 @@
       "chapter": 1,
       "rank": "normal",
       "ai": "chase",
-      "maxHp": 24,
+      "maxHp": 120,
       "moveSpeed": 52,
       "noEliteAttacks": true,
       "contactDamage": 9,
@@ -182,7 +182,7 @@
       "spriteKey": "enemy_tomakki",
       "color": "#8fd16a",
       "size": 8,
-      "artScale": 2.2
+      "artScale": 3
     },
     {
       "id": "akgwiFusionMini",
@@ -191,7 +191,7 @@
       "chapter": 1,
       "rank": "normal",
       "ai": "chase",
-      "maxHp": 60,
+      "maxHp": 300,
       "moveSpeed": 34,
       "contactDamage": 7,
       "contactIntervalSec": 1.0,
@@ -204,7 +204,7 @@
       "spriteKey": "enemy_fusion_akgwi",
       "color": "#c04070",
       "size": 39,
-      "artScale": 0.4
+      "artScale": 0.3
     },
     {
       "id": "ghostShooter", "codexNo": 4, "mun": "unknown", "flavor": "codex.flavor.ghostShooter", "nameKey": "enemy.ghostShooter", "chapter": 1, "rank": "champion", "ai": "chase", "mentalRatio": 0.5,

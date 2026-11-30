@@ -23,6 +23,7 @@ import { CardWindow } from './ui/cardWindow';
 import { CombinerWindow } from './ui/combinerWindow';
 import { CutsceneWindow } from './ui/cutsceneWindow';
 import { InventoryWindow } from './ui/inventoryWindow';
+import { OverflowLogWindow } from './ui/overflowLogWindow';
 import { ItemCard } from './ui/itemCard';
 import { JobWindow } from './ui/jobWindow';
 import { ArchiveWindow } from './ui/archiveWindow';
@@ -168,6 +169,7 @@ bus.on('modal', ({ kind }) => {
 new CardWindow(ctx);
 new CombinerWindow(ctx);
 new InventoryWindow(ctx);
+new OverflowLogWindow(ctx);
 new CutsceneWindow(ctx);
 new ItemCard(ctx);
 new SettlementWindow(ctx);

@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 897개 · 그림 있음 885개
+전체 918개 · 그림 있음 906개
 
 ## player (9)
 
@@ -673,7 +673,7 @@
 | `item_debuff_acro_crimson_eye` | 붉은 눈 | 8×8 | center | #ff1a30 | mku/item_debuff_acro_crimson_eye.png (1프레임) |
 | `item_debuff_acro_broken_mirror` | 깨진 거울 | 8×8 | center | #ff7a86 | mku/item_debuff_acro_broken_mirror.png (1프레임) |
 
-## icon (102)
+## icon (123)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
@@ -773,6 +773,27 @@
 | `icon_ult_divineJudgmentA` | 사르비스의 기억 | 16×16 | center | #e8d24a | mku/icon_ult_divineJudgmentA.png (1프레임) |
 | `icon_ult_elementConcertA` | 삼원 합일 | 16×16 | center | #ff6a2a | mku/icon_ult_elementConcertA.png (1프레임) |
 | `icon_ult_sadExecutionA` | 정화 연쇄 | 16×16 | center | #b266ff | mku/icon_ult_sadExecutionA.png (1프레임) |
+| `icon_evo_swarm` | 군체 증식 | 16×16 | center | #ff3a4a | mku/icon_evo_swarm.png (1프레임) |
+| `icon_evo_haste` | 신속화 | 16×16 | center | #ff3a4a | mku/icon_evo_haste.png (1프레임) |
+| `icon_evo_bulk` | 육체 강화 | 16×16 | center | #ff3a4a | mku/icon_evo_bulk.png (1프레임) |
+| `icon_evo_instinct` | 공격 본능 | 16×16 | center | #ff3a4a | mku/icon_evo_instinct.png (1프레임) |
+| `icon_evo_harden` | 경질화 | 16×16 | center | #ff3a4a | mku/icon_evo_harden.png (1프레임) |
+| `icon_evo_regen` | 재생 변이 | 16×16 | center | #ff3a4a | mku/icon_evo_regen.png (1프레임) |
+| `icon_evo_explosive` | 폭발성 조직 | 16×16 | center | #ff3a4a | mku/icon_evo_explosive.png (1프레임) |
+| `icon_evo_split` | 분열 증식 | 16×16 | center | #ff3a4a | mku/icon_evo_split.png (1프레임) |
+| `icon_evo_predator` | 포식 본능 | 16×16 | center | #ff3a4a | mku/icon_evo_predator.png (1프레임) |
+| `icon_evo_magiAccel` | 마기 가속 | 16×16 | center | #ff3a4a | mku/icon_evo_magiAccel.png (1프레임) |
+| `icon_evo_immortal` | 불멸 기관 | 16×16 | center | #ff3a4a | mku/icon_evo_immortal.png (1프레임) |
+| `icon_evo_overload` | 마기 과부하 | 16×16 | center | #ff3a4a | mku/icon_evo_overload.png (1프레임) |
+| `icon_evo_fusion` | 변이 융합 | 16×16 | center | #ff3a4a | mku/icon_evo_fusion.png (1프레임) |
+| `icon_evo_hyperRegen` | 초재생 조직 | 16×16 | center | #ff3a4a | mku/icon_evo_hyperRegen.png (1프레임) |
+| `icon_evo_adapt` | 극한 적응 | 16×16 | center | #ff3a4a | mku/icon_evo_adapt.png (1프레임) |
+| `icon_evo_bossBulk` | 보스 거체화 | 16×16 | center | #ff3a4a | mku/icon_evo_bossBulk.png (1프레임) |
+| `icon_evo_bossFury` | 보스 흉포화 | 16×16 | center | #ff3a4a | mku/icon_evo_bossFury.png (1프레임) |
+| `icon_evo_bossArmor` | 보스 강철 외피 | 16×16 | center | #ff3a4a | mku/icon_evo_bossArmor.png (1프레임) |
+| `icon_evo_bossRegen` | 보스 재생 코어 | 16×16 | center | #ff3a4a | mku/icon_evo_bossRegen.png (1프레임) |
+| `icon_evo_bossOverdrive` | 보스 초월 출력 | 16×16 | center | #ff3a4a | mku/icon_evo_bossOverdrive.png (1프레임) |
+| `icon_evo_overloadAccum` | 과부하 누적 | 16×16 | center | #ff3a4a | mku/icon_evo_overloadAccum.png (1프레임) |
 | `hud_imprint_frame` | 개전 각인 칸 틀 | 31×31 | center | #7fd8ff | mku/hud_imprint_frame.png (1프레임) |
 | `hud_imprint_frame_gold` | 개전 각인 칸 틀(공명) | 31×31 | center | #ffe27a | mku/hud_imprint_frame_gold.png (1프레임) |
 | `icon_gemini` | 미모사 제미니 (icon) | 16×16 | center | #4ab0ff | mku/icon_gemini.png (1프레임) |

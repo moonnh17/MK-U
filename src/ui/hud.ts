@@ -381,6 +381,8 @@ export class Hud {
     this.bars.setVisible(on);
     this.minimap.container.setVisible(on && this.minimapVisible);
     this.pcOnly.setVisible(on && this.mode === 'pc');
+    // 런이 끝나면(죽어서 실험장으로) update가 멈추므로 오버플로우 표시도 여기서 끈다
+    if (!on) this.overflowHud.hide();
   }
 
   applyMode(mode: UiMode, mobileBarsX: number | null, mobileMinimapY: number | null): void {

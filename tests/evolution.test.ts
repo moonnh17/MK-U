@@ -204,7 +204,7 @@ describe('유니크 변형', () => {
     }
     expect(n / 1000).toBeCloseTo(E.uniqueSpawnChance, 1);
   });
-  it('토마끼 유니크: 매우 큼·뛸 때 탄막·죽으면 대폭발 / 악귀 유니크: 융합악귀 모습, 체력 낮음, 악귀 공격 그대로', () => {
+  it('토마끼 유니크: 매우 큼·뛸 때 탄막·죽으면 대폭발 / 악귀 유니크: 융합악귀 모습, 작고 단단함, 악귀 공격 그대로', () => {
     const en = (id: string) => gameData.enemies.enemies.find((x) => x.id === id)!;
     const g = en('tomakkiGiant');
     expect(g.size * (g.artScale ?? 1)).toBeGreaterThanOrEqual(en('tomakki').size * 2);
@@ -212,7 +212,8 @@ describe('유니크 변형', () => {
     expect(g.deathBlast?.warnSec).toBeGreaterThan(0);
     const m = en('akgwiFusionMini');
     expect(m.spriteKey).toBe(en('fusionAkgwi').spriteKey);
-    expect(m.maxHp).toBeLessThan(en('fusionAkgwi').maxHp / 5);
+    expect(m.size * (m.artScale ?? 1)).toBeLessThan(en('akgwi').size);
+    expect(m.maxHp).toBeGreaterThan(en('akgwi').maxHp * 5);
     expect(m.attacks).toEqual(en('akgwi').attacks);
   });
 });

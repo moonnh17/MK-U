@@ -17,7 +17,7 @@ import { shake } from '../entities/juice';
 import { concertFull } from '../systems/magiMage';
 import { chainTargets } from '../systems/targeting';
 import type { ElementId, SpriteRef, TagId } from '../types/data';
-import { fxScale, impactFx, loopArt, playFx, ProjectileLook, sparks, stretchFx } from './skillFx';
+import { fxAlpha, fxLook, fxScale, impactFx, loopArt, playFx, ProjectileLook, skillFlash, sparks, stretchFx } from './skillFx';
 import { addFireZone, CLOUD_OWNER, FireZone, fireWardOrb, LodgedSpear, spawnEmbers, ThunderCloud, wardBurst } from './baekonAwaken';
 import { floatText, trimOldest, type PassiveImpl, type SkillCast, type SkillHost, type SkillImpl, type SkillObject, type UltimateCast, type UltimateImpl } from './host';
 
@@ -381,7 +381,7 @@ class IceOrb implements SkillObject {
     if (s.owned.awakened) {
       const ref = s.def.sprites.blizzard!;
       const r = host.area(s.values.blizzardRadius!);
-      this.storm = host.sprite(at.x, at.y, ref).setDepth(3).setAlpha(0.75);
+      this.storm = host.sprite(at.x, at.y, ref).setDepth(fxLook(host).depth.floor).setAlpha(fxAlpha(host, fxLook(host).lingerAlpha));
       this.storm.setDisplaySize(r * 2.2, r * 2.2);
       loopArt(this.storm, ref);
     }
@@ -437,7 +437,7 @@ class IceOrb implements SkillObject {
   private absoluteZero(dt: number, host: SkillHost): void {
     const v = this.s.values;
     const tags = this.s.def.sources.shard!;
-    this.storm?.setPosition(this.at.x, this.at.y).setRotation(this.storm.rotation + dt * 1.5).setAlpha(0.75 * Math.min(1, this.life / 0.4));
+    this.storm?.setPosition(this.at.x, this.at.y).setRotation(this.storm.rotation + dt * 1.5).setAlpha(fxAlpha(host, fxLook(host).lingerAlpha) * Math.min(1, this.life / 0.4));
     const sr = host.area(v.blizzardRadius!);
     this.stormIn -= dt;
     const stormTick = this.stormIn <= 0;
@@ -451,7 +451,7 @@ class IceOrb implements SkillObject {
     if (this.waveIn > 0) return;
     this.waveIn = v.waveEverySec!;
     const wr = host.area(v.waveRadius!);
-    playFx(host.scene, this.s.def.sprites.wave!, this.at.x, this.at.y, { w: wr * 2.2 }).setBlendMode('ADD');
+    playFx(host.scene, this.s.def.sprites.wave!, this.at.x, this.at.y, { w: wr * 2.2, alpha: fxLook(host).lingerAlpha }).setBlendMode('ADD');
     for (const e of [...host.enemies()]) {
       if (Math.hypot(e.sprite.x - this.at.x, e.sprite.y - this.at.y) > wr + e.radius) continue;
       if (host.hit(e, v.waveDamage!, tags)) continue;
@@ -742,7 +742,7 @@ function concertUnion(host: SkillHost, u: UltimateCast, solo: ElementId | null):
     const ref = u.def.sprites.union!;
     const b = playFx(host.scene, ref, at.x, at.y, { w: Math.max(ref.size, r * 2.4) });
     if (solo) b.setTint(hexColor(CONCERT_COLOR[solo]));
-    host.scene.cameras.main.flash(140, 255, 250, 235);
+    skillFlash(host.scene, 140, 255, 250, 235);
     shake(host.scene, 'heavy');
     const tags = u.def.sources.fall!;
     const mul = solo ? v.soloUnionMul! : 1;

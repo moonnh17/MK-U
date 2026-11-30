@@ -9944,6 +9944,132 @@
       "frameWidth": 64,
       "frameHeight": 64,
       "frames": 1
+    },
+    "icon_evo_adapt": {
+      "file": "mku/icon_evo_adapt.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_bossArmor": {
+      "file": "mku/icon_evo_bossArmor.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_bossBulk": {
+      "file": "mku/icon_evo_bossBulk.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_bossFury": {
+      "file": "mku/icon_evo_bossFury.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_bossOverdrive": {
+      "file": "mku/icon_evo_bossOverdrive.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_bossRegen": {
+      "file": "mku/icon_evo_bossRegen.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_bulk": {
+      "file": "mku/icon_evo_bulk.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_explosive": {
+      "file": "mku/icon_evo_explosive.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_fusion": {
+      "file": "mku/icon_evo_fusion.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_harden": {
+      "file": "mku/icon_evo_harden.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_haste": {
+      "file": "mku/icon_evo_haste.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_hyperRegen": {
+      "file": "mku/icon_evo_hyperRegen.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_immortal": {
+      "file": "mku/icon_evo_immortal.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_instinct": {
+      "file": "mku/icon_evo_instinct.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_magiAccel": {
+      "file": "mku/icon_evo_magiAccel.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_overload": {
+      "file": "mku/icon_evo_overload.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_overloadAccum": {
+      "file": "mku/icon_evo_overloadAccum.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_predator": {
+      "file": "mku/icon_evo_predator.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_regen": {
+      "file": "mku/icon_evo_regen.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_split": {
+      "file": "mku/icon_evo_split.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "icon_evo_swarm": {
+      "file": "mku/icon_evo_swarm.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
     }
   }
 }

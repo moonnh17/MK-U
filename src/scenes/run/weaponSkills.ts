@@ -12,7 +12,7 @@ import type { Vec2 } from '../../core/actions';
 import { hexColor } from '../../core/scale';
 import { startSpaceRift } from '../../entities/spaceCutFx';
 import { shake } from '../../entities/juice';
-import { playFx, tintedFx } from '../../skills/skillFx';
+import { playFx, skillFlash, tintedFx } from '../../skills/skillFx';
 import { animKey } from '../../systems/art';
 import { lineHits } from '../../systems/targeting';
 import { blinkTarget } from '../../systems/dodge';
@@ -280,7 +280,7 @@ export class WeaponSkills {
     g.lineStyle(q.spaceWidth * 0.6, hexColor(q.color), 0.6).lineBetween(a.x, a.y, b.x, b.y);
     g.lineStyle(2, 0xffffff, 1).lineBetween(a.x, a.y, b.x, b.y);
     this.run.tweens.add({ targets: g, alpha: 0, duration: 320, onComplete: () => g.destroy() });
-    this.run.cameras.main.flash(90, 170, 210, 255);
+    skillFlash(this.run, 90, 170, 210, 255);
   }
 
   private nearest(from: Vec2): Vec2 | null {
@@ -332,7 +332,7 @@ export class WeaponSkills {
     const at = t ? { x: t.sprite.x, y: t.sprite.y } : { x: p.x + aim.x * q.ahead, y: p.y + aim.y * q.ahead };
     const r = q.radius * (1 + this.run.itemRt.sums.area);
     // 하늘이 열린다: 화면이 하얗게 번쩍, 바닥에 칠성 법진이 펼쳐지고 빛기둥이 위에서 내려꽂힌다
-    this.run.cameras.main.flash(160, 255, 244, 210);
+    skillFlash(this.run, 160, 255, 244, 210);
     const sigil = this.run.add.image(at.x, at.y, q.sigil.spriteKey).setDepth(2.6).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     sigil.setDisplaySize(r * 2.4, r * 2.4 * 0.55);
     const sw = sigil.scaleX;

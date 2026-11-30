@@ -32,16 +32,50 @@ export interface FxOpts {
   fadeSec?: number;
   /** 사라지며 퍼지는 배율 (없으면 1.25, 늘여 그린 그림은 1) */
   grow?: number;
+  /** 불투명도 (없으면 1). '이펙트 줄이기'면 juice.skillFx.reduceAlpha를 더 곱한다 */
+  alpha?: number;
 }
 
 const FX_FADE_SEC = 0.28;
 const FX_GROW = 1.25;
 
+/** 스킬 이펙트 가시성 설정 */
+export function fxLook(host: Pick<SkillHost, 'ctx'>): JuiceData['skillFx'] {
+  return host.ctx.data.juice.skillFx;
+}
+
+/** 직접 만든 스킬 그림의 불투명도 ('이펙트 줄이기'면 더 낮춘다). playFx는 alpha 옵션에 이미 곱하므로 쓰지 않는다 */
+export function fxAlpha(host: Pick<SkillHost, 'ctx'>, a: number): number {
+  return host.ctx.save.data.reduceFx ? a * host.ctx.data.juice.skillFx.reduceAlpha : a;
+}
+
+/** '이펙트 줄이기'면 스킬 그림 알파에 곱하는 값 */
+export function fxAlphaMul(): number {
+  const ctx = getContext();
+  return ctx.save.data.reduceFx ? ctx.data.juice.skillFx.reduceAlpha : 1;
+}
+
+/**
+ * 스킬 번쩍임. 카메라 flash는 첫 프레임에 화면 전체를 불투명하게 덮어 적·탄이 사라지므로,
+ * 반투명 막을 잠깐 덮었다 걷는다. '이펙트 줄이기'면 생략
+ */
+export function skillFlash(scene: Phaser.Scene, ms: number, r: number, g: number, b: number): void {
+  const ctx = getContext();
+  if (ctx.save.data.reduceFx) return;
+  const f = ctx.data.juice.skillFx.flash;
+  const { width: w, height: h } = scene.scale;
+  // 카메라 배율과 상관없이 화면을 다 덮도록 넉넉히
+  const rect = scene.add.rectangle(w / 2, h / 2, w * 3, h * 3, (r << 16) | (g << 8) | b, f.alpha).setScrollFactor(0).setDepth(f.depth);
+  scene.tweens.add({ targets: rect, alpha: 0, duration: Math.max(1, ms * f.timeMul), ease: 'Quad.easeOut', onComplete: () => rect.destroy() });
+}
+
 /** 이펙트 한 번. 끝나면 스스로 사라진다 */
 export function playFx(scene: Phaser.Scene, ref: SpriteRef, x: number, y: number, o: FxOpts = {}): Phaser.GameObjects.Sprite {
-  const sp = scene.add.sprite(x, y, ref.spriteKey).setDepth(o.depth ?? 6).setRotation(o.rotation ?? 0).setFlipX(o.flipX ?? false);
+  // 기본 층은 적 위·적 탄 아래: 큰 그림이 날아오는 탄을 가리지 않게
+  const sp = scene.add.sprite(x, y, ref.spriteKey).setDepth(o.depth ?? getContext().data.juice.skillFx.depth.wrap).setRotation(o.rotation ?? 0).setFlipX(o.flipX ?? false);
   if (o.originX !== undefined) sp.setOrigin(o.originX, 0.5);
   if (o.w !== undefined) sp.setDisplaySize(o.w, o.h ?? (o.w * sp.height) / Math.max(1, sp.width));
+  sp.setAlpha((o.alpha ?? 1) * fxAlphaMul());
   const key = animKey(ref.spriteKey, 'play');
   const anim = scene.anims.get(key);
   if (anim) {

@@ -23,10 +23,18 @@ export interface CardView {
   badges: TagBadge[];
   /** 테두리 강조 색 */
   accent: string;
+  /** 등급 꾸밈(도감과 같다): legendary·unique는 불꽃, mythic은 빛줄기. 없으면 꾸밈 없음 */
+  fx?: 'legendary' | 'unique' | 'mythic';
+  /** 띠 오른쪽에 붙는 등급 이름 (아이템·진화) */
+  gradeLabel?: string;
   /** 계열 (스탯 카드는 빈 문자열) */
   school: string;
   /** 아이콘: 아이템은 그림이 없으면 색 사각형, 스킬(artOnly)은 그림이 있을 때만 */
   icon?: { color: string; key: string; artOnly?: boolean };
+}
+
+function fxOf(grade: string | undefined): CardView['fx'] {
+  return grade === 'legendary' || grade === 'unique' || grade === 'mythic' ? grade : undefined;
 }
 
 /** 숫자 수치를 설명 문구에 넣을 때 소수점 정리 */
@@ -49,6 +57,7 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
       desc: t('card.schoolDesc', { ult: ult ? t(ult.nameKey) : '', n: lose }),
       badges: [],
       accent: adv.color,
+      fx: 'unique',
       school: '',
       icon: ult ? { color: adv.color, key: artKeys.ultimateIcon(ult.id), artOnly: true } : undefined,
     };
@@ -71,8 +80,10 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
       reward: t('card.evolution.reward', { reward: t(`evoReward.${card.rewardId}`) }),
       badges: [],
       accent: grade?.color ?? '#ffffff',
+      fx: fxOf(card.grade),
+      gradeLabel: grade ? t(grade.nameKey) : undefined,
       school: '',
-      icon: enemy ? { color: enemy.color, key: enemy.spriteKey } : undefined,
+      icon: enemy ? { color: enemy.color, key: enemy.spriteKey } : { color: grade?.color ?? '#ffffff', key: artKeys.evoIcon(card.evoId), artOnly: true },
     };
   }
   if (card.kind === 'item') {
@@ -82,10 +93,12 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
       kindLabel: t('card.item'),
       name: t(def.nameKey),
       subName: '',
-      levelText: grade ? t(grade.nameKey) : '',
+      levelText: '',
+      gradeLabel: grade ? t(grade.nameKey) : undefined,
       desc: itemDescText(def, d.groupMultipliers, t),
       badges: tagBadges(def.tags, d.tags),
       accent: grade?.color ?? '#ffffff',
+      fx: fxOf(def.grade),
       school: '',
       icon: { color: def.color, key: def.spriteKey },
     };
@@ -107,6 +120,8 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
     imprint: imprintText(def, to, t) ?? undefined,
     badges: tagBadges(skillTags(def, false), d.tags),
     accent: sb.levelColors[to - 1] ?? '#ffffff',
+    // 최고 레벨 카드는 전설처럼 빛난다
+    fx: to >= sb.levelColors.length ? 'legendary' : undefined,
     school,
     icon: { color: def.color, key: artKeys.skillIcon(def.id), artOnly: true },
   };

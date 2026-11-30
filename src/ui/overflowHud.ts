@@ -1,9 +1,10 @@
 /**
  * 오버플로우 전용 HUD: 미니맵 테두리가 붉게 바뀌고 'OVERFLOW' 표시가 붙으며, 이따금 화면 테두리에 붉은 글리치가
- * 번쩍였다 사라진다. 미니맵 아래에는 지금까지 고른 진화(중첩)와 받은 보상이 쌓인다. 수치는 ui.json hud.overflow.
+ * 번쩍였다 사라진다. 미니맵 아래 '실험 기록' 칩(진화 수·보상 수)을 누르면 실험 기록 창이 열린다. 수치는 ui.json hud.overflow.
  */
 import Phaser from 'phaser';
 import type { GameContext } from '../core/context';
+import { bus } from '../core/events';
 import { hexColor } from '../core/scale';
 import type { RunSession } from '../core/session';
 
@@ -25,7 +26,19 @@ export class OverflowHud {
     const font = (size: number, color: string) => ({ fontFamily: 'sans-serif', fontSize: `${size}px`, color });
     this.frame = scene.add.graphics().setDepth(5);
     this.label = scene.add.text(0, 0, O.label, font(O.labelSize, O.color)).setOrigin(1, 1).setDepth(5).setStroke('#000000', 2);
-    this.list = scene.add.text(0, 0, '', { ...font(O.listSize, O.listColor), lineSpacing: 0, align: 'right' }).setOrigin(1, 0).setDepth(5).setStroke('#000000', 2);
+    // 누르면 실험 기록 창 (PC 클릭·모바일 탭)
+    this.list = scene.add
+      .text(0, 0, '', { ...font(O.listSize, O.listColor), backgroundColor: '#1a0508cc', padding: { x: 4, y: 2 } })
+      .setOrigin(1, 0)
+      .setDepth(5)
+      .setStroke('#000000', 1)
+      .setInteractive({ useHandCursor: true });
+    this.list.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+      ev.stopPropagation();
+      bus.emit('overflowLogRequest', { open: true });
+    });
+    this.list.on('pointerover', () => this.list.setColor('#ffffff'));
+    this.list.on('pointerout', () => this.list.setColor(O.listColor));
     this.glitch = scene.add.graphics().setDepth(40).setScrollFactor(0);
     this.setVisible(false);
   }
@@ -33,6 +46,11 @@ export class OverflowHud {
   private setVisible(v: boolean): void {
     this.on = v;
     for (const o of [this.frame, this.label, this.list, this.glitch]) o.setVisible(v);
+  }
+
+  hide(): void {
+    this.setVisible(false);
+    this.listKey = '';
   }
 
   /** mm: 미니맵 자리 (보일 때만) */
@@ -57,35 +75,16 @@ export class OverflowHud {
     this.updateGlitch(now);
   }
 
-  /** 고른 진화(이름 ×중첩, 유니크, 과부하) + 받은 보상(이름 ×횟수) */
+  /** 칩 문구: 진화 종류 수 · 받은 보상 수 */
   private updateList(s: RunSession): void {
     const ovf = s.player.overflow!;
-    const t = this.ctx.t;
-    const O = this.ctx.data.ui.hud.overflow;
-    const key = JSON.stringify([ovf.evolution, ovf.picks?.length ?? 0]);
+    const st = ovf.evolution;
+    const n = Object.values(st.stacks).filter((x) => x > 0).length + st.uniques.length + (st.overloadStacks > 0 ? 1 : 0);
+    const m = ovf.picks?.length ?? 0;
+    const key = `${n}:${m}`;
     if (key === this.listKey) return;
     this.listKey = key;
-    const st = ovf.evolution;
-    // 이름만 줄이고 ×중첩은 남긴다
-    const short = (x: string) => ([...x].length > O.lineChars ? `${[...x].slice(0, O.lineChars - 1).join('')}…` : x);
-    const evo = [
-      ...Object.entries(st.stacks)
-        .filter(([, n]) => n > 0)
-        .map(([id, n]) => `${short(t(`evo.${id}.name`))} ×${n}`),
-      ...st.uniques.map((id) => `★ ${short(t(`evo.${id}.name`))}`),
-      ...(st.overloadStacks > 0 ? [`${t(`evo.${this.ctx.data.overflow.evolution.overloadCard.id}.name`)} ×${st.overloadStacks}`] : []),
-    ];
-    const rewards = new Map<string, number>();
-    for (const p of ovf.picks ?? []) rewards.set(p.reward, (rewards.get(p.reward) ?? 0) + 1);
-    const rew = [...rewards].map(([id, n]) => (n > 1 ? `${short(t(`evoReward.${id}`))} ×${n}` : short(t(`evoReward.${id}`))));
-    const cut = (xs: string[]) => (xs.length > O.maxLines ? [...xs.slice(0, O.maxLines - 1), t('hud.overflow.more', { n: xs.length - O.maxLines + 1 })] : xs);
-    const lines = [
-      t('hud.overflow.evolutions'),
-      ...(evo.length > 0 ? cut(evo) : [t('hud.overflow.none')]),
-      t('hud.overflow.rewards'),
-      ...(rew.length > 0 ? cut(rew) : [t('hud.overflow.none')]),
-    ];
-    this.list.setText(lines.join('\n'));
+    this.list.setText(this.ctx.t('olog.chip', { n, m }));
   }
 
   /** 화면 테두리 글리치: everySec 범위마다 sec 동안 붉은 테두리 조각이 어긋나며 번쩍인다 (화면 효과 약하게면 흐리게) */

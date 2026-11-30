@@ -1,5 +1,5 @@
 /** 플레이어가 받는 피해·접촉, 사망·부활 연출, 런 종료(결산)·재시작, 끌려가기·순간이동. */
-import { playFx } from '../../skills/skillFx';
+import { playFx, skillFlash } from '../../skills/skillFx';
 import Phaser from 'phaser';
 import { sfx } from './shared';
 import type { Vec2 } from '../../core/actions';
@@ -34,7 +34,7 @@ export class PlayerLife {
     if (absorbed.blocked) {
       this.run.skillRt.shield = absorbed.shield;
       this.run.invuln = this.run.skillRt.shieldOpts?.blockInvulnSec ?? 0;
-      this.run.cameras.main.flash(60, 140, 170, 210);
+      skillFlash(this.run, 60, 140, 170, 210);
       if (this.run.skillRt.shieldOpts?.look?.block) {
         const at = this.run.player.getCenter();
         playFx(this.run, this.run.skillRt.shieldOpts.look.block, at.x, at.y);

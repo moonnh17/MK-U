@@ -15,6 +15,7 @@ import { muzzleAngle } from '../../systems/targeting';
 import type { DodgeSchoolDef } from '../../types/data';
 import type { RunScene } from '../RunScene';
 import { sfx } from './shared';
+import { skillFlash } from '../../skills/skillFx';
 
 export class PlayerCondition {
   dodge: DodgeState = IDLE_DODGE;
@@ -102,7 +103,7 @@ export class PlayerCondition {
     // 번개 모양을 몇 번 바꿔 지직거린다
     this.run.time.addEvent({ delay: (s.boltSec * 1000) / 4, repeat: 2, callback: draw });
     this.run.tweens.add({ targets: g, alpha: 0, delay: s.boltSec * 500, duration: s.boltSec * 500, onComplete: () => g.destroy() });
-    this.run.cameras.main.flash(50, 150, 210, 255);
+    skillFlash(this.run, 50, 150, 210, 255);
   }
 
   /** 방패 돌격 시작: 무적 없이 더 빠르고 길게 돈다 */

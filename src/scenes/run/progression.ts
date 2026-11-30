@@ -46,6 +46,8 @@ export class Progression {
       });
     } else if (this.run.modal === 'inventory') {
       if (frame.pressed.has('inventory') || frame.pressed.has('pause')) this.closeInventory();
+    } else if (this.run.modal === 'overflowLog') {
+      if (frame.pressed.has('inventory') || frame.pressed.has('pause') || frame.pressed.has('map')) this.overflowLog(false);
     } else if (this.run.modal === 'pause') {
       if (frame.pressed.has('pause')) this.run.setModal(null);
     } else if (this.run.modal === 'combiner') {
@@ -381,6 +383,14 @@ export class Progression {
   openInventory(): void {
     if (this.run.modal || this.run.session.outcome) return;
     this.run.setModal('inventory');
+  }
+
+  /** 오버플로우 실험 기록 창: 전투 중에도 열 수 있고(게임은 멈춤), 인벤토리에서 넘어갈 수 있다 */
+  overflowLog(open: boolean): void {
+    if (open) {
+      if ((this.run.modal && this.run.modal !== 'inventory') || this.run.session.outcome || !this.run.session.player.overflow) return;
+      this.run.setModal('overflowLog');
+    } else if (this.run.modal === 'overflowLog') this.run.setModal(null);
   }
 
   closeInventory(): void {
