@@ -22,7 +22,7 @@
       "startWeapon": "woodenStaff",
       "preSchools": ["baekon", "hwigang"],
       "judge": "slots",
-      "afterAdvancePool": "allJobs",
+      "afterAdvancePool": "ownJob",
       "keepSkillsOnAdvance": true,
       "imprint": { "slot": 0, "resonance": 0.5 },
       "advancements": [

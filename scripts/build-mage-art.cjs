@@ -50,6 +50,8 @@ const WEAPONS = {
 };
 
 /** 힉스필드 아이템 아이콘 (scripts/art-src/items-hf): key → 파일 */
+/** 반투명 빛이 많은 원본은 투명 문턱을 낮춰야 테두리·고리가 잘리지 않는다 (기본 0.5) */
+const ITEM_CUT = { item_dube_eye: 0.15 };
 const ITEMS = {
   item_magi_stone: 'magiStone',
   item_gray_dumbbell: 'grayDumbbell',
@@ -268,7 +270,7 @@ function buildMageArt(outDir) {
     const side = Math.max(im.w, im.h);
     const sq = k.blank(side, side);
     k.paste(sq, im, Math.round((side - im.w) / 2), Math.round((side - im.h) / 2));
-    k.write(path.join(outDir, `${key}.png`), k.resize(sq, ICON, ICON, 0.5));
+    k.write(path.join(outDir, `${key}.png`), k.resize(sq, ICON, ICON, ITEM_CUT[key] ?? 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: ICON, frameHeight: ICON, frames: 1 };
   }
   // 오버플로우 진화 아이콘 (scripts/art-src/evo-hf/<진화 id>.png) → icon_evo_<id>

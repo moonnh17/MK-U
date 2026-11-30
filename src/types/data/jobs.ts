@@ -32,8 +32,8 @@ export interface JobDef {
   advancementGrantSkills?: number;
   /** 'slots': 액티브 1→2→3번 칸 스킬의 학파로 전직 (마기법사). 없으면 카드 계열 집계 */
   judge?: 'slots';
-  /** 'allJobs': 전직 후 모든 직업 스킬이 카드로 (숙련 제외, 마기법사). 없으면 자기 학파만 */
-  afterAdvancePool?: 'allJobs';
+  /** 'ownJob': 전직 후에도 자기 직업의 전직 전 학파 스킬이 모두 카드로 (마기법사). 없으면 자기 학파만 */
+  afterAdvancePool?: 'ownJob';
   /** 전직해도 반대 학파 스킬 제거·변환을 하지 않는다 (마기법사) */
   keepSkillsOnAdvance?: boolean;
   /** 개전 각인: 이 칸(0부터) 스킬의 각인 적용, 전직 학파 스킬이면 수치 × (1 + resonance) */

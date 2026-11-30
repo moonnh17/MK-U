@@ -89,8 +89,8 @@ describe('스넬의 법칙·LK-99', () => {
     expect(item('snellLaw').effects.some((e) => e.kind === 'damage')).toBe(false);
     expect(item('snellLaw').effects).toContainEqual({ kind: 'laserBounce', bounces: 1 });
   });
-  it('LK-99: 모든 피해 15%, 차징 시간 -10%', () => {
-    expect(item('lk99').effects).toContainEqual({ kind: 'damage', scope: 'all', value: 0.15, group: 'damagePct' });
+  it('LK-99: 모든 피해 10%, 차징 시간 -10%', () => {
+    expect(item('lk99').effects).toContainEqual({ kind: 'damage', scope: 'all', value: 0.1, group: 'damagePct' });
     expect(item('lk99').effects).toContainEqual({ kind: 'chargeTime', value: 0.1, group: 'damagePct' });
   });
 });
