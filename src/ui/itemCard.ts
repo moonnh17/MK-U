@@ -59,7 +59,8 @@ export function itemDescParams(def: ItemDef, groups: GroupMultipliersData): Reco
       out[`st${i}`] = num((e.takenDown as number) * 100);
     }
     if (typeof e.hpPerSec === 'number') out[`hp${i}`] = num(e.hpPerSec);
-    if (e.kind === 'panicAwaken') out[`pd${i}`] = num((e.damage as number) * 100);
+    if (e.kind === 'panicAwaken' || e.kind === 'overcomeKeeper') out[`pd${i}`] = num((e.damage as number) * 100);
+    if (typeof e.panicTimeMul === 'number') out[`pt${i}`] = num(e.panicTimeMul);
     if (typeof e.bonus === 'number') out[`b${i}`] = num(e.bonus * 100);
     if (typeof e.bounces === 'number') out[`c${i}`] = num(e.bounces);
     if (typeof e.guard === 'number') out[`g${i}`] = num(e.guard * 100);

@@ -8,7 +8,7 @@
     "vroad": ["chantforetSpirit", "oakHeart", "tourbillon", "crepuscule", "dawnFlame"],
     "mageRelic": ["goldenEmberFruit", "volcanoFurnaceEmber", "greatWallIcicle", "coldOfCold", "astrape", "elementCompass", "hollowMagiPipe", "resonantBell", "compressedMagiCrystal", "brokenPillarShard", "shatteredCoordinateSlab", "ancientWeaponEnergySource", "dubeEye"],
     "history": ["forbiddenGift", "royalSeal", "deathWhistle", "oldMagiEngine"],
-    "starRelic": ["regulusShard", "caesarCrown", "acruxCross", "orionBelt", "orionShield", "siriusArmor", "hermesHerald", "phantomFeather", "sarvisShield"],
+    "starRelic": ["regulusShard", "caesarCrown", "acruxCross", "orionBelt", "orionShield", "siriusArmor", "hermesHerald", "phantomFeather", "sarvisShield", "keplerSphere"],
     "creator": ["divineSword", "ichor", "masterGStatue"],
     "mimosaHectar": ["mimStickyJelly", "mimDraftPatch", "mimSwollenBattery", "mimToyCuffs", "mimDecafCoffee", "mimObserveSticker", "mimBrokenCalc", "mimEmptyWallet"],
     "mimosaAcro": ["acroCrimsonBrand", "acroSeveredThread", "acroCrackedHourglass", "acroRustedKey", "acroAshRibbon", "acroWetLetter", "acroCrimsonEye", "acroBrokenMirror"]
@@ -85,12 +85,9 @@
       "spriteKey": "item_magowiki_codex", "color": "#e0c060", "size": 8 },
     { "id": "gisupStone", "codexNo": 13, "abilityNameKey": "item.gisupStone.ability", "flavor": "codex.itemFlavor.gisupStone", "nameKey": "item.gisupStone", "descKey": "item.gisupStone.desc", "abilityDescKey": "item.gisupStone.abilityDesc", "grade": "legendary", "pool": "normal", "tags": [],
       "effects": [
-        { "kind": "damage", "scope": "magic", "value": 0.2, "group": "damagePct" },
-        { "kind": "maxSanity", "value": -10, "group": "hpFlat" },
-        { "kind": "damage", "scope": "all", "value": 0.15, "group": "damagePct" },
-        { "kind": "panicAwaken", "hpPerSec": 2, "damage": 0.3 , "glyphColor": "#c8d0d8"}
+        { "kind": "maxSanity", "value": -70, "group": "hpFlat" },
+        { "kind": "panicAwaken", "hpPerSec": 2, "damage": 0.3, "panicTimeMul": 2, "visionMul": 0.5, "noOvercome": true, "glyphColor": "#c8d0d8" }
       ],
-      "variants": [{ "job": "paladin", "effects": [{ "kind": "maxHp", "value": 20, "group": "hpFlat" }] }],
       "spriteKey": "item_gisup_stone", "color": "#7a8a9a", "size": 8 },
 
     { "id": "afroBelt", "codexNo": 14, "flavor": "codex.itemFlavor.afroBelt", "nameKey": "item.afroBelt", "descKey": "item.afroBelt.desc", "grade": "unique", "pool": "normal", "tags": [],
@@ -255,6 +252,9 @@
     { "id": "atrosCodex", "codexNo": 25, "abilityNameKey": "item.atrosCodex.ability", "nameKey": "item.atrosCodex", "descKey": "item.atrosCodex.desc", "abilityDescKey": "item.atrosCodex.abilityDesc", "grade": "unique", "pool": "normal", "tags": [],
       "effects": [{ "kind": "lowSanityDamage", "maxDamage": 0.6 }, { "kind": "panicCalm", "visionMul": 0.7 }, { "kind": "damage", "scope": "all", "value": 0.1, "group": "damagePct" }, { "kind": "maxSanity", "value": -20, "group": "hpFlat" }],
       "spriteKey": "item_atros_codex", "color": "#d8c090", "size": 8 },
+    { "id": "keplerSphere", "codexNo": 80, "flavor": "codex.itemFlavor.keplerSphere", "nameKey": "item.keplerSphere", "descKey": "item.keplerSphere.desc", "abilityDescKey": "item.keplerSphere.abilityDesc", "spentDescKey": "item.keplerSphere.spent", "grade": "unique", "pool": "normal", "tags": [],
+      "effects": [{ "kind": "maxSanity", "value": 50, "group": "hpFlat" }, { "kind": "overcomeKeeper", "damage": 0.3 }],
+      "spriteKey": "item_kepler_sphere", "color": "#9fd4ff", "size": 8 },
     { "id": "warriorMemory", "codexNo": 26, "nameKey": "item.warriorMemory", "abilityDescKey": "item.warriorMemory.abilityDesc", "grade": "legendary", "pool": "set", "tags": [],
       "effects": [{ "kind": "hpStance", "ratio": 0.5, "damageUp": 0.25, "takenDown": 0.2 }],
       "spriteKey": "item_warrior_memory", "color": "#c8ccd8", "size": 8 },

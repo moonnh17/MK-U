@@ -384,7 +384,9 @@ export class InventoryWindow {
       const grade = d.groupMultipliers.grades.find((g) => g.id === def.grade);
       const debuff = def.pool === 'debuff';
       const color = debuff ? d.items.debuff.color : grade?.color;
-      box.append(this.line('iw-dname', t(def.nameKey), color), this.line('iw-dmeta', debuff ? t('inventory.debuffNote') : grade ? t(grade.nameKey) : ''), this.line('iw-desc', itemDescText(def, d.groupMultipliers, t)));
+      // 꺼진 아이템(케플러의 혼천의)은 효과 대신 꺼진 설명
+      const spent = p.itemState[def.id]?.spent && def.spentDescKey;
+      box.append(this.line('iw-dname', t(def.nameKey), color), this.line('iw-dmeta', debuff ? t('inventory.debuffNote') : grade ? t(grade.nameKey) : ''), this.line(spent ? 'iw-desc dim' : 'iw-desc', spent ? t(def.spentDescKey!) : itemDescText(def, d.groupMultipliers, t)));
       // 플레이버 문구 (도감과 같은 글)
       if (def.flavor) box.append(this.line('iw-desc iw-flavor', t(def.flavor)));
       // 버리기: 한 번 누르면 확인 문구, 한 번 더 누르면 버린다 (사라짐)

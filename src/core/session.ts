@@ -21,6 +21,8 @@ export interface PlayerState {
   sanity: number;
   sanityMax: number;
   panic: boolean;
+  /** 극복 남은 시간(초). 예전 저장에는 없다 */
+  overcomeLeft?: number;
   energy: number;
   energyMax: number;
   coins: number;
@@ -88,6 +90,9 @@ export interface SkillSlotView {
 }
 
 /** HUD '현재 버프' 한 칸 */
+/** 극복 상태의 버프 id (HUD 정신력 바가 금빛이 된다) */
+export const OVERCOME_BUFF = 'overcome';
+
 export interface BuffView {
   id: string;
   label: string;
@@ -171,6 +176,7 @@ export function newPlayerState(data: GameData, jobId: string = data.jobs.startJo
     sanity: sanityMaxFor(bonus.sanity, data.player.sanity),
     sanityMax: sanityMaxFor(bonus.sanity, data.player.sanity),
     panic: false,
+    overcomeLeft: 0,
     meta: { maxHp: bonus.maxHp, sanity: bonus.sanity },
     energy: data.player.energy.start,
     energyMax: data.player.energy.max,

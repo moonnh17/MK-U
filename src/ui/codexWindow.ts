@@ -404,11 +404,15 @@ export class CodexWindow {
     this.chip(chips, t(`codex.rank.${def.rank}`), def.rank === 'normal' ? undefined : d.enemies.enemies.find((x) => x.id === id)!.color);
     const stage = d.bosses.bosses.find((b) => b.id === id);
     this.chip(chips, stage ? t('codex.bossStage', { chapter: stage.chapter, stage: stage.stage }) : def.rank === 'hiddenBoss' ? t('codex.anyChapter') : t('codex.chapter', { n: def.chapter }));
-    this.stats([
+    const rows: [string, string][] = [
       [t('codex.stat.hp'), String(def.maxHp)],
       [t('codex.stat.speed'), String(def.moveSpeed)],
       [t('codex.stat.contact'), String(def.contactDamage)],
-    ]);
+    ];
+    // 정신 피해: 맞힐 때마다 기본 피해의 비율, 또는 지나간 자리 장판
+    if (def.mentalRatio) rows.push([t('codex.stat.mental'), t('codex.stat.mentalRatio', { pct: Math.round(def.mentalRatio * 100) })]);
+    else if (def.trail?.mentalDamage) rows.push([t('codex.stat.mental'), t('codex.stat.mentalTrail', { n: def.trail.mentalDamage })]);
+    this.stats(rows);
     const flavor = () => this.flavor(box, def.flavor, 'cx-flavor');
     if (!boss) {
       box.appendChild(el('p', 'cx-desc', t(`codex.enemy.${id}`)));
@@ -416,7 +420,10 @@ export class CodexWindow {
       box.appendChild(el('div', 'cx-sub', t('codex.sub.attacks')));
       if (!def.attacks?.length) box.appendChild(el('p', 'cx-desc dim', t('codex.noAttack')));
       for (const a of def.attacks ?? []) {
-        box.appendChild(this.card(t(`codex.attackName.${id}.${a.id}`), t(`codex.attack.${id}.${a.id}`, skillTextValues(flatNumbers(a))), [t('codex.chip.damage', { n: a.damage })]));
+        const mental = a.mentalDamage ?? (def.mentalRatio ? Math.round(a.damage * def.mentalRatio * 10) / 10 : 0);
+        const chipsA = [t('codex.chip.damage', { n: a.damage })];
+        if (mental > 0) chipsA.push(t('codex.chip.mental', { n: mental }));
+        box.appendChild(this.card(t(`codex.attackName.${id}.${a.id}`), t(`codex.attack.${id}.${a.id}`, skillTextValues(flatNumbers(a))), chipsA));
       }
       return;
     }
@@ -602,6 +609,13 @@ export class CodexWindow {
       [t('codex.stat.hp'), String(d.player.maxHp)],
       [t('codex.stat.energy'), String(d.player.energy.max)],
       [t('codex.stat.sanity'), String(d.player.sanity.base)],
+    ]);
+    const sc = d.player.sanity;
+    this.block(box, 'codex.sub.sanity', [
+      t('codex.sanity.base', { base: sc.base, regen: sc.regenPerSec, drain: sc.bossDrainPerSec }),
+      t('codex.sanity.mental'),
+      t('codex.sanity.panic', { regen: sc.panic.regenPerSec, exit: Math.round(sc.panic.exitRatio * 100) }),
+      t('codex.sanity.overcome', { sec: sc.overcome.durationSec, mental: Math.round(sc.overcome.mentalMul * 100), regen: sc.overcome.regenMul }),
     ]);
     const ult = d.ultimates.ultimates.find((u) => u.id === job.startUltimate)!;
     this.block(box, 'codex.sub.ultimate', [`${t(ult.nameKey)} — ${t(ult.descKey, skillTextValues(ult.values))}`]);

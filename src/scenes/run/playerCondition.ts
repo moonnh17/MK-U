@@ -8,7 +8,8 @@ import { Rng } from '../../core/rng';
 import { hexColor } from '../../core/scale';
 import { Enemy } from '../../entities/enemy';
 import { PanicFx } from '../../entities/panicFx';
-import { sanityMaxFor, stepSanity } from '../../systems/sanity';
+import { OvercomeFx } from '../../entities/overcomeFx';
+import { overcoming, sanityMaxFor, stepSanity } from '../../systems/sanity';
 import { Pickup } from '../../entities/pickup';
 import { muzzleAngle } from '../../systems/targeting';
 import type { DodgeSchoolDef } from '../../types/data';
@@ -26,6 +27,7 @@ export class PlayerCondition {
   leapLift = 0;
   panicFx: PanicFx | null = null;
   panicTinted = false;
+  overcomeFx: OvercomeFx | null = null;
   bossHpSeen = new Map<Enemy, number>();
 
   constructor(private readonly run: RunScene) {}
@@ -258,19 +260,43 @@ export class PlayerCondition {
     }
   }
 
-  /** 정신력 값 반영. 패닉에 들어가고 나올 때 알린다 */
-  setSanity(next: { sanity: number; panic: boolean }): void {
+  /** 지금 극복 상태인지 (패닉에서 벗어난 뒤 잠깐, 케플러의 혼천의는 꺼질 때까지) */
+  overcome(): boolean {
+    const cfg = this.run.ctx.data.player.sanity;
+    return overcoming(this.run.session.player, this.run.itemRt.sanityMods(cfg.overcome.durationSec).alwaysOvercome);
+  }
+
+  /** 정신력 값 반영. 패닉에 들어가고 나올 때 알린다. overcomeLeft가 없으면 극복 시간은 그대로 */
+  setSanity(next: { sanity: number; panic: boolean; overcomeLeft?: number }): void {
     const p = this.run.session.player;
     const was = p.panic;
     p.sanity = next.sanity;
     p.panic = next.panic;
+    if (next.overcomeLeft !== undefined) p.overcomeLeft = next.overcomeLeft;
     if (!was && p.panic) {
+      p.overcomeLeft = 0;
       sfx('panic');
       this.run.toastThrottled(this.run.ctx.t(this.run.itemRt.panicAwaken() ? 'panic.awaken' : 'panic.enter'));
-    } else if (was && !p.panic) this.run.toastThrottled(this.run.ctx.t('panic.exit'));
+      // 케플러의 혼천의: 패닉이 오면 꺼진다
+      const spent = this.run.itemRt.spendKeepers();
+      if (spent.length) {
+        this.overcomeFx?.shatter(this.run.player.x, this.run.player.y);
+        for (const id of spent) this.run.toastThrottled(this.run.ctx.t('item.spent', { name: this.run.ctx.t(this.run.ctx.data.items.items.find((x) => x.id === id)?.nameKey ?? id) }));
+      }
+    } else if (was && !p.panic) {
+      this.run.toastThrottled(this.run.ctx.t('panic.exit'));
+      if ((p.overcomeLeft ?? 0) > 0) this.enterOvercome();
+    }
   }
 
-  /** 최대치 동기화, 회복·보스 감소, 패닉 연출·각성 */
+  /** 극복에 들어가는 순간: 섬광·충격파·"극복" */
+  private enterOvercome(): void {
+    const c = this.run.ctx.data.player.sanity.overcome;
+    sfx('awaken');
+    OvercomeFx.burst(this.run, c, this.run.player.x, this.run.player.y, this.run.ctx.t('overcome.title'), this.run.ctx.renderScale);
+  }
+
+  /** 최대치 동기화, 회복·보스 감소, 패닉 연출·각성, 극복 연출 */
   updateSanity(dt: number): void {
     const d = this.run.ctx.data;
     const p = this.run.session.player;
@@ -282,11 +308,21 @@ export class PlayerCondition {
       p.sanity = Math.min(p.sanity, max);
     }
     const facingBoss = this.run.enemies.some((e) => e.rank === 'boss' || e.rank === 'hiddenBoss');
-    this.setSanity(stepSanity(p, dt, facingBoss, cfg));
+    const mods = this.run.itemRt.sanityMods(cfg.overcome.durationSec);
+    this.setSanity(stepSanity(p, dt, facingBoss, cfg, mods));
+
+    // 극복: 몸을 도는 금빛 고리 (늘 극복이면 깜빡이지 않는다)
+    if (overcoming(p, mods.alwaysOvercome)) {
+      this.overcomeFx ??= new OvercomeFx(this.run, cfg.overcome, Rng.derive(this.run.ctx.config.seed, 'overcome-fx'));
+      this.overcomeFx.update(dt, this.run.player.x, this.run.player.y - this.leapLift, mods.alwaysOvercome ? Infinity : (p.overcomeLeft ?? 0));
+    } else if (this.overcomeFx) {
+      this.overcomeFx.destroy();
+      this.overcomeFx = null;
+    }
 
     if (p.panic) {
-      // 아트로스 비석 필사본: 시야 방해가 준다
-      const calm = this.run.itemRt.first('panicCalm')?.visionMul ?? 1;
+      // 아트로스 비석 필사본·기숲 비석의 조각: 시야 방해가 준다
+      const calm = (this.run.itemRt.first('panicCalm')?.visionMul ?? 1) * (this.run.itemRt.panicAwaken()?.visionMul ?? 1);
       this.panicFx ??= new PanicFx(this.run, { ...cfg.panic, darkAlpha: cfg.panic.darkAlpha * calm, lines: Math.round(cfg.panic.lines * calm), lightRadius: cfg.panic.lightRadius / calm }, Rng.derive(this.run.ctx.config.seed, 'panic-fx'), this.run.ctx.renderScale, this.run.itemRt.panicAwaken()?.glyphColor);
       const cam = this.run.cameras.main;
       this.panicFx.update(dt, cam.width / 2 + (this.run.player.x - cam.midPoint.x), cam.height / 2 + (this.run.player.y - cam.midPoint.y));

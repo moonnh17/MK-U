@@ -3,7 +3,7 @@ import type { ButtonAction } from '../core/actions';
 import type { GameContext } from '../core/context';
 import { DISABLED_ACTIONS } from '../core/features';
 import { hexColor } from '../core/scale';
-import type { RunSession } from '../core/session';
+import { OVERCOME_BUFF, type RunSession } from '../core/session';
 import type { UiMode } from '../input/uiMode';
 import { storedSkills } from '../systems/skills';
 import { gradeEnergyMultiplier } from '../systems/damage';
@@ -233,9 +233,11 @@ export class Hud {
       bar.text.setText(max > 0 ? `${Math.ceil(value)}/${max}` : '');
     };
     setBar(this.hp, p.hp, p.maxHp);
-    setBar(this.sanity, p.sanity, p.sanityMax);
+    // 극복 중에는 바가 금빛으로 일렁인다
+    const overcome = s.buffs.some((b) => b.id === OVERCOME_BUFF);
+    setBar(this.sanity, p.sanity, p.sanityMax, overcome ? hexColor(this.ctx.data.player.sanity.overcome.color) : this.sanity.color);
     // 패닉 중에는 바가 깜빡인다
-    this.sanity.fill.setAlpha(p.panic ? 0.5 + 0.5 * Math.abs(Math.sin(now / 120)) : 1);
+    this.sanity.fill.setAlpha(p.panic ? 0.5 + 0.5 * Math.abs(Math.sin(now / 120)) : overcome ? 0.75 + 0.25 * Math.sin(now / 90) : 1);
     const empty = now - s.energyEmptyAt < this.ctx.data.ui.energyEmptyFlashSec * 1000;
     setBar(this.energy, p.energy, p.energyMax, empty ? hexColor(this.ctx.data.ui.hud.bars.hpColor) : this.energy.color);
 

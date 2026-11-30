@@ -109,8 +109,22 @@ export type ItemEffect =
   | { kind: 'lowSanityDamage'; maxDamage: number }
   /** 패닉에도 방향이 뒤집히지 않고, 시야 방해가 visionMul배로 준다 */
   | { kind: 'panicCalm'; visionMul: number }
-  /** 패닉 중 각성: 체력이 초당 hpPerSec 닳고(1 아래로는 안 내려감) 모든 피해 +damage */
-  | { kind: 'panicAwaken'; hpPerSec: number; damage: number; /** 패닉 중 화면에 지직거리며 떠오르는 비석 문양 색 (기숲 비석의 조각) */ glyphColor?: string }
+  /**
+   * 패닉 중 각성: 체력이 초당 hpPerSec 닳고(1 아래로는 안 내려감) 모든 피해 +damage.
+   * panicTimeMul: 패닉이 이만큼 오래감(패닉 중 회복 ÷), visionMul: 시야 방해 배율, noOvercome: 극복 상태가 되지 않음
+   */
+  | {
+      kind: 'panicAwaken';
+      hpPerSec: number;
+      damage: number;
+      panicTimeMul?: number;
+      visionMul?: number;
+      noOvercome?: boolean;
+      /** 패닉 중 화면에 지직거리며 떠오르는 비석 문양 색 (기숲 비석의 조각) */
+      glyphColor?: string;
+    }
+  /** 늘 극복 상태이고 그동안 모든 피해 +damage. 패닉이 오면 꺼져서 이 아이템의 모든 효과가 사라진다 (케플러의 혼천의) */
+  | { kind: 'overcomeKeeper'; damage: number }
   /** 회피(구르기) 재사용 대기 −value 비율 (투르비용) */
   | { kind: 'dodgeCdReduce'; value: number }
   /** 구르는 동안 적 공격(탄·근접·장판)을 피하면 durationSec 동안 무기 공격 속도 +value (투르비용: 원심 가속) */
@@ -156,6 +170,8 @@ export interface ItemDef extends SpriteRef {
   abilityNameKey?: string;
   /** 추가 능력 설명 (도감은 일반 능력 아래 제목과 함께, 카드·가방은 일반 능력 뒤에 이어서) */
   abilityDescKey?: string;
+  /** 꺼진 뒤(효과가 사라진 뒤) 가방에 보이는 설명 (케플러의 혼천의) */
+  spentDescKey?: string;
   grade: GradeId;
   /** normal: 상자·첨탑 / boss: 그 보스 처치로만 / hiddenBoss: 히든보스 처치로만 / set: 세트 합성으로만 / debuff: 미모사 패턴으로만 (버리거나 보스를 잡으면 사라짐) */
   pool: ItemPool;

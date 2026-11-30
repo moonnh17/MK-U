@@ -396,6 +396,7 @@ export class RunScene extends Phaser.Scene {
     this.stageFx.tutorialTexts = [];
     this.condition.panicFx = null;
     this.condition.panicTinted = false;
+    this.condition.overcomeFx = null;
     this.condition.dodgeBar = null;
     this.pathFields = new Map();
     this.condition.bossHpSeen = new Map();

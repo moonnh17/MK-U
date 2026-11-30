@@ -1654,6 +1654,7 @@ for (const key of ['fx_kaiser_sweep', 'fx_kaiser_sweep_warn', 'fx_kaiser_lock', 
   Object.assign(sprites, require('./build-kaiser-hf.cjs').buildKaiserHf({ sprites }));
   Object.assign(sprites, require('./build-kaiser-v2.cjs').buildKaiserV2());
   Object.assign(sprites, require('./build-acro-art.cjs').buildAcroArt());
+  Object.assign(sprites, require('./build-kepler-art.cjs').buildKeplerArt());
 }
 const json = { basePath: 'assets/', sprites };
 fs.writeFileSync(artPath, JSON.stringify(json, null, 2) + '\n');

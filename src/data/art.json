@@ -9702,6 +9702,12 @@
       "frameWidth": 551,
       "frameHeight": 825,
       "frames": 1
+    },
+    "item_kepler_sphere": {
+      "file": "mku/item_kepler_sphere.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
     }
   }
 }

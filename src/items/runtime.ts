@@ -14,6 +14,7 @@ import { nearestEnemy } from '../skills/host';
 import { skillImpl } from '../skills/registry';
 import type { Rect } from '../entities/hazard';
 import { hpStance } from '../systems/vitals';
+import { overcoming, type SanityMods } from '../systems/sanity';
 import { activeEffects, dodgeValues, healReady, itemTotals, pickHeal, roarValues, shieldValues, type ItemTotals } from '../systems/items';
 import { bounceStep } from '../systems/motion';
 import { findSkill, skillValues } from '../systems/skills';
@@ -42,6 +43,8 @@ export interface ItemState {
   healCount?: number;
   /** 빈사 방어 남은 시간 (시리우스의 갑주). 예전 저장에는 없다 */
   guardLeft?: number;
+  /** 꺼져서 모든 효과가 사라졌는지 (케플러의 혼천의). 예전 저장에는 없다 */
+  spent?: boolean;
 }
 
 export function newItemState(): ItemState {
@@ -215,18 +218,20 @@ export class ItemRuntime {
   /** 아이템·학파가 바뀌었으면 다시 계산 */
   refresh(): void {
     const p = this.host.player();
-    const key = `${p.items.join(',')}|${p.advancement}`;
+    // 꺼진 아이템(케플러의 혼천의)은 가방에만 남고 효과는 없다
+    const live = p.items.filter((id) => !p.itemState[id]?.spent);
+    const key = `${live.join(',')}|${p.advancement}`;
     if (key === this.key) return;
     this.key = key;
     const d = this.host.ctx.data;
     const ctx = { school: p.advancement, job: p.job };
-    this.totals = itemTotals(p.items, d.items, ctx, d.groupMultipliers);
-    this.effects = p.items.flatMap((id) => {
+    this.totals = itemTotals(live, d.items, ctx, d.groupMultipliers);
+    this.effects = live.flatMap((id) => {
       const def = d.items.items.find((x) => x.id === id);
       return def ? activeEffects(def, ctx, d.groupMultipliers).map((e) => ({ id, e })) : [];
     });
     const pick = <T>(f: (effs: ItemEffect[]) => T | null): { id: string; e: T } | null => {
-      for (const id of p.items) {
+      for (const id of live) {
         const e = f(this.effects.filter((x) => x.id === id).map((x) => x.e));
         if (e) return { id, e };
       }
@@ -245,6 +250,24 @@ export class ItemRuntime {
   /** 패닉 각성 효과 (없으면 null) */
   panicAwaken(): Extract<ItemEffect, { kind: 'panicAwaken' }> | null {
     return this.first('panicAwaken');
+  }
+
+  /** 아이템이 바꾸는 정신력 규칙: 기숲 비석은 패닉을 늘리고 극복을 막는다, 케플러의 혼천의는 늘 극복 */
+  sanityMods(overcomeSec: number): SanityMods {
+    const awaken = this.panicAwaken();
+    const block = !!awaken?.noOvercome;
+    return {
+      panicRegenMul: 1 / Math.max(1, awaken?.panicTimeMul ?? 1),
+      overcomeSec: block ? 0 : overcomeSec,
+      alwaysOvercome: !block && !!this.first('overcomeKeeper'),
+    };
+  }
+
+  /** 패닉이 왔다: 켜져 있던 케플러의 혼천의를 끈다. 꺼진 아이템 id */
+  spendKeepers(): string[] {
+    const ids = this.each('overcomeKeeper').map((x) => x.id);
+    for (const id of ids) this.state(id).spent = true;
+    return ids;
   }
 
   /** 그 종류의 첫 효과 (없으면 null) */
@@ -266,6 +289,9 @@ export class ItemRuntime {
     if (this.roar && this.state(this.roar.id).roarLeft > 0) v += this.roar.e.damage;
     const awaken = this.host.player().panic ? this.panicAwaken() : null;
     if (awaken) v += awaken.damage;
+    // 케플러의 혼천의: 극복 중 피해 증가
+    const keeper = this.first('overcomeKeeper');
+    if (keeper && overcoming(this.host.player(), this.sanityMods(0).alwaysOvercome)) v += keeper.damage;
     return v;
   }
 

@@ -3,7 +3,7 @@ import { startSpaceCut, startSpaceRift } from '../../entities/spaceCutFx';
 import { loopArt, playFx } from '../../skills/skillFx';
 import Phaser from 'phaser';
 import { hexColor } from '../../core/scale';
-import { type BuffView, type SkillSlotView } from '../../core/session';
+import { OVERCOME_BUFF, type BuffView, type SkillSlotView } from '../../core/session';
 import { artKeys } from '../../systems/art';
 import { type ShieldOpts, type SkillHost, type SkillObject } from '../../skills/host';
 import { passiveImpl, skillImpl, ultimateImpl } from '../../skills/registry';
@@ -275,6 +275,13 @@ export class SkillRuntime {
     if (c.buffLeft > 0) out.push({ id: 'weaponBuff', label: this.run.ctx.t('buff.warBanner'), color: c.buffColor, leftSec: c.buffLeft, totalSec: c.buffTotal });
     out.push(...this.run.itemRt.buffs());
     out.push(...this.run.mage.buffs());
+    // 극복: 패닉에서 벗어난 뒤 남은 시간, 케플러의 혼천의는 상시
+    if (this.run.condition.overcome()) {
+      const c = this.run.ctx.data.player.sanity.overcome;
+      const left = this.run.session.player.overcomeLeft ?? 0;
+      const always = this.run.itemRt.sanityMods(c.durationSec).alwaysOvercome;
+      out.push({ id: OVERCOME_BUFF, label: this.run.ctx.t('buff.overcome'), color: c.color, ...(always ? {} : { leftSec: left, totalSec: c.durationSec }) });
+    }
     return out;
   }
 

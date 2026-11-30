@@ -97,6 +97,20 @@
       "lineAmpPx": 14,
       "lineAlpha": 0.9,
       "awakenTint": "#ff7a7a"
+    },
+    "overcome": {
+      "durationSec": 5,
+      "mentalMul": 0.5,
+      "regenMul": 2,
+      "color": "#ffd86a",
+      "flashMs": 260,
+      "burstRadius": 96,
+      "burstSec": 0.55,
+      "rays": 14,
+      "auraRadius": 13,
+      "sparkEverySec": 0.07,
+      "fadeSec": 1.2,
+      "ashColor": "#7a7a80"
     }
   },
   "energy": {

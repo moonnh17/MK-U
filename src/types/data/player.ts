@@ -34,6 +34,25 @@ export interface SanityConfig {
     lineAlpha: number;
     awakenTint: string;
   };
+  /** 극복: 패닉에서 벗어난 뒤 durationSec 동안 받는 정신 피해 ×mentalMul, 회복 ×regenMul */
+  overcome: {
+    durationSec: number;
+    mentalMul: number;
+    regenMul: number;
+    /** 연출: 금빛 */
+    color: string;
+    flashMs: number;
+    /** 시작 충격파 반지름(px)·시간(초)·빛줄기 수 */
+    burstRadius: number;
+    burstSec: number;
+    rays: number;
+    /** 몸을 도는 고리 반지름(px)·불티 간격(초)·끝나기 전 깜빡이는 시간(초) */
+    auraRadius: number;
+    sparkEverySec: number;
+    fadeSec: number;
+    /** 케플러의 혼천의가 꺼질 때 부서지는 조각 색 */
+    ashColor: string;
+  };
 }
 
 export interface PlayerData extends SpriteRef {

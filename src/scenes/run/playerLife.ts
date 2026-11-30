@@ -44,9 +44,9 @@ export class PlayerLife {
     const p = this.run.session.player;
     const stance = this.run.itemRt.first('hpStance');
     const taken = this.run.itemRt.absorbOverheal(this.run.skillRt.absorb(amount * (1 - this.run.skillRt.playerMods().damageReduction) * (1 + (this.run.skillRt.playerMods().damageTaken ?? 0)) * (1 - this.run.condition.chargeGuard()) * (1 - this.run.itemRt.sums.damageTaken - this.run.itemRt.guard()) * (stance ? 1 - hpStance(p.hp, p.maxHp, stance).taken : 1)));
-    // 정신 피해: 패닉 중이면 체력 피해로 바뀐다
-    const mental = (mentalRaw ?? amount * (attacker?.def.mentalRatio ?? 0)) ;
-    const m = applyMental(p, mental);
+    // 정신 피해: 패닉 중이면 체력 피해로 바뀐다, 극복 중이면 줄어든다
+    const mental = mentalRaw ?? amount * (attacker?.def.mentalRatio ?? 0);
+    const m = applyMental(p, mental, this.run.condition.overcome() ? this.run.ctx.data.player.sanity.overcome.mentalMul : 1);
     this.run.condition.setSanity(m);
     const v = takeDamage(p, taken + m.hpDamage);
     p.hp = v.hp;
