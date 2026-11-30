@@ -38,6 +38,15 @@ const WEAPONS = {
   weapon_denebola_blade: ['denebolaBlade', 30, 0.5, 0.15],
   proj_denebola_shard: ['denebolaShard', 12, 0.35],
   fx_denebola_whip: ['denebolaWhip', 70, 0.5, 0.04],
+  // 저등급 기본 무기: 손으로 찍은 도트를 힉스필드 그림으로 바꿨다 (곡궁은 세로 그림이라 폭이 좁다)
+  weapon_pistol: ['pistol', 16, 0.5, 0.3],
+  weapon_smg: ['smg', 20, 0.5, 0.3],
+  weapon_shotgun: ['shotgun', 26, 0.5, 0.35],
+  weapon_sniper: ['sniper', 34, 0.5, 0.3],
+  weapon_dagger: ['sword', 24, 0.5, 0.12],
+  weapon_greatsword: ['greatsword', 32, 0.5, 0.12],
+  weapon_spear: ['spear', 36, 0.5, 0.3],
+  weapon_curved_bow: ['curvedBow', 6, 0.5, 0.8],
 };
 
 /** 힉스필드 아이템 아이콘 (scripts/art-src/items-hf): key → 파일 */
@@ -57,6 +66,7 @@ const ITEMS = {
   item_shattered_coordinate_slab: 'shatteredCoordinateSlab',
   item_ancient_weapon_energy_source: 'ancientWeaponEnergySource',
   item_dube_eye: 'dubeEye',
+  item_kepler_sphere: 'keplerSphere',
 };
 
 /**

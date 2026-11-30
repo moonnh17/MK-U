@@ -495,44 +495,8 @@ function dots(key, rows, opts = {}) {
   sprites[key] = { file, frameWidth: im.w, frameHeight: im.h, frames: 1, ...(opts.extra ?? {}) };
 }
 /** 무기는 오른쪽을 보게 그린다. gripX: 손에 쥐는 가로 위치(0~1) */
+// 기본 무기 8종(권총·기관단총·산탄총·저격총·검·대검·창·곡궁)은 힉스필드 그림으로 바꿨다(build-mage-art.cjs WEAPONS)
 const weapon = (key, gripX, rows, pal) => dots(key, rows, { pal, extra: { gripX } });
-weapon('weapon_pistol', 0.4, [
-  '.KKKKKKKKKK',
-  'KllllllllmK',
-  'KmmmmmmmddK',
-  '.KKdBBKKKK.',
-  '...KBBK....',
-  '...KbBK....',
-  '...KKKK....',
-]);
-weapon('weapon_smg', 0.4, [
-  '.....KK.......',
-  '.KKKKKKKKKKKK.',
-  'KmlllllllllmmK',
-  'KdmmmmmmmmmddK',
-  '.KKKdBKKdKKKK.',
-  '....KBK.KdK...',
-  '....KbK.KdK...',
-  '....KKK.KKK...',
-]);
-weapon('weapon_shotgun', 0.4, [
-  '........KKKKKKKKK',
-  'KKKK..KKlllllllmK',
-  'KBBBKKKmmmmmmmmdK',
-  'KbBBBBBKKbBBBKKKK',
-  '.KKKbBBK.KKKKK...',
-  '....KKKK.........',
-]);
-weapon('weapon_sniper', 0.3, [
-  '......KKKKKKK...........',
-  '......KcCnnnK...........',
-  'KKKK...KKKKK............',
-  'KnnnKKKKKKKKKKKKKKKKKKKK',
-  'KnnnnnnnmmlllllllllllllK',
-  '.KKKnnKKdKKKKKKKKKKKKKKK',
-  '...KKK.KdK..............',
-  '.......KK...............',
-]);
 weapon('weapon_grenade_launcher', 0.35, [
   '....KKKKKKKKKKK.',
   'KKKKKGGGGGGGGGGK',
@@ -543,61 +507,7 @@ weapon('weapon_grenade_launcher', 0.35, [
   '...KdKGGGK......',
   '...KKKKKKK......',
 ]);
-// 검 (id는 예전 단검 그대로 dagger)
-weapon('weapon_dagger', 0.15, [
-  '...K.............',
-  '..KgKKKKKKKKKKK..',
-  'KKKgKwwwwwwwwwlK.',
-  'KbBgKllllllllmmdK',
-  'KKKgKmmmmmmmmmdK.',
-  '..KgKKKKKKKKKKK..',
-  '...K.............',
-]);
-weapon('weapon_greatsword', 0.15, [
-  '....KK................',
-  '....KgK...............',
-  '....KgKKKKKKKKKKKKKKK.',
-  '.KKKKgKwwwwwwwwwwwwwlK',
-  'KbBbBgKlllllllllllllmK',
-  'KbBbBgKmmmmmmmmmmmmmdK',
-  '.KKKKgKdddddddddddddK.',
-  '....KgKKKKKKKKKKKKKK..',
-  '....KgK...............',
-  '....KK................',
-]);
-weapon('weapon_spear', 0.3, [
-  '.....................KK...',
-  '....................KlmK..',
-  'KKKKKKKKKKKKKKKKKKKKKlllKK',
-  'KbBBBBBBBBBBBBBBBBBgKwwwmK',
-  'KKKKKKKKKKKKKKKKKKKKKmmmKK',
-  '....................KmdK..',
-  '.....................KK...',
-]);
 // 아비오르의 지팡이·라스알하게의 검은 힉스필드 그림으로 바꿨다(build-mage-art.cjs WEAPONS)
-weapon('weapon_curved_bow', 0.8, [
-  '.lKK.......',
-  '.l.KbK.....',
-  '.l..KbBK...',
-  '.l...KbBK..',
-  '.l....KbBK.',
-  '.l.....KbK.',
-  '.l.....KbBK',
-  '.l......KbK',
-  '.l......KbK',
-  '.l......KGK',
-  '.l......KGK',
-  '.l......KGK',
-  '.l......KbK',
-  '.l......KbK',
-  '.l.....KbBK',
-  '.l.....KbK.',
-  '.l....KbBK.',
-  '.l...KbBK..',
-  '.l..KbBK...',
-  '.l.KbK.....',
-  '.lKK.......',
-]);
 dots('projectile_arrow', [
   'm.m............l..',
   'wmmK...........lm.',
@@ -1654,7 +1564,6 @@ for (const key of ['fx_kaiser_sweep', 'fx_kaiser_sweep_warn', 'fx_kaiser_lock', 
   Object.assign(sprites, require('./build-kaiser-hf.cjs').buildKaiserHf({ sprites }));
   Object.assign(sprites, require('./build-kaiser-v2.cjs').buildKaiserV2());
   Object.assign(sprites, require('./build-acro-art.cjs').buildAcroArt());
-  Object.assign(sprites, require('./build-kepler-art.cjs').buildKeplerArt());
 }
 const json = { basePath: 'assets/', sprites };
 fs.writeFileSync(artPath, JSON.stringify(json, null, 2) + '\n');
