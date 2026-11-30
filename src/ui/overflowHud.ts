@@ -35,6 +35,11 @@ export class OverflowHud {
     for (const o of [this.frame, this.label, this.list, this.glitch]) o.setVisible(v);
   }
 
+  hide(): void {
+    this.setVisible(false);
+    this.listKey = '';
+  }
+
   /** mm: 미니맵 자리 (보일 때만) */
   update(s: RunSession, now: number, mm: { x: number; y: number; w: number; h: number; visible: boolean }): void {
     const ovf = s.player.overflow;
