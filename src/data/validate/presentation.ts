@@ -60,6 +60,7 @@ export function validateJuice(v: V): void {
   if (!(ju.skillFx.flash.alpha >= 0 && ju.skillFx.flash.alpha <= 1)) errors.push('juice.skillFx.flash.alpha: 0~1');
   if (!(ju.skillFx.reduceAlpha > 0 && ju.skillFx.reduceAlpha <= 1)) errors.push('juice.skillFx.reduceAlpha: 0~1');
   checkPositive(errors, 'juice.skillFx.flash.timeMul', ju.skillFx.flash.timeMul);
+  for (const k of ['lingerAlpha', 'burstAlpha', 'auraAlpha'] as const) if (!(ju.skillFx[k] > 0 && ju.skillFx[k] <= 1)) errors.push(`juice.skillFx.${k}: 0~1`);
   checkRange(errors, 'juice.death.shards', ju.death.shards);
   checkRange(errors, 'juice.death.eliteShards', ju.death.eliteShards);
   for (const [k, ref] of Object.entries(ju.fx)) checkSprite(errors, `juice.fx.${k}`, ref);

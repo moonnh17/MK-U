@@ -4,7 +4,7 @@
  */
 import type Phaser from 'phaser';
 import type { SpriteRef } from '../types/data';
-import { loopArt } from './skillFx';
+import { fxAlpha, fxLook, loopArt } from './skillFx';
 import type { BuffView, SkillHost, SkillObject } from './host';
 
 /** 키 26px 스프라이트는 발밑 기준이라 몸 자리(판정 가운데)에서 머리는 위로 약 17px, 발바닥은 아래로 5px */
@@ -32,7 +32,7 @@ export abstract class Timed implements SkillObject {
   protected attach(host: SkillHost, ref: SpriteRef, r: number, alpha = 0.7, place: 'body' | 'halo' | 'floor' = 'body'): void {
     const p = host.playerPos();
     this.followDy = place === 'halo' ? HALO_DY : place === 'floor' ? FLOOR_DY : 0;
-    const sp = host.sprite(p.x, p.y - this.followDy, ref).setDepth(place === 'halo' ? 3.9 : place === 'floor' ? 2.4 : 2.6).setAlpha(alpha);
+    const sp = host.sprite(p.x, p.y - this.followDy, ref).setDepth(place === 'halo' ? 3.9 : place === 'floor' ? fxLook(host).depth.floor : 2.6).setAlpha(fxAlpha(host, alpha));
     sp.setDisplaySize(r * 2, (r * 2 * sp.height) / Math.max(1, sp.width));
     loopArt(sp, ref);
     this.follow = sp;

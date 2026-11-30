@@ -124,7 +124,16 @@ export interface JuiceData {
    * 스킬 이펙트 가시성. flash: 스킬 번쩍임은 화면을 다 덮지 않게 알파 alpha의 반투명 막을 (원래 시간 × timeMul) 동안 걷어 낸다(depth: 그릴 층).
    * reduceAlpha: '이펙트 줄이기'를 켜면 스킬 그림 알파에 곱한다(번쩍임은 끈다)
    */
-  skillFx: { flash: { alpha: number; timeMul: number; depth: number }; reduceAlpha: number };
+  skillFx: {
+    flash: { alpha: number; timeMul: number; depth: number };
+    reduceAlpha: number;
+    /** 그리는 층: floor 바닥 장판·오라(바닥 소품 1.5층 위, 적 공격 예고 2층·적 3층 아래), wrap 스킬 그림 기본(적 위, 적 탄 5층 아래) */
+    depth: { floor: number; wrap: number };
+    /** 큰 그림의 불투명도: linger 오래 남거나 되풀이되는 것(회오리·소용돌이·장판), burst 크게 한 번 터지는 것, aura 몸을 따라다니는 오라 */
+    lingerAlpha: number;
+    burstAlpha: number;
+    auraAlpha: number;
+  };
   /** 보스 등장 컷: 카메라 이동(panSec) → 내려찍기(dropSec, dropHeight) → 이름 띠(nameSec) → 복귀(returnSec) */
   /** zoom: 기본 확대에 곱하는 배율 */
   bossIntro: { panSec: number; dropSec: number; dropHeight: number; nameSec: number; returnSec: number; zoom: number; bandColor: string; bandAlpha: number; nameColor: string; subColor: string };

@@ -10,7 +10,7 @@ import { chainTargets, lineHits } from '../systems/targeting';
 import { absorbInto, auraReduction } from '../systems/warrior';
 import type { PlayerMods } from '../systems/vitals';
 import type { SpriteRef } from '../types/data';
-import { levelRef, loopArt, playFx, skillFlash, stretchFx } from './skillFx';
+import { fxLook, levelRef, loopArt, playFx, skillFlash, stretchFx } from './skillFx';
 import { clearOwner, enemiesWithin, Timed } from './timed';
 import { nearestEnemy, type BuffView, type PassiveImpl, type SkillCast, type SkillHost, type SkillImpl, type SkillObject, type UltimateCast, type UltimateImpl } from './host';
 
@@ -229,9 +229,9 @@ class Aura extends Timed {
     super(s.def.id, host, host.buffDuration(s.values.durationSec!, s.def.tags), { key: 'buff.sanctuaryAura', color: s.def.color });
     if (s.owned.awakened) {
       // 신성한 빛 그림은 비스듬히 본 바닥 고리라 고리 가운데가 그림 가운데보다 아래: 그 자리를 발밑에 맞춘다
-      this.attach(host, artOf(s, 'aura'), host.area(s.values.radius!), 0.6, 'floor');
+      this.attach(host, artOf(s, 'aura'), host.area(s.values.radius!), fxLook(host).auraAlpha, 'floor');
       this.follow?.setOrigin(0.5, AURA_A_RING_Y);
-    } else this.attach(host, artOf(s, 'aura'), host.area(s.values.radius!), 0.45);
+    } else this.attach(host, artOf(s, 'aura'), host.area(s.values.radius!), fxLook(host).auraAlpha);
   }
 
   protected override tick(dt: number, host: SkillHost): void {
@@ -490,7 +490,7 @@ function medusaFall(host: SkillHost, def: UltimateCast['def'], v: Record<string,
   const head = playFx(host.scene, def.sprites.medusaA!, at.x, at.y - r * 0.9, { w: r * 0.9, depth: 7 });
   host.scene.tweens.add({ targets: head, y: at.y - r * 0.25, duration: v.impactDelaySec! * 1000, ease: 'Quad.easeIn' });
   host.scene.time.delayedCall(v.impactDelaySec! * 1000, () => {
-    playFx(host.scene, def.sprites.impactA!, at.x, at.y, { w: r * 2.2 });
+    playFx(host.scene, def.sprites.impactA!, at.x, at.y, { w: r * 2.2, alpha: fxLook(host).burstAlpha });
     host.hitStop?.(0.1);
     skillFlash(host.scene, 120, 200, 200, 190);
     for (const e of enemiesWithin(host, at, r)) {

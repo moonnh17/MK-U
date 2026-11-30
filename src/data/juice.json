@@ -136,7 +136,11 @@
   },
   "skillFx": {
     "flash": { "alpha": 0.3, "timeMul": 1, "depth": 40 },
-    "reduceAlpha": 0.6
+    "reduceAlpha": 0.6,
+    "depth": { "floor": 1.8, "wrap": 4 },
+    "lingerAlpha": 0.4,
+    "burstAlpha": 0.7,
+    "auraAlpha": 0.35
   },
   "projectileLook": {
     "trailEverySec": 0.03,

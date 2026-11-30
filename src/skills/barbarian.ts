@@ -7,7 +7,7 @@ import { lineHits } from '../systems/targeting';
 import { inArc } from '../systems/weapons';
 import { frenzyInterval, heartFlatDamage, whirlBonus } from '../systems/warrior';
 import type { PlayerMods } from '../systems/vitals';
-import { arcSwipe, levelRef, playFx, stretchFx } from './skillFx';
+import { arcSwipe, fxLook, levelRef, playFx, stretchFx } from './skillFx';
 import { clearOwner, enemiesWithin, Timed } from './timed';
 import { nearestEnemy, type PassiveImpl, type SkillCast, type SkillHost, type SkillImpl, type UltimateCast, type UltimateImpl } from './host';
 
@@ -67,10 +67,10 @@ class Frenzy extends Timed {
     const ref = awakened ? this.s.def.sprites.slashA! : levelRef(this.s, 'slash');
     // 판정 부채꼴을 그대로 긋고, 초승달 그림은 몸 앞 범위 가운데에 크게 (그림 속 초승달이 칸의 일부라 몸 위에 그리면 작아 보인다)
     arcSwipe(host.scene, origin, angle, v.arcDeg!, range, this.s.def.color);
-    playFx(host.scene, ref, origin.x + Math.cos(angle) * range * 0.45, origin.y + Math.sin(angle) * range * 0.45, { w: range * 1.7, rotation: angle }).setFlipY(this.count % 2 === 0);
+    playFx(host.scene, ref, origin.x + Math.cos(angle) * range * 0.45, origin.y + Math.sin(angle) * range * 0.45, { w: range * 1.7, rotation: angle, alpha: fxLook(host).burstAlpha }).setFlipY(this.count % 2 === 0);
     if (hitAny) host.hitStop?.(0.02);
     // 십자 참격: 엇갈린 두 줄기
-    if (cross) for (const d of [-1, 1]) playFx(host.scene, ref, target.sprite.x, target.sprite.y, { w: range * 1.6, rotation: angle + (d * Math.PI) / 4 });
+    if (cross) for (const d of [-1, 1]) playFx(host.scene, ref, target.sprite.x, target.sprite.y, { w: range * 1.6, rotation: angle + (d * Math.PI) / 4, alpha: fxLook(host).burstAlpha });
     this.next = frenzyInterval(v.intervalSec!, this.same, v.hastePerHit!, v.hasteCap!);
   }
 }
@@ -96,7 +96,7 @@ class ChainStorm extends Timed {
     private readonly s: SkillCast,
   ) {
     super(s.def.id, host, s.values.retractSec! + 0.3, null);
-    this.attach(host, s.def.sprites.chainA!, host.area(s.values.range!), 0.9);
+    this.attach(host, s.def.sprites.chainA!, host.area(s.values.range!), fxLook(host).lingerAlpha);
   }
 
   protected override tick(dt: number, host: SkillHost): void {
@@ -197,7 +197,7 @@ export const earthShatter: SkillImpl = {
         host.scene.time.delayedCall(sec * 1000, () => {
           const at = host.playerPos();
           const rr = r * grow;
-          playFx(host.scene, levelRef(s, 'slam'), at.x, at.y, { w: rr * 2.2, depth: 3 });
+          playFx(host.scene, levelRef(s, 'slam'), at.x, at.y, { w: rr * 2.2, depth: fxLook(host).depth.floor, alpha: fxLook(host).burstAlpha });
           host.hitStop?.(0.04);
           for (const e of enemiesWithin(host, at, rr)) {
             host.hit(e, v.damage! * mul, tags);
@@ -212,7 +212,7 @@ export const earthShatter: SkillImpl = {
     }
     const blast = (damage: number) => {
       const at = host.playerPos();
-      playFx(host.scene, levelRef(s, 'slam'), at.x, at.y, { w: r * 2.2, depth: 3 });
+      playFx(host.scene, levelRef(s, 'slam'), at.x, at.y, { w: r * 2.2, depth: fxLook(host).depth.floor, alpha: fxLook(host).burstAlpha });
       for (const e of enemiesWithin(host, at, r)) host.hit(e, damage, tags);
       host.hitStop?.(0.03);
     };
@@ -257,7 +257,7 @@ class Whirl extends Timed {
     const v = this.s.values;
     const awakened = this.s.owned.awakened;
     const spin = host.rng.range(0, Math.PI * 2);
-    playFx(host.scene, awakened ? this.s.def.sprites.whirlA! : levelRef(this.s, 'whirl'), at.x, at.y, { w: r * 2.2, rotation: spin, depth: 5 });
+    playFx(host.scene, awakened ? this.s.def.sprites.whirlA! : levelRef(this.s, 'whirl'), at.x, at.y, { w: r * 2.2, rotation: spin, alpha: fxLook(host).lingerAlpha });
     for (const e of enemiesWithin(host, at, r)) host.hit(e, v.damage! * (1 + this.bonus), this.s.def.sources.spin!);
     if (!awakened) return;
     // 훨윈드: 돌 때마다 가장 가까운 적 쪽으로 관통 초승달 참격 (적이 없으면 도는 방향)
