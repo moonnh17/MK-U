@@ -18,7 +18,7 @@ import { plainWeapon, weaponStats } from '../systems/weapons';
 import type { BossCore, ItemDef, TagId } from '../types/data';
 import { applyArtIcon } from './artIcon';
 import { munEmblemSvg } from './munEmblem';
-import { itemDescParams } from './itemCard';
+import { itemInfo } from './itemCard';
 import { weaponInfoLines } from './weaponInfo';
 import { el } from './dom';
 
@@ -706,15 +706,12 @@ export class CodexWindow {
       this.rateView(box, def.pool === 'normal' ? null : source, itemSources(d), (r) => itemChance(d, id, r), 'codex.rate.noteItem');
       return;
     }
-    // 무기처럼: 일반 능력은 기록에, 그 아래 추가 능력을 굵은 제목과 함께
-    const params = itemDescParams(def, d.groupMultipliers);
-    if (def.descKey) box.appendChild(el('p', 'cx-desc', t(def.descKey, params)));
-    if (def.abilityDescKey) {
-      // 제목: 능력 이름, 없으면 버프 이름(화면 왼쪽 버프 목록과 같은 이름). 태세처럼 둘이면 '/'로
-      const bk = `item.${id}.buff`;
-      const names = def.abilityNameKey ? [t(def.abilityNameKey)] : [bk, `${bk}.attack`, `${bk}.defense`].filter((k) => t(k) !== k).map((k) => t(k));
-      if (names.length) box.appendChild(el('b', 'cx-buff-name', names.join(' / ')));
-      box.appendChild(el('p', 'cx-desc', t(def.abilityDescKey, params)));
+    // 게임 안(획득 창·보상 카드·가방)과 같은 설명: 일반 능력, 그 아래 추가 능력을 굵은 제목과 함께, 플레이버
+    const info = itemInfo(def, d.groupMultipliers, t);
+    if (info.desc) box.appendChild(el('p', 'cx-desc', info.desc));
+    if (info.ability) {
+      if (info.abilityName) box.appendChild(el('b', 'cx-buff-name', info.abilityName));
+      box.appendChild(el('p', 'cx-desc', info.ability));
     }
     this.flavor(box, def.flavor, 'cx-flavor small');
     const links: string[] = [];

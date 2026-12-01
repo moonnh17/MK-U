@@ -19,8 +19,31 @@ function num(v: number): string {
 /** 설명 문구의 자리: v{i} 주 값(%는 100배) · d{i} 피해 · r{i} 반경 · s{i} 주기·재사용 · th/to/a{i} 회복 · dur/per/n{i} · pd/pm/b/c/g{i} */
 /** 아이템 설명 전체 (일반 능력, 추가 능력 순으로 잇는다): 카드·가방용 */
 export function itemDescText(def: ItemDef, groups: GroupMultipliersData, t: (key: string, vars?: Record<string, string>) => string): string {
+  const i = itemInfo(def, groups, t);
+  return [i.desc, i.ability && (i.abilityName ? `${i.abilityName}: ${i.ability}` : i.ability)].filter(Boolean).join('\n');
+}
+
+/** 아이템 설명 한 벌 — 도감·획득 창·보상 카드·가방이 같이 쓴다: 수치 줄, 추가 능력 이름·설명, 플레이버 */
+export interface ItemInfo {
+  desc: string;
+  abilityName: string;
+  ability: string;
+  flavor: string;
+}
+
+export function itemInfo(def: ItemDef, groups: GroupMultipliersData, t: (key: string, vars?: Record<string, string>) => string): ItemInfo {
   const p = itemDescParams(def, groups);
-  return [def.descKey, def.abilityDescKey].filter((k): k is string => !!k).map((k) => t(k, p)).join(', ');
+  // 능력 이름: 따로 없으면 버프 이름(화면 왼쪽 버프 목록과 같은 이름, 수치 자리는 뺀다). 태세처럼 둘이면 '/'로
+  const bk = `item.${def.id}.buff`;
+  const names = def.abilityNameKey
+    ? [t(def.abilityNameKey)]
+    : [bk, `${bk}.attack`, `${bk}.defense`].filter((k) => t(k) !== k).map((k) => t(k).replace(/\s*[+-]?\{\w+\}%?/g, '').trim());
+  return {
+    desc: def.descKey ? t(def.descKey, p) : '',
+    abilityName: def.abilityDescKey ? names.join(' / ') : '',
+    ability: def.abilityDescKey ? t(def.abilityDescKey, p) : '',
+    flavor: def.flavor ? t(def.flavor) : '',
+  };
 }
 
 export function itemDescParams(def: ItemDef, groups: GroupMultipliersData): Record<string, string> {
@@ -167,7 +190,15 @@ export class ItemCard {
     const next = document.createElement('div');
     next.className = 'ig-next';
     next.textContent = `▼ ${t(this.ctx.uiMode === 'mobile' ? 'itemGet.next.mobile' : 'itemGet.next.pc')}`;
-    box.append(head, name, desc, next);
+    box.append(head, name, desc);
+    // 플레이버 (도감과 같은 글)
+    if (def.flavor) {
+      const fl = document.createElement('div');
+      fl.className = 'ic-flavor';
+      fl.textContent = t(def.flavor);
+      box.append(fl);
+    }
+    box.append(next);
     this.root.append(stage, box);
     this.root.style.display = 'flex';
     this.open = true;

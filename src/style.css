@@ -4299,3 +4299,28 @@ body {
   border-color: #ff3a4a;
   background: #2a0d12;
 }
+
+/* 아이템·무기 설명: 도감과 같은 글 (수치 줄 → 능력 이름: 설명 → 플레이버) */
+#card-window .cw-desc,
+.ic-desc,
+#inventory-window .iw-desc {
+  white-space: pre-line;
+}
+.cw-flavor,
+.ic-flavor,
+.wt-flavor {
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.45;
+  color: #9fb0c4;
+}
+.ic-flavor {
+  font-size: 13px;
+}
+.wt-flavor {
+  font-size: 11.5px;
+  max-width: 280px;
+}

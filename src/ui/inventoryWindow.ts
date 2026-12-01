@@ -386,6 +386,7 @@ export class InventoryWindow {
     top.append(icon, names);
     el.appendChild(top);
     for (const l of weaponInfoLines(this.ctx, item)) el.appendChild(this.line(l.sig ? 'iw-desc sig' : 'iw-desc', l.text));
+    if (def.flavor) el.appendChild(this.line('iw-desc iw-flavor', t(def.flavor)));
     const drop = document.createElement('button');
     drop.className = 'iw-drop';
     drop.textContent = t('inventory.drop');
