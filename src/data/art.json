@@ -2035,36 +2035,36 @@
     },
     "lab_capsule": {
       "file": "mku/lab_capsule.png",
-      "frameWidth": 36,
-      "frameHeight": 64,
+      "frameWidth": 52,
+      "frameHeight": 98,
       "frames": 1,
       "density": 2
     },
     "lab_codex": {
       "file": "mku/lab_codex.png",
-      "frameWidth": 56,
-      "frameHeight": 38,
+      "frameWidth": 64,
+      "frameHeight": 97,
       "frames": 1,
       "density": 2
     },
     "lab_job_device": {
       "file": "mku/lab_job_device.png",
-      "frameWidth": 64,
-      "frameHeight": 40,
+      "frameWidth": 80,
+      "frameHeight": 51,
       "frames": 1,
       "density": 2
     },
     "lab_portal": {
       "file": "mku/lab_portal.png",
-      "frameWidth": 68,
-      "frameHeight": 60,
+      "frameWidth": 84,
+      "frameHeight": 130,
       "frames": 1,
       "density": 2
     },
     "lab_archive": {
       "file": "mku/lab_archive.png",
-      "frameWidth": 32,
-      "frameHeight": 56,
+      "frameWidth": 52,
+      "frameHeight": 97,
       "frames": 1,
       "density": 2
     },
@@ -2077,9 +2077,10 @@
     },
     "lab_window": {
       "file": "mku/lab_window.png",
-      "frameWidth": 100,
-      "frameHeight": 12,
-      "frames": 1
+      "frameWidth": 224,
+      "frameHeight": 71,
+      "frames": 1,
+      "density": 2
     },
     "skill_turret1": {
       "file": "mku/skill_turret1.png",
@@ -10070,6 +10071,20 @@
       "frameWidth": 64,
       "frameHeight": 64,
       "frames": 1
+    },
+    "lab_room": {
+      "file": "mku/lab_room.png",
+      "frameWidth": 888,
+      "frameHeight": 480,
+      "frames": 1,
+      "density": 2
+    },
+    "lab_overflow_portal": {
+      "file": "mku/lab_overflow_portal.png",
+      "frameWidth": 84,
+      "frameHeight": 124,
+      "frames": 1,
+      "density": 2
     }
   }
 }

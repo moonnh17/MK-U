@@ -167,6 +167,7 @@ export function collectAssets(d: GameData): AssetRef[] {
   }
   for (const u of d.ultimates.ultimates) for (const [part, ref] of Object.entries(u.sprites)) add('skill', ref, u.nameKey, `#${part}`);
   for (const o of d.lab.objects) add('lab', { spriteKey: o.spriteKey, color: o.color, size: o.w, height: o.h }, `lab.object.${o.kind}`);
+  add('lab', { spriteKey: d.lab.roomArt.key, color: d.lab.colors.floor, size: d.lab.room.w, height: d.lab.room.h }, 'lab.title');
   for (const it of d.items.items) add('item', it, it.nameKey);
   // 화면 아이콘: 스킬·궁극기·제미니 (HUD 칸·카드·인벤토리·컷씬)
   for (const s of d.skills.skills) add('icon', { spriteKey: artKeys.skillIcon(s.id), color: s.color, size: ICON_SIZE }, s.nameKey);

@@ -68,6 +68,8 @@ export interface LabData {
   /** 테스트 버전: 본편을 깨지 않아도 오버플로우 포털이 늘 열려 있다 (정식판에서 false) */
   overflowAlwaysOpen: boolean;
   colors: { floor: string; grid: string; wall: string; light: string; monitor: string; monitorText: string; window: string; emptyCapsule: string };
+  /** 방 그림(바닥·벽 한 장): 그림 속 바닥 영역 [왼, 위, 오른, 아래] 비율. 이 영역이 room에 겹치게 그림을 늘린다 (그림이 없으면 도형으로 그린다) */
+  roomArt: { key: string; floor: [number, number, number, number] };
   gridStep: number;
   /** 벽면 모니터 x (장식) */
   monitors: number[];

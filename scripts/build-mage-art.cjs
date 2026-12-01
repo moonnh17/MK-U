@@ -52,6 +52,18 @@ const WEAPONS = {
 /** 힉스필드 아이템 아이콘 (scripts/art-src/items-hf): key → 파일 */
 /** 반투명 빛이 많은 원본은 투명 문턱을 낮춰야 테두리·고리가 잘리지 않는다 (기본 0.5) */
 const ITEM_CUT = { item_dube_eye: 0.15 };
+/** 실험장 (scripts/art-src/lab-hf, 힉스필드): key → [파일, 화면 폭 px]. lab_room은 방 전체(벽 포함, 444×240)를 그대로 */
+const LAB = {
+  lab_capsule: ['capsule', 26],
+  lab_job_device: ['jobDevice', 40],
+  lab_portal: ['portal', 42],
+  lab_overflow_portal: ['overflowPortal', 42],
+  lab_codex: ['codex', 32],
+  lab_archive: ['archive', 26],
+  lab_window: ['window', 112],
+};
+const LAB_ROOM = { w: 444, h: 240 };
+
 const ITEMS = {
   item_magi_stone: 'magiStone',
   item_gray_dumbbell: 'grayDumbbell',
@@ -264,6 +276,20 @@ function buildMageArt(outDir) {
     }
     k.write(path.join(outDir, `${key}.png`), k.resize(im, ICON, ICON, 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: ICON, frameHeight: ICON, frames: 1 };
+  }
+  const LD = path.join(SRC, 'lab-hf');
+  if (fs.existsSync(path.join(LD, 'room.png'))) {
+    const fw = LAB_ROOM.w * DENSITY, fh = LAB_ROOM.h * DENSITY;
+    k.write(path.join(outDir, 'lab_room.png'), k.resize(k.read(path.join(LD, 'room.png')), fw, fh, null));
+    out.lab_room = { file: 'mku/lab_room.png', frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
+  }
+  for (const [key, [f, w]] of Object.entries(LAB)) {
+    if (!fs.existsSync(path.join(LD, `${f}.png`))) continue;
+    const im = trimmed(path.join(LD, `${f}.png`));
+    const fw = w * DENSITY;
+    const fh = Math.max(1, Math.round((fw * im.h) / im.w));
+    k.write(path.join(outDir, `${key}.png`), k.resize(im, fw, fh, 0.5));
+    out[key] = { file: `mku/${key}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
   }
   for (const [key, f] of Object.entries(ITEMS)) {
     const im = trimmed(path.join(SRC, 'items-hf', `${f}.png`));

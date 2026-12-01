@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 918개 · 그림 있음 906개
+전체 920개 · 그림 있음 908개
 
 ## player (9)
 
@@ -576,17 +576,19 @@
 | `fx_mage_strike` | 원소 대합주 (lightning) | 70×70 | center | #ffd83a | mku/fx_mage_strike.png (20프레임) |
 | `fx_hwk_guillotine` | 정화 집행 (guillotine) | 70×70 | center | #b266ff | mku/fx_hwk_guillotine.png (1프레임) |
 
-## lab (7)
+## lab (9)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
-| `lab_capsule` | 실험체 캡슐 | 22×26 | feet | #9ad8e0 | mku/lab_capsule.png (1프레임) |
-| `lab_job_device` | 직업 선택 장치 | 28×18 | feet | #e0c060 | mku/lab_job_device.png (1프레임) |
-| `lab_portal` | 시뮬레이션 포털 외 1곳 | 34×22 | feet | #7a5aff | mku/lab_portal.png (1프레임) |
-| `lab_codex` | 도감 단말 | 20×24 | feet | #5a9ab0 | mku/lab_codex.png (1프레임) |
-| `lab_archive` | 기억조각 보관대 | 24×26 | feet | #b07ae0 | mku/lab_archive.png (1프레임) |
+| `lab_capsule` | 실험체 캡슐 | 22×20 | feet | #9ad8e0 | mku/lab_capsule.png (1프레임) |
+| `lab_job_device` | 직업 선택 장치 | 36×16 | feet | #e0c060 | mku/lab_job_device.png (1프레임) |
+| `lab_portal` | 시뮬레이션 포털 | 34×22 | feet | #7a5aff | mku/lab_portal.png (1프레임) |
+| `lab_overflow_portal` | 오버플로우 포털 | 34×22 | feet | #ff4a6a | mku/lab_overflow_portal.png (1프레임) |
+| `lab_codex` | 도감 단말 | 26×18 | feet | #5a9ab0 | mku/lab_codex.png (1프레임) |
+| `lab_archive` | 기억조각 보관대 | 22×18 | feet | #b07ae0 | mku/lab_archive.png (1프레임) |
 | `lab_gemini` | 미모사 제미니 | 14×22 | feet | #7ae0e0 | mku/lab_gemini.png (1프레임) |
-| `lab_window` | 관측창 | 100×12 | feet | #06090c | mku/lab_window.png (1프레임) |
+| `lab_window` | 관측창 | 100×14 | feet | #06090c | mku/lab_window.png (1프레임) |
+| `lab_room` | 미모사 제미니의 실험장 | 432×228 | feet | #16242a | mku/lab_room.png (1프레임) |
 
 ## item (80)
 
