@@ -10,9 +10,10 @@
     "monitor": "#2a5a62",
     "monitorText": "#7ae0e0",
     "window": "#06090c",
-    "emptyCapsule": "#2a3a40"
+    "emptyCapsule": "#2a3a40",
+    "label": "#d8c8a0"
   },
-  "roomArt": { "key": "lab_room", "floor": [0.055, 0.16, 0.945, 0.935] },
+  "roomArt": { "key": "lab_room", "floor": [0.045, 0.125, 0.955, 0.94] },
   "gridStep": 16,
   "monitors": [64, 396],
   "interactRadius": 24,
@@ -29,5 +30,6 @@
     { "id": "observation", "kind": "window", "x": 360, "y": 60, "w": 100, "h": 14, "solid": true, "color": "#06090c", "spriteKey": "lab_window" }
   ],
   "geminiFlicker": { "minAlpha": 0.35, "maxAlpha": 0.9, "periodSec": 0.12 },
-  "portalPulseSec": 0.8
+  "portalPulseSec": 0.8,
+  "portalDimAlpha": 0.55
 }

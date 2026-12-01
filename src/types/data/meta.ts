@@ -67,7 +67,8 @@ export interface LabData {
   wall: number;
   /** 테스트 버전: 본편을 깨지 않아도 오버플로우 포털이 늘 열려 있다 (정식판에서 false) */
   overflowAlwaysOpen: boolean;
-  colors: { floor: string; grid: string; wall: string; light: string; monitor: string; monitorText: string; window: string; emptyCapsule: string };
+  /** label: 물건 이름표·제목 글자색 */
+  colors: { floor: string; grid: string; wall: string; light: string; monitor: string; monitorText: string; window: string; emptyCapsule: string; label: string };
   /** 방 그림(바닥·벽 한 장): 그림 속 바닥 영역 [왼, 위, 오른, 아래] 비율. 이 영역이 room에 겹치게 그림을 늘린다 (그림이 없으면 도형으로 그린다) */
   roomArt: { key: string; floor: [number, number, number, number] };
   gridStep: number;
@@ -81,6 +82,8 @@ export interface LabData {
   objects: LabObjectDef[];
   geminiFlicker: { minAlpha: number; maxAlpha: number; periodSec: number };
   portalPulseSec: number;
+  /** 직업을 고르기 전 꺼진 포털의 투명도 */
+  portalDimAlpha: number;
 }
 
 // ---------- 미모사 제미니 대화 ----------

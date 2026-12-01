@@ -92,7 +92,7 @@ export class LabScene extends Phaser.Scene {
       this.labels.set(
         o.id,
         this.add
-          .text(o.x, top - 1, this.ctx.t(`lab.object.${o.kind}`), { fontFamily: 'sans-serif', fontSize: `${d.ui.hud.fontSize - 3}px`, fontStyle: 'bold', color: c.light, stroke: '#04080c', strokeThickness: 3 })
+          .text(o.x, top - 1, this.ctx.t(`lab.object.${o.kind}`), { fontFamily: 'sans-serif', fontSize: `${d.ui.hud.fontSize - 3}px`, fontStyle: 'bold', color: c.label, stroke: '#04080c', strokeThickness: 3 })
           .setOrigin(0.5, 1)
           .setDepth(7)
           .setAlpha(0.9),
@@ -110,7 +110,7 @@ export class LabScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(8)
       .setVisible(false);
-    this.add.text(r.x + 4, 4, this.ctx.t('lab.title'), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: c.light, stroke: '#04080c', strokeThickness: 3 }).setDepth(8);
+    this.add.text(r.x + 4, 4, this.ctx.t('lab.title'), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: c.label, stroke: '#04080c', strokeThickness: 3 }).setDepth(8);
     this.crystalText = this.add
       .text(r.x + r.w - 4, 4, this.ctx.t('lab.crystals', { n: this.ctx.save.data.crystals }), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: '#7ae0ff', stroke: '#04080c', strokeThickness: 3 })
       .setOrigin(1, 0)
@@ -197,7 +197,7 @@ export class LabScene extends Phaser.Scene {
     const on = portalActive(this.ctx.data.jobs.jobs, this.job);
     for (const [img, lit] of [[this.portal, on], [this.overflowPortal, on && this.overflowOpen()]] as const) {
       this.tweens.killTweensOf(img);
-      img.setAlpha(lit ? 1 : 0.3).setScale(1);
+      img.setAlpha(lit ? 1 : this.ctx.data.lab.portalDimAlpha).setScale(1);
       if (lit) this.tweens.add({ targets: img, scaleX: 1.12, scaleY: 1.12, duration: this.ctx.data.lab.portalPulseSec * 500, yoyo: true, repeat: -1 });
     }
   }

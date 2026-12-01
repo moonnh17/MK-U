@@ -2036,35 +2036,35 @@
     "lab_capsule": {
       "file": "mku/lab_capsule.png",
       "frameWidth": 52,
-      "frameHeight": 98,
+      "frameHeight": 102,
       "frames": 1,
       "density": 2
     },
     "lab_codex": {
       "file": "mku/lab_codex.png",
       "frameWidth": 64,
-      "frameHeight": 97,
+      "frameHeight": 95,
       "frames": 1,
       "density": 2
     },
     "lab_job_device": {
       "file": "mku/lab_job_device.png",
       "frameWidth": 80,
-      "frameHeight": 51,
+      "frameHeight": 48,
       "frames": 1,
       "density": 2
     },
     "lab_portal": {
       "file": "mku/lab_portal.png",
       "frameWidth": 84,
-      "frameHeight": 130,
+      "frameHeight": 133,
       "frames": 1,
       "density": 2
     },
     "lab_archive": {
       "file": "mku/lab_archive.png",
       "frameWidth": 52,
-      "frameHeight": 97,
+      "frameHeight": 105,
       "frames": 1,
       "density": 2
     },
@@ -2078,7 +2078,7 @@
     "lab_window": {
       "file": "mku/lab_window.png",
       "frameWidth": 224,
-      "frameHeight": 71,
+      "frameHeight": 73,
       "frames": 1,
       "density": 2
     },
@@ -10082,7 +10082,7 @@
     "lab_overflow_portal": {
       "file": "mku/lab_overflow_portal.png",
       "frameWidth": 84,
-      "frameHeight": 124,
+      "frameHeight": 92,
       "frames": 1,
       "density": 2
     }
