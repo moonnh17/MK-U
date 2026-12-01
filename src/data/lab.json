@@ -13,7 +13,7 @@
     "emptyCapsule": "#2a3a40",
     "label": "#d8c8a0"
   },
-  "roomArt": { "key": "lab_room", "floor": [0.045, 0.125, 0.955, 0.94] },
+  "roomArt": { "key": "lab_room", "floor": [0.045, 0.142, 0.957, 0.92] },
   "gridStep": 16,
   "monitors": [64, 396],
   "interactRadius": 24,
