@@ -10085,6 +10085,27 @@
       "frameHeight": 113,
       "frames": 1,
       "density": 2
+    },
+    "bg_backdrop_c1": {
+      "file": "mku/bg_backdrop_c1.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c2": {
+      "file": "mku/bg_backdrop_c2.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c3": {
+      "file": "mku/bg_backdrop_c3.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 1,
+      "density": 2
     }
   }
 }

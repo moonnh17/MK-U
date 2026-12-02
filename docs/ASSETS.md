@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 920개 · 그림 있음 908개
+전체 923개 · 그림 있음 911개
 
 ## player (9)
 
@@ -803,7 +803,7 @@
 | `story_gemini_full` | 미모사 제미니 (full) | 277×406 | center | #4ab0ff | mku/story_gemini_full.png (1프레임) |
 | `story_acro_full` | 붉은 각인 (full) 외 1곳 | 277×406 | center | #4ab0ff | mku/story_acro_full.png (1프레임) |
 
-## tile (24)
+## tile (27)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
@@ -817,6 +817,9 @@
 | `tile_corridor_c3` | 복도 바닥 (3장) | 16×16 | center | #120708 | mku/tile_corridor_c3.png (1프레임) |
 | `tile_wall_c3` | 벽 (3장) | 16×16 | center | #5a1a1e | mku/tile_wall_c3.png (1프레임) |
 | `tile_door` | 잠긴 문 | 16×16 | center | #c8643a | — |
+| `bg_backdrop_c1` | 방 바깥 풍경 (1장) | 16×16 | center | #0c0a0a | mku/bg_backdrop_c1.png (1프레임) |
+| `bg_backdrop_c2` | 방 바깥 풍경 (2장) | 16×16 | center | #080c10 | mku/bg_backdrop_c2.png (1프레임) |
+| `bg_backdrop_c3` | 방 바깥 풍경 (3장) | 16×16 | center | #0c0607 | mku/bg_backdrop_c3.png (1프레임) |
 | `tile_floor_c1_v0` | 방 바닥 (1장 변형) | 16×16 | center | #1c2430 | mku/tile_floor_c1_v0.png (1프레임) |
 | `tile_floor_c1_v1` | 방 바닥 (1장 변형) | 16×16 | center | #1c2430 | mku/tile_floor_c1_v1.png (1프레임) |
 | `tile_floor_c1_v2` | 방 바닥 (1장 변형) | 16×16 | center | #1c2430 | mku/tile_floor_c1_v2.png (1프레임) |

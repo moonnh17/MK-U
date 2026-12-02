@@ -82,6 +82,12 @@
     "wallColor": "#3a4656",
     "corridorColor": "#18202a"
   },
+  "backdrops": {
+    "1": { "spriteKey": "bg_backdrop_c1", "color": "#080707", "parallax": 0.7, "alpha": 0.6 },
+    "2": { "spriteKey": "bg_backdrop_c2", "color": "#05080b", "parallax": 0.7, "alpha": 0.38 },
+    "3": { "spriteKey": "bg_backdrop_c3", "color": "#070405", "parallax": 0.7, "alpha": 0.5 }
+  },
+  "backdropShadow": { "offsetPx": 8, "alpha": 0.7 },
   "chapterRooms": {
     "2": {
       "floorColor": "#1e2630",

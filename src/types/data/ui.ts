@@ -111,6 +111,12 @@ export interface UiData {
   room: { floorColor: string; wallColor: string; corridorColor: string };
   /** 챕터별 방 색 (없으면 room) */
   chapterRooms: Record<string, { floorColor: string; wallColor: string; corridorColor: string }>;
+  /**
+   * 챕터별 방 바깥 풍경: 반복 그림(그림이 없으면 color), parallax = 카메라를 따라가는 비율(1보다 작으면 아래 멀리 있는 느낌), alpha = 그림 진하기(나머지는 color).
+   * 방·복도 밑에는 shadowPx만큼 아래로 그림자를 깔아 떠 있는 발판처럼 보이게 한다
+   */
+  backdrops: Record<string, { spriteKey: string; color: string; parallax: number; alpha: number }>;
+  backdropShadow: { offsetPx: number; alpha: number };
   /** 칼 베기 이펙트 표시 시간(초) */
   slashFxSec: number;
   /** 카메라 따라가기 보간(0~1) */

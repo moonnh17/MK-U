@@ -193,6 +193,7 @@ export function collectAssets(d: GameData): AssetRef[] {
     for (const part of TILE_PARTS) add('tile', { spriteKey: artKeys.tile(part, c), color: colors[part], size: ts }, `asset.tile.${part}`, `#${c}장`);
   }
   add('tile', { spriteKey: artKeys.door, color: d.mapgen.door.color, size: ts }, 'asset.tile.door');
+  for (const [c, b] of Object.entries(d.ui.backdrops)) add('tile', { spriteKey: b.spriteKey, color: b.color, size: ts }, 'asset.tile.backdrop', `#${c}장`);
   const dr = d.mapgen.dressing;
   for (let c = 1; c <= d.mapgen.chapters; c++) {
     const theme = d.ui.chapterRooms[String(c)] ?? d.ui.room;

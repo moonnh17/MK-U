@@ -63,6 +63,7 @@ const LAB = {
   lab_window: ['window', 112],
 };
 const LAB_ROOM = { w: 444, h: 240 };
+const BACKDROP = 256;
 
 const ITEMS = {
   item_magi_stone: 'magiStone',
@@ -290,6 +291,14 @@ function buildMageArt(outDir) {
     const fh = Math.max(1, Math.round((fw * im.h) / im.w));
     k.write(path.join(outDir, `${key}.png`), k.resize(im, fw, fh, 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
+  }
+  // 챕터별 방 바깥 풍경 (scripts/art-src/backdrop-hf/c{n}.png, 이음매 없는 반복 그림): 화면 BACKDROP px 정사각형
+  for (const c of [1, 2, 3]) {
+    const f = path.join(SRC, 'backdrop-hf', `c${c}.png`);
+    if (!fs.existsSync(f)) continue;
+    const side = BACKDROP * DENSITY;
+    k.write(path.join(outDir, `bg_backdrop_c${c}.png`), k.resize(k.read(f), side, side, null));
+    out[`bg_backdrop_c${c}`] = { file: `mku/bg_backdrop_c${c}.png`, frameWidth: side, frameHeight: side, frames: 1, density: DENSITY };
   }
   for (const [key, f] of Object.entries(ITEMS)) {
     const im = trimmed(path.join(SRC, 'items-hf', `${f}.png`));
