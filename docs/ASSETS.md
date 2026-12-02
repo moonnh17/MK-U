@@ -817,9 +817,9 @@
 | `tile_corridor_c3` | 복도 바닥 (3장) | 16×16 | center | #120708 | mku/tile_corridor_c3.png (1프레임) |
 | `tile_wall_c3` | 벽 (3장) | 16×16 | center | #5a1a1e | mku/tile_wall_c3.png (1프레임) |
 | `tile_door` | 잠긴 문 | 16×16 | center | #c8643a | — |
-| `bg_backdrop_c1` | 방 바깥 풍경 (1장) | 16×16 | center | #0c0a0a | mku/bg_backdrop_c1.png (1프레임) |
-| `bg_backdrop_c2` | 방 바깥 풍경 (2장) | 16×16 | center | #080c10 | mku/bg_backdrop_c2.png (1프레임) |
-| `bg_backdrop_c3` | 방 바깥 풍경 (3장) | 16×16 | center | #0c0607 | mku/bg_backdrop_c3.png (1프레임) |
+| `bg_backdrop_c1` | 방 바깥 풍경 (1장) | 16×16 | center | #080707 | mku/bg_backdrop_c1.png (1프레임) |
+| `bg_backdrop_c2` | 방 바깥 풍경 (2장) | 16×16 | center | #05080b | mku/bg_backdrop_c2.png (1프레임) |
+| `bg_backdrop_c3` | 방 바깥 풍경 (3장) | 16×16 | center | #070405 | mku/bg_backdrop_c3.png (1프레임) |
 | `tile_floor_c1_v0` | 방 바닥 (1장 변형) | 16×16 | center | #1c2430 | mku/tile_floor_c1_v0.png (1프레임) |
 | `tile_floor_c1_v1` | 방 바닥 (1장 변형) | 16×16 | center | #1c2430 | mku/tile_floor_c1_v1.png (1프레임) |
 | `tile_floor_c1_v2` | 방 바닥 (1장 변형) | 16×16 | center | #1c2430 | mku/tile_floor_c1_v2.png (1프레임) |
