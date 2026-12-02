@@ -63,7 +63,7 @@ export class WorldBuilder {
 
       const doors: Door[] = [];
       for (const dir of Object.keys(node.doors) as ('n' | 's' | 'e' | 'w')[]) {
-        doors.push(new Door(this.run, doorRect(node, dir, this.run.m), doorColor, this.run.doorGroup, artKeys.door));
+        doors.push(new Door(this.run, doorRect(node, dir, this.run.m), doorColor, this.run.doorGroup, artKeys.door(chapter, dir === 'e' || dir === 'w')));
       }
       this.run.doorsByRoom.set(node.id, doors);
 

@@ -421,10 +421,9 @@ for (const [key, f] of Object.entries(MY_ITEM)) sprites[key] = icon(key, path.jo
 const TILE_ROW = { 1: [0, 0], 2: [3, 1], 3: [2, 2] };
 const FLOOR_DIM = { 1: 0.45, 2: 0.45, 3: 0.32 };
 for (const [c, [col, row]] of Object.entries(TILE_ROW)) {
-  // 바닥은 어둡게 눌러 캐릭터가 잘 보이게, 벽은 바닥보다 밝게
+  // 바닥은 어둡게 눌러 캐릭터가 잘 보이게 (벽·칸막이는 build-mage-art의 힉스필드 그림)
   sprites[`tile_floor_c${c}`] = tile(`tile_floor_c${c}`, col, row, 64, FLOOR_DIM[c]);
   sprites[`tile_corridor_c${c}`] = tile(`tile_corridor_c${c}`, col, row, 64, FLOOR_DIM[c] * 0.75);
-  sprites[`tile_wall_c${c}`] = tile(`tile_wall_c${c}`, 2, 0, 32, c === '3' ? 0.5 : 0.75);
 }
 
 // ---------- 방 꾸미기 (terrain.png 바닥 변형, environment 묶음의 소품) ----------

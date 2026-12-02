@@ -1062,8 +1062,8 @@
     },
     "tile_wall_c1": {
       "file": "mku/tile_wall_c1.png",
-      "frameWidth": 64,
-      "frameHeight": 64,
+      "frameWidth": 128,
+      "frameHeight": 128,
       "frames": 1,
       "density": 2
     },
@@ -1083,8 +1083,8 @@
     },
     "tile_wall_c2": {
       "file": "mku/tile_wall_c2.png",
-      "frameWidth": 64,
-      "frameHeight": 64,
+      "frameWidth": 128,
+      "frameHeight": 128,
       "frames": 1,
       "density": 2
     },
@@ -1104,8 +1104,8 @@
     },
     "tile_wall_c3": {
       "file": "mku/tile_wall_c3.png",
-      "frameWidth": 64,
-      "frameHeight": 64,
+      "frameWidth": 128,
+      "frameHeight": 128,
       "frames": 1,
       "density": 2
     },
@@ -10167,6 +10167,48 @@
       "file": "mku/bg_landmark_c3_deep.png",
       "frameWidth": 672,
       "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c1": {
+      "file": "mku/tile_door_c1.png",
+      "frameWidth": 164,
+      "frameHeight": 32,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c1_v": {
+      "file": "mku/tile_door_c1_v.png",
+      "frameWidth": 33,
+      "frameHeight": 164,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c2": {
+      "file": "mku/tile_door_c2.png",
+      "frameWidth": 112,
+      "frameHeight": 32,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c2_v": {
+      "file": "mku/tile_door_c2_v.png",
+      "frameWidth": 33,
+      "frameHeight": 112,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c3": {
+      "file": "mku/tile_door_c3.png",
+      "frameWidth": 167,
+      "frameHeight": 32,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c3_v": {
+      "file": "mku/tile_door_c3_v.png",
+      "frameWidth": 33,
+      "frameHeight": 167,
       "frames": 1,
       "density": 2
     }

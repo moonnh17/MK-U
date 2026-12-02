@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 932개 · 그림 있음 920개
+전체 937개 · 그림 있음 926개
 
 ## player (9)
 
@@ -803,7 +803,7 @@
 | `story_gemini_full` | 미모사 제미니 (full) | 277×406 | center | #4ab0ff | mku/story_gemini_full.png (1프레임) |
 | `story_acro_full` | 붉은 각인 (full) 외 1곳 | 277×406 | center | #4ab0ff | mku/story_acro_full.png (1프레임) |
 
-## tile (36)
+## tile (41)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
@@ -816,7 +816,12 @@
 | `tile_floor_c3` | 방 바닥 (3장) | 16×16 | center | #1a0c0e | mku/tile_floor_c3.png (1프레임) |
 | `tile_corridor_c3` | 복도 바닥 (3장) | 16×16 | center | #120708 | mku/tile_corridor_c3.png (1프레임) |
 | `tile_wall_c3` | 벽 (3장) | 16×16 | center | #5a1a1e | mku/tile_wall_c3.png (1프레임) |
-| `tile_door` | 잠긴 문 | 16×16 | center | #c8643a | — |
+| `tile_door_c1` | 잠긴 문 (1장) | 16×16 | center | #c8643a | mku/tile_door_c1.png (1프레임) |
+| `tile_door_c1_v` | 잠긴 문 (1장 세로) | 16×16 | center | #c8643a | mku/tile_door_c1_v.png (1프레임) |
+| `tile_door_c2` | 잠긴 문 (2장) | 16×16 | center | #c8643a | mku/tile_door_c2.png (1프레임) |
+| `tile_door_c2_v` | 잠긴 문 (2장 세로) | 16×16 | center | #c8643a | mku/tile_door_c2_v.png (1프레임) |
+| `tile_door_c3` | 잠긴 문 (3장) | 16×16 | center | #c8643a | mku/tile_door_c3.png (1프레임) |
+| `tile_door_c3_v` | 잠긴 문 (3장 세로) | 16×16 | center | #c8643a | mku/tile_door_c3_v.png (1프레임) |
 | `bg_backdrop_c1` | 방 바깥 풍경 (1-1~) | 16×16 | center | #080707 | mku/bg_backdrop_c1.png (1프레임) |
 | `bg_landmark_c1` | 방 바깥 풍경 (1-1~ 지형지물) | 16×16 | center | #080707 | mku/bg_landmark_c1.png (1프레임) |
 | `bg_backdrop_c1_deep` | 방 바깥 풍경 (1-3~) | 16×16 | center | #080607 | mku/bg_backdrop_c1_deep.png (1프레임) |

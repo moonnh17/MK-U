@@ -83,7 +83,7 @@ describe('화면 아이콘·타일 키', () => {
     for (const u of gameData.ultimates.ultimates) expect(keys.has(artKeys.ultimateIcon(u.id))).toBe(true);
     expect(keys.has(artKeys.geminiIcon) && keys.has(artKeys.geminiPortrait)).toBe(true);
     for (let c = 1; c <= gameData.mapgen.chapters; c++) for (const p of ['floor', 'corridor', 'wall'] as const) expect(keys.has(artKeys.tile(p, c))).toBe(true);
-    expect(keys.has(artKeys.door)).toBe(true);
+    for (let c = 1; c <= gameData.mapgen.chapters; c++) for (const v of [false, true]) expect(keys.has(artKeys.door(c, v))).toBe(true);
   });
   it('타일은 한 타일 크기, 지금 챕터 색 (3장 바닥 붉은 검정)', async () => {
     const { artKeys } = await import('../src/systems/art');

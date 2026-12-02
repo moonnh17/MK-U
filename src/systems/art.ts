@@ -29,7 +29,8 @@ export const artKeys = {
   geminiFull: 'story_gemini_full',
   /** 챕터별 방 타일: 바닥·복도 바닥·벽 */
   tile: (part: TilePart, chapter: number) => `tile_${part}_c${chapter}`,
-  door: 'tile_door',
+  /** 전투 중 문을 막는 칸막이: 가로(북·남 문)와 세로(동·서 문) 그림 */
+  door: (chapter: number, vertical: boolean) => `tile_door_c${chapter}${vertical ? '_v' : ''}`,
   /** 방마다 고르는 바닥 변형, 지형지물·바닥 장식 그림 */
   floorVariant: (chapter: number, i: number) => `tile_floor_c${chapter}_v${i}`,
   obstacle: (chapter: number, i: number) => `obstacle_c${chapter}_${i}`,
@@ -192,7 +193,7 @@ export function collectAssets(d: GameData): AssetRef[] {
     const colors: Record<TilePart, string> = { floor: theme.floorColor, corridor: theme.corridorColor, wall: theme.wallColor };
     for (const part of TILE_PARTS) add('tile', { spriteKey: artKeys.tile(part, c), color: colors[part], size: ts }, `asset.tile.${part}`, `#${c}장`);
   }
-  add('tile', { spriteKey: artKeys.door, color: d.mapgen.door.color, size: ts }, 'asset.tile.door');
+  for (let c = 1; c <= d.mapgen.chapters; c++) for (const v of [false, true]) add('tile', { spriteKey: artKeys.door(c, v), color: d.mapgen.door.color, size: ts }, 'asset.tile.door', `#${c}장${v ? ' 세로' : ''}`);
   for (const [c, list] of Object.entries(d.ui.backdrops))
     for (const b of list) {
       add('tile', { spriteKey: b.spriteKey, color: b.color, size: ts }, 'asset.tile.backdrop', `#${c}-${b.fromStage}~`);

@@ -63,7 +63,8 @@ const LAB = {
   lab_window: ['window', 112],
 };
 const LAB_ROOM = { w: 444, h: 240 };
-const BACKDROP = 384, LANDMARK = 336;
+const BACKDROP = 384, LANDMARK = 336, WALL = 64, DOOR_H = 16;
+const WALL_DIM = { 2: 0.68 };
 
 const ITEMS = {
   item_magi_stone: 'magiStone',
@@ -305,6 +306,31 @@ function buildMageArt(outDir) {
     }
     return out;
   };
+  // 챕터별 벽(scripts/art-src/wall-hf/wall_c{n}.png, 이음매 없는 정사각형 → 화면 WALL px)과
+  // 전투 칸막이(door_c{n}.png, 가로로 긴 띠 → 화면 높이 DOOR_H px, 문 자리 하나에 한 장을 늘려 맞춘다, 세로 문용은 90° 돌린 사본)
+  for (const c of [1, 2, 3]) {
+    const wf = path.join(SRC, 'wall-hf', `wall_c${c}.png`);
+    if (fs.existsSync(wf)) {
+      const side = WALL * DENSITY;
+      const wall = k.resize(seamless(k.read(wf)), side, side, null);
+      // 2장 흰 철판은 어두운 바닥 옆에서 너무 튀어 눌러 준다
+      for (let i = 0; i < wall.px.length; i += 4) for (let ch = 0; ch < 3; ch++) wall.px[i + ch] = Math.round(wall.px[i + ch] * (WALL_DIM[c] ?? 1));
+      k.write(path.join(outDir, `tile_wall_c${c}.png`), wall);
+      out[`tile_wall_c${c}`] = { file: `mku/tile_wall_c${c}.png`, frameWidth: side, frameHeight: side, frames: 1, density: DENSITY };
+    }
+    const df = path.join(SRC, 'wall-hf', `door_c${c}.png`);
+    if (!fs.existsSync(df)) continue;
+    const raw = k.read(df);
+    const bb = k.bbox(raw, 40);
+    const band = k.crop(raw, 0, bb.y, raw.w, bb.h);
+    const fh = DOOR_H * DENSITY, fw = Math.round((fh * band.w) / band.h);
+    const h = k.resize(band, fw, fh, 0.5);
+    k.write(path.join(outDir, `tile_door_c${c}.png`), h);
+    out[`tile_door_c${c}`] = { file: `mku/tile_door_c${c}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
+    const v = k.rotate(h, 90);
+    k.write(path.join(outDir, `tile_door_c${c}_v.png`), v);
+    out[`tile_door_c${c}_v`] = { file: `mku/tile_door_c${c}_v.png`, frameWidth: v.w, frameHeight: v.h, frames: 1, density: DENSITY };
+  }
   for (const c of [1, 2, 3]) for (const tier of ['', '_deep']) {
     for (const [src, key, size] of [[`c${c}${tier}`, `bg_backdrop_c${c}${tier}`, BACKDROP], [`l${c}${tier}`, `bg_landmark_c${c}${tier}`, LANDMARK]]) {
       const f = path.join(SRC, 'backdrop-hf', `${src}.png`);

@@ -177,8 +177,8 @@ export interface JuiceData {
   bossKill: { slowSec: number; slowScale: number; explosions: number; spreadPx: number; stepSec: number; flashMs: number };
   /** 포탈 이동: 빨려 들어감(suckSec, 확대 zoom배) → 이동 화면(덮기·걷기 시간, 빛줄기 수, 색) → 도착(arriveSec) */
   portal: { suckSec: number; zoom: number; holdSec: number; fadeInSec: number; fadeOutSec: number; arriveSec: number; streaks: number; color: string; bgColor: string };
-  /** 방 클리어 글자, 문이 사라지는 시간 */
-  roomClear: { sec: number; color: string; size: number; doorFadeSec: number; bandPx: number; particles: [number, number]; particleSpeed: [number, number]; particleLifeSec: number; particleSize: number; ringRadiusPx: number; zoom: number; zoomSec: number };
+  /** 방 클리어 글자, 문이 사라지는 시간, 전투 시작 때 칸막이가 솟아오르는 시간 */
+  roomClear: { sec: number; color: string; size: number; doorFadeSec: number; doorRiseSec: number; bandPx: number; particles: [number, number]; particleSpeed: [number, number]; particleLifeSec: number; particleSize: number; ringRadiusPx: number; zoom: number; zoomSec: number };
 }
 
 // ---------- 효과음 ----------
