@@ -15,7 +15,8 @@ import { plainWeapon } from '../../systems/weapons';
 import { contains, corridors, doorRect, interiorRect, mapBounds, roomCenter, roomRect, obstacleRects, wallRects, type Rect } from '../../systems/worldLayout';
 import { contentChapter, stageBossId, waveChaptersOf } from '../../systems/overflow';
 import type { RunScene } from '../RunScene';
-import type { SpriteRef } from '../../types/data';
+import type { BackdropLayer, SpriteRef } from '../../types/data';
+import { backdropFor } from '../../systems/backdrop';
 
 export class WorldBuilder {
   constructor(private readonly run: RunScene) {}
@@ -95,22 +96,28 @@ export class WorldBuilder {
 
   /** 방 바깥 풍경: 카메라보다 천천히 따라오는 반복 그림이라 방·복도가 멀리 아래 풍경 위에 떠 있는 것처럼 보인다 */
   addBackdrop(chapter: number): void {
-    const b = this.run.ctx.data.ui.backdrops[String(chapter)];
+    const b = backdropFor(this.run.ctx.data.ui.backdrops[String(chapter)], this.run.session.stage.stage);
     if (!b) return;
+    this.run.cameras.main.setBackgroundColor(b.color);
+    this.addBackdropLayer(b, -2);
+    if (b.layer) this.addBackdropLayer(b.layer, -1.5);
+  }
+
+  /** 시차 레이어는 화면에 (좌표 - 스크롤 × parallax)로 그려진다: 맵 전체를 돌아다녀도 화면을 덮도록 넉넉히 */
+  private addBackdropLayer(l: BackdropLayer, depth: number): void {
+    if (!this.run.textures.exists(l.spriteKey)) return;
     const cam = this.run.cameras.main;
-    cam.setBackgroundColor(b.color);
-    if (!this.run.textures.exists(b.spriteKey)) return;
-    // 시차 레이어는 화면에 (좌표 - 스크롤 × parallax)로 그려진다: 맵 전체를 돌아다녀도 화면을 덮도록 넉넉히
     const m = mapBounds(this.run.session.map, this.run.m);
     const pad = 2 * Math.max(cam.width, cam.height);
-    const w = m.w * b.parallax + 2 * pad;
-    const h = m.h * b.parallax + 2 * pad;
+    const w = m.w * l.parallax + 2 * pad;
+    const h = m.h * l.parallax + 2 * pad;
     this.run.add
-      .tileSprite(-pad + w / 2, -pad + h / 2, w, h, b.spriteKey)
-      .setTileScale(1 / artDensity(this.run.ctx.data.art, b.spriteKey))
-      .setScrollFactor(b.parallax)
-      .setAlpha(b.alpha)
-      .setDepth(-2);
+      .tileSprite(-pad + w / 2, -pad + h / 2, w, h, l.spriteKey)
+      .setTileScale(1 / artDensity(this.run.ctx.data.art, l.spriteKey))
+      .setScrollFactor(l.parallax)
+      .setAlpha(l.alpha)
+      .setTint(hexColor(l.tint ?? "#ffffff"))
+      .setDepth(depth);
   }
 
   /** 방·복도 밑 그림자 (풍경 위에 떠 있는 발판처럼) */

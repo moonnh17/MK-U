@@ -10088,22 +10088,85 @@
     },
     "bg_backdrop_c1": {
       "file": "mku/bg_backdrop_c1.png",
-      "frameWidth": 512,
-      "frameHeight": 512,
+      "frameWidth": 768,
+      "frameHeight": 768,
       "frames": 1,
       "density": 2
     },
     "bg_backdrop_c2": {
       "file": "mku/bg_backdrop_c2.png",
-      "frameWidth": 512,
-      "frameHeight": 512,
+      "frameWidth": 768,
+      "frameHeight": 768,
       "frames": 1,
       "density": 2
     },
     "bg_backdrop_c3": {
       "file": "mku/bg_backdrop_c3.png",
-      "frameWidth": 512,
-      "frameHeight": 512,
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c1": {
+      "file": "mku/bg_landmark_c1.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c1_deep": {
+      "file": "mku/bg_backdrop_c1_deep.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c1_deep": {
+      "file": "mku/bg_landmark_c1_deep.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c2": {
+      "file": "mku/bg_landmark_c2.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c2_deep": {
+      "file": "mku/bg_backdrop_c2_deep.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c2_deep": {
+      "file": "mku/bg_landmark_c2_deep.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c3": {
+      "file": "mku/bg_landmark_c3.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c3_deep": {
+      "file": "mku/bg_backdrop_c3_deep.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c3_deep": {
+      "file": "mku/bg_landmark_c3_deep.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
       "frames": 1,
       "density": 2
     }

@@ -63,7 +63,7 @@ const LAB = {
   lab_window: ['window', 112],
 };
 const LAB_ROOM = { w: 444, h: 240 };
-const BACKDROP = 256;
+const BACKDROP = 384, LANDMARK = 336;
 
 const ITEMS = {
   item_magi_stone: 'magiStone',
@@ -292,13 +292,28 @@ function buildMageArt(outDir) {
     k.write(path.join(outDir, `${key}.png`), k.resize(im, fw, fh, 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
   }
-  // 챕터별 방 바깥 풍경 (scripts/art-src/backdrop-hf/c{n}.png, 이음매 없는 반복 그림): 화면 BACKDROP px 정사각형
-  for (const c of [1, 2, 3]) {
-    const f = path.join(SRC, 'backdrop-hf', `c${c}.png`);
-    if (!fs.existsSync(f)) continue;
-    const side = BACKDROP * DENSITY;
-    k.write(path.join(outDir, `bg_backdrop_c${c}.png`), k.resize(k.read(f), side, side, null));
-    out[`bg_backdrop_c${c}`] = { file: `mku/bg_backdrop_c${c}.png`, frameWidth: side, frameHeight: side, frames: 1, density: DENSITY };
+  // 챕터별 방 바깥 풍경 (scripts/art-src/backdrop-hf): 바탕 c{n}[_deep].png(이음매 없는 반복 그림)은 BACKDROP px,
+  // 지형지물 l{n}[_deep].png(투명, 가장자리 비움)는 LANDMARK px 정사각형 — 주기가 달라 둘이 겹친 무늬가 잘 반복되지 않는다
+  // 반복 이음매 지우기: 반 칸 밀어 놓은 사본(이음매가 가운데로 간다)을 가장자리 띠에만 섞는다
+  const seamless = (im, band = 0.15) => {
+    const W = im.w, H = im.h, out = k.blank(W, H), b = band * Math.min(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = Math.min(1, Math.min(x, W - 1 - x, y, H - 1 - y) / b);
+      const w = t * t * (3 - 2 * t);
+      const o = (y * W + x) * 4, s = (((y + H / 2) % H) * W + ((x + W / 2) % W)) * 4;
+      for (let c = 0; c < 4; c++) out.px[o + c] = Math.round(im.px[o + c] * w + im.px[s + c] * (1 - w));
+    }
+    return out;
+  };
+  for (const c of [1, 2, 3]) for (const tier of ['', '_deep']) {
+    for (const [src, key, size] of [[`c${c}${tier}`, `bg_backdrop_c${c}${tier}`, BACKDROP], [`l${c}${tier}`, `bg_landmark_c${c}${tier}`, LANDMARK]]) {
+      const f = path.join(SRC, 'backdrop-hf', `${src}.png`);
+      if (!fs.existsSync(f)) continue;
+      const side = size * DENSITY;
+      const im = size === BACKDROP ? seamless(k.read(f)) : k.read(f);
+      k.write(path.join(outDir, `${key}.png`), k.resize(im, side, side, null));
+      out[key] = { file: `mku/${key}.png`, frameWidth: side, frameHeight: side, frames: 1, density: DENSITY };
+    }
   }
   for (const [key, f] of Object.entries(ITEMS)) {
     const im = trimmed(path.join(SRC, 'items-hf', `${f}.png`));
