@@ -132,4 +132,8 @@ export interface GeminiData {
   color: string;
   stories: GeminiStoryDef[];
   minis: GeminiMiniDef[];
+  /** 클리어 일러스트 (public/ 기준 경로): 본편 클리어 = 미모사 제미니, 오버플로우 아크로 미모사 처치 = 아크로 미모사 */
+  illusts: Record<IllustId, string>;
 }
+
+export type IllustId = 'storyClear' | 'acroClear';

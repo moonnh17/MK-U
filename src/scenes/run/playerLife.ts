@@ -132,12 +132,12 @@ export class PlayerLife {
 
   /** 결산 확인 → 실험장으로 돌아간다 */
   restartRun(): void {
-    if (this.run.modal === 'story') return;
+    if (this.run.modal === 'story' || this.run.modal === 'illust') return;
     // 마지막 챕터 클리어: 결산 화면을 닫고 엔딩 대화를 본 뒤 실험장으로 (대화가 비어 있으면 바로)
     if (this.run.session.settlement?.runClear && !this.run.endingPlayed) {
       this.run.endingPlayed = true;
       bus.emit('overlay', { open: false });
-      this.run.progression.playStory('runClear', undefined, () => this.restartRun());
+      this.run.progression.playStory('runClear', undefined, () => this.run.progression.showIllust('storyClear', () => this.restartRun()));
       return;
     }
     this.run.time.paused = false;

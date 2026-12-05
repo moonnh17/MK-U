@@ -28,6 +28,7 @@ export function bindRunEvents(run: RunScene): (() => void)[] {
     bus.on('debugBarrage', () => run.debugTools.debugBarrage()),
     bus.on('cutsceneDone', () => run.progression.showNextCut()),
     bus.on('storyDone', () => run.progression.finishStory()),
+    bus.on('illustDone', () => run.progression.finishIllust()),
     bus.on('itemGetDone', () => {
       if (run.modal === 'itemGet') run.setModal(null);
     }),

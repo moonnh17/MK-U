@@ -3904,40 +3904,12 @@ body {
   background: linear-gradient(to top, rgba(3, 6, 8, 0.85), rgba(3, 6, 8, 0.6) 65%, transparent);
 }
 .tt-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.tt-logo b {
-  font-size: 54px;
-  line-height: 1;
-  letter-spacing: 14px;
-  margin-right: -14px;
-  color: #dff4f6;
-  text-shadow:
-    0 0 2px #7ae0e0,
-    0 0 16px rgba(122, 224, 224, 0.6),
-    0 3px 0 rgba(0, 0, 0, 0.6);
-}
-.tt-logo span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  letter-spacing: 5px;
-  color: #7ae0e0;
-}
-/* 실험 기록지 같은 가는 줄 */
-.tt-logo span::before,
-.tt-logo span::after {
-  content: '';
-  width: 40px;
-  height: 1px;
-  background: linear-gradient(to right, transparent, #7ae0e0);
-}
-.tt-logo span::after {
-  transform: scaleX(-1);
+  height: min(190px, 26vh);
+  width: auto;
+  margin-bottom: -6px;
+  filter: drop-shadow(0 0 14px rgba(122, 224, 224, 0.35)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 .tt-menu {
   display: flex;
@@ -4016,8 +3988,8 @@ body {
     padding-top: 24px;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
-  .tt-logo b {
-    font-size: 36px;
+  .tt-logo {
+    height: min(96px, 26vh);
   }
   .tt-item {
     min-width: 104px;
@@ -4131,4 +4103,57 @@ body {
   margin: 0 0 4px;
   font-size: 14px;
   text-align: center;
+}
+
+/* ---------- 클리어 일러스트 ---------- */
+#illust-window {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #020405;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  cursor: pointer;
+}
+#illust-window.show {
+  opacity: 1;
+}
+.iw-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.04);
+  transition: transform 6s ease-out;
+}
+#illust-window.show .iw-img {
+  transform: scale(1);
+}
+.iw-hint {
+  position: absolute;
+  right: 18px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  font-family: sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #e6f6f8;
+  opacity: 0;
+  text-shadow: 0 1px 3px #000;
+  animation: iw-hint 1.6s ease-in-out 1.2s infinite alternate;
+}
+@keyframes iw-hint {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iw-img {
+    transition: none;
+    transform: none;
+  }
 }

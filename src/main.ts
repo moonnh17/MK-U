@@ -38,6 +38,7 @@ import { Music } from './audio/music';
 import { Sfx } from './audio/sfx';
 import { WeaponTip } from './ui/weaponTip';
 import { StoryWindow } from './ui/storyWindow';
+import { IllustWindow } from './ui/illustWindow';
 import { SettlementWindow } from './ui/settlementWindow';
 import type { TouchControlId } from './ui/mobileLayout';
 
@@ -203,6 +204,7 @@ new JobWindow(ctx);
 new ArchiveWindow(ctx);
 new CodexWindow(ctx);
 new StoryWindow(ctx);
+new IllustWindow(ctx);
 new GeminiMini(ctx);
 new PauseWindow(ctx);
 new TitleWindow(ctx);

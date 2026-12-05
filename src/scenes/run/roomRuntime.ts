@@ -90,12 +90,14 @@ export class RoomRuntime {
           // 오버플로우는 본편 스토리 대화(식광·엔딩)를 건너뛴다
           // (아크로 미모사는 전용 대화가 있다)
           const story = this.run.session.player.overflow && bossId !== this.run.ctx.data.overflow.acro.enemyId ? (_e: string, _a: string | undefined, then: () => void) => then() : this.run.progression.playStory.bind(this.run.progression);
-          story('bossKill', bossId, () =>
+          const offers = () =>
             this.run.progression.queueOffers(
               end.bossRoom.map((kind) => ({ kind, boss: true })),
               () => this.run.progression.afterBossRoom(node),
-            ),
-          );
+            );
+          // 아크로 미모사 처치(오버플로우 최종전): 처치 대화 뒤 클리어 일러스트
+          const acro = bossId === this.run.ctx.data.overflow.acro.enemyId;
+          story('bossKill', bossId, acro ? () => this.run.progression.showIllust('acroClear', offers) : offers);
         }
       }
     }

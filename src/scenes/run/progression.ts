@@ -14,7 +14,7 @@ import { hasLines, MiniQueue, pickMini, saidKeys, storyFor, storyLines } from '.
 import { chapterWeights, effectiveWeights, itemChoices } from '../../systems/items';
 import { awakenSkill, awakeningReady, equipSkill, findSkill, skillValues } from '../../systems/skills';
 import { roomCenter } from '../../systems/worldLayout';
-import type { GeminiEventId, SchoolId } from '../../types/data';
+import type { GeminiEventId, IllustId, SchoolId } from '../../types/data';
 import { contentChapter, stageBossId } from '../../systems/overflow';
 import { rollEvolutionCards } from '../../systems/evolution';
 import type { RunScene } from '../RunScene';
@@ -31,6 +31,7 @@ export class Progression {
   /** 미모사 제미니 미니 대사 순서, 스토리 대화가 끝난 뒤 할 일 */
   mini!: MiniQueue;
   storyThen: (() => void) | null = null;
+  illustThen: (() => void) | null = null;
   cutQueue: Cutscene[] = [];
   afterCuts: (() => void) | null = null;
   cardSeq = 0;
@@ -278,6 +279,21 @@ export class Progression {
     this.storyThen = then;
     this.run.setModal('story');
     bus.emit('storyShow', { lines: storyLines(story.lines, d.text, d.text['gemini.speaker'] ?? ''), figure: story.figure, link: story.link ? d.text[story.link] : undefined });
+  }
+
+  /** 클리어 일러스트를 띄우고 닫으면 then */
+  showIllust(id: IllustId, then: () => void): void {
+    this.illustThen = then;
+    this.run.setModal('illust');
+    bus.emit('illustShow', { src: this.run.ctx.data.gemini.illusts[id] });
+  }
+
+  finishIllust(): void {
+    if (this.run.modal !== 'illust') return;
+    this.run.setModal(null);
+    const f = this.illustThen;
+    this.illustThen = null;
+    f?.();
   }
 
   finishStory(): void {

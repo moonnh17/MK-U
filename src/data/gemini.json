@@ -2,6 +2,7 @@
   "mini": { "showSec": 2.2, "perCharSec": 0.07, "fadeSec": 0.3 },
   "typeCharSec": 0.035,
   "color": "#4ab0ff",
+  "illusts": { "storyClear": "assets/illust_story_clear.webp", "acroClear": "assets/illust_acro_clear.webp" },
   "stories": [
     { "id": "firstRun", "nameKey": "gemini.story.firstRun.name", "event": "firstRun",
       "lines": ["gemini.story.firstRun.1", "gemini.story.firstRun.2", "gemini.story.firstRun.3", "gemini.story.firstRun.4", "gemini.story.firstRun.5", "gemini.story.firstRun.6", "gemini.story.firstRun.7", "gemini.story.firstRun.8", "gemini.story.firstRun.9", "gemini.story.firstRun.10", "gemini.story.firstRun.11"] },

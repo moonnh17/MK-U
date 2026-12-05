@@ -30,7 +30,7 @@ export interface GameEvents {
   restartRequested: Record<string, never>;
 
   /** 게임을 멈추는 창(카드 선택·인벤토리)이 열리거나 닫힘 */
-  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | 'title' | 'settings' | 'account' | null };
+  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | 'title' | 'settings' | 'account' | 'illust' | null };
   /** 시작창: 메뉴 항목과 고른 칸 (창을 다시 그린다) */
   titleShow: { items: TitleItem[]; focus: number; confirm: boolean; foot: string };
   /** 계정 로그인 창을 닫았다 (로그인했든 안 했든) */
@@ -74,6 +74,9 @@ export interface GameEvents {
   /** 미모사 제미니 일반 스토리 대화 (게임을 멈춘다). lines: 차례로 넘길 화자·문장 */
   storyShow: { lines: StoryLine[]; figure?: string; link?: string };
   storyDone: Record<string, never>;
+  /** 클리어 일러스트 (src: 그림 경로) */
+  illustShow: { src: string };
+  illustDone: Record<string, never>;
   /** 미모사 제미니 미니 대사 한 문장을 띄우거나(null이면) 숨긴다 */
   geminiMini: { line: { text: string; mood: 'calm' | 'ominous' } | null };
   /** 디버그: 계열 집계를 정하고 바로 전직 */
