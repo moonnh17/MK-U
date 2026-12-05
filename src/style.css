@@ -3929,3 +3929,18 @@ body {
     gap: 5px;
   }
 }
+.tt-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 320px;
+  text-align: center;
+}
+.tt-confirm p {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.tt-confirm .tt-item {
+  justify-content: center;
+}

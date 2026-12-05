@@ -54,6 +54,7 @@ import { generateStage } from '../systems/mapgen';
 import { MiniQueue } from '../systems/gemini';
 import { RoomState } from '../systems/roomState';
 import { advanceStage, playableChapters, firstStage } from '../systems/run';
+import { makeRunSave } from '../systems/runSave';
 import { masteryTotals, tickCooldowns } from '../systems/skills';
 import { activeWeapon, autoAim, gainEnergy, normalize, plainWeapon, canFire, swapWeapon, weaponStats, type WeaponItem, type WeaponStats } from '../systems/weapons';
 import { mapBounds, metrics, roomAt, roomCenter, roomRect, type Rect, type WorldMetrics } from '../systems/worldLayout';
@@ -225,6 +226,9 @@ export class RunScene extends Phaser.Scene {
       stageLabel: null,
     };
     this.ctx.session = this.session;
+    // 이어하기: 이 스테이지를 시작할 때 모습 그대로 저장 (이후 플레이로 바뀌기 전)
+    this.ctx.save.data.run = makeRunSave(seed, stage, this.initData);
+    this.ctx.save.write();
     this.rng = Rng.derive(seed, `combat-${stage.chapter}-${stage.stage}`);
     this.progression.mini = new MiniQueue(d.gemini.mini.showSec, d.gemini.mini.fadeSec, d.gemini.mini.perCharSec);
     // 연출용 난수는 전투 난수와 따로 (시드 재현에 영향 없게)

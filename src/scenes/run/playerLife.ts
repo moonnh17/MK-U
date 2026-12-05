@@ -116,6 +116,8 @@ export class PlayerLife {
     const crystals = crystalBreakdown(this.run.session.player.record, runClear, d.meta.crystals);
     save.data.crystals += crystals.total;
     // 본편 클리어 → 오버플로우 포털 개방, 오버플로우는 최고 도달 스테이지만 따로
+    // 끝난 런은 이어할 수 없다
+    save.data.run = null;
     if (runClear) save.data.storyCleared = true;
     if (this.run.session.player.overflow) save.data.overflowBest = bestStage(save.data.overflowBest, this.run.session.stage);
     save.write();

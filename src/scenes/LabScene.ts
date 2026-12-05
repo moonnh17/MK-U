@@ -359,8 +359,8 @@ export class LabScene extends Phaser.Scene {
 
   private enterRun(overflow: boolean): void {
     if (!this.job) return;
-    // 두 번째 런부터는 늘 새 시드 (?seed=는 첫 런을 재현할 때만. 같은 시드로 계속 돌면 매 판 같은 아이템·무기가 나온다)
-    if (this.runs > 0) this.ctx.config.seed = makeFallbackSeed();
+    // ?seed=로 연 첫 런만 그 시드, 나머지는 늘 새 시드 (같은 시드로 계속 돌면 매 판 같은 아이템·무기가 나온다. 이어한 런의 시드도 다시 쓰지 않는다)
+    if (this.runs > 0 || !this.ctx.config.seedFromUrl) this.ctx.config.seed = makeFallbackSeed();
     this.runs++;
     this.scene.start('Run', { job: this.job, overflow });
   }

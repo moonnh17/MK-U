@@ -11,6 +11,8 @@ export class TitleWindow {
   private readonly root: HTMLDivElement;
   private readonly menu: HTMLDivElement;
   private readonly hint: HTMLElement;
+  /** 새로 시작하면 진행 중인 런이 사라진다는 확인창 */
+  private readonly confirm: HTMLDivElement;
 
   constructor(private readonly ctx: GameContext) {
     const t = ctx.t;
@@ -21,22 +23,38 @@ export class TitleWindow {
     logo.append(el('b', '', t('title.logo')), el('span', '', t('title.sub')));
     this.menu = el('div', 'tt-menu');
     this.hint = el('small', 'tt-hint', t('title.hint'));
-    this.root.append(logo, this.menu, el('div', 'tt-foot', t('title.guest')), this.hint);
+    this.confirm = el('div', 'tt-confirm');
+    this.root.append(logo, this.menu, this.confirm, el('div', 'tt-foot', t('title.guest')), this.hint);
     document.body.appendChild(this.root);
     bus.on('modal', ({ kind }) => {
       this.root.style.display = kind === 'title' ? 'flex' : 'none';
     });
-    bus.on('titleShow', ({ items, focus }) => this.render(items, focus));
+    bus.on('titleShow', ({ items, focus, confirm }) => this.render(items, focus, confirm));
   }
 
-  private render(items: readonly TitleItem[], focus: number): void {
+  private render(items: readonly TitleItem[], focus: number, confirm: boolean): void {
     const t = this.ctx.t;
+    this.menu.style.display = confirm ? 'none' : '';
+    this.confirm.style.display = confirm ? '' : 'none';
+    if (confirm) {
+      const run = items.find((it) => it.id === 'continue')?.stage;
+      const answer = (yes: boolean, key: string) => {
+        const b = el('button', 'tt-item', t(key));
+        b.addEventListener('click', () => {
+          bus.emit('sfx', { id: 'uiClick' });
+          bus.emit('titleConfirm', { yes });
+        });
+        return b;
+      };
+      this.confirm.replaceChildren(el('p', '', t('title.overwrite', { stage: run ? `${run.chapter}-${run.stage}` : '' })), answer(true, 'title.overwriteYes'), answer(false, 'title.overwriteNo'));
+    }
     this.menu.replaceChildren(
       ...items.map((it, i) => {
         const b = el('button', `tt-item${i === focus ? ' focus' : ''}`, t(`title.${it.id}`));
         b.disabled = !it.enabled;
-        // 아직 없는 기능은 흐리게 + '준비 중'
-        if (!it.enabled) b.append(el('small', '', t('title.soon')));
+        // 아직 없는 기능은 흐리게 + '준비 중', 이어하기는 이어할 스테이지
+        if (it.soon) b.append(el('small', '', t('title.soon')));
+        if (it.stage) b.append(el('small', '', `${it.stage.chapter}-${it.stage.stage}`));
         b.addEventListener('click', () => {
           bus.emit('sfx', { id: 'uiClick' });
           bus.emit('titleAction', { id: it.id });

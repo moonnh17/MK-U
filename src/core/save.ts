@@ -16,6 +16,15 @@ export interface SavedCutscene {
   order: number;
 }
 
+/** 진행 중인 런: 이번 스테이지를 시작할 때의 시드 + 씬 시작 데이터(RunSceneData를 JSON으로) */
+export interface RunSave {
+  seed: number;
+  /** 이어할 스테이지 (시작창 표시용, 새 런이면 1-1) */
+  chapter: number;
+  stage: number;
+  data: Record<string, unknown>;
+}
+
 export interface SaveData {
   version: number;
   crystals: number;
@@ -43,10 +52,12 @@ export interface SaveData {
   storyCleared: boolean;
   /** 오버플로우 최고 도달 스테이지 (본편 기록과 따로) */
   overflowBest: { chapter: number; stage: number } | null;
+  /** 진행 중인 런 (없으면 null). 사망·클리어 결산에서 지운다 */
+  run: RunSave | null;
 }
 
 export function defaultSave(): SaveData {
-  return { version: SAVE_VERSION, crystals: 0, upgrades: {}, cutscenes: {}, pastShards: 0, firstRunDone: false, gemini: {}, codex: { enemies: [], items: [], weapons: [] }, muted: false, musicVolume: 1, sfxVolume: 1, tutorialDone: false, reduceFx: false, storyCleared: false, overflowBest: null };
+  return { version: SAVE_VERSION, crystals: 0, upgrades: {}, cutscenes: {}, pastShards: 0, firstRunDone: false, gemini: {}, codex: { enemies: [], items: [], weapons: [] }, muted: false, musicVolume: 1, sfxVolume: 1, tutorialDone: false, reduceFx: false, storyCleared: false, overflowBest: null, run: null };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -100,8 +111,18 @@ export function parseSave(raw: string | null): SaveData {
     tutorialDone: o.tutorialDone === true,
     reduceFx: o.reduceFx === true,
     storyCleared: o.storyCleared === true,
+    run: parseRun(o.run),
     overflowBest: isObj(o.overflowBest) && nonNeg(o.overflowBest.chapter, 0) > 0 && nonNeg(o.overflowBest.stage, 0) > 0 ? { chapter: nonNeg(o.overflowBest.chapter, 0), stage: nonNeg(o.overflowBest.stage, 0) } : null,
   };
+}
+
+/** 런 저장: 시드·스테이지가 숫자이고 데이터가 객체일 때만 (속까지는 보지 않는다) */
+function parseRun(v: unknown): RunSave | null {
+  if (!isObj(v) || !isObj(v.data) || !Number.isSafeInteger(v.seed)) return null;
+  const chapter = nonNeg(v.chapter, 0);
+  const stage = nonNeg(v.stage, 0);
+  if (chapter < 1 || stage < 1) return null;
+  return { seed: v.seed as number, chapter, stage, data: v.data };
 }
 
 /** 더 깊은 스테이지 (장 → 스테이지 순) */
