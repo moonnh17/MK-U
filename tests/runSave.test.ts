@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newPlayerState } from '../src/core/session';
-import { defaultSave, parseSave } from '../src/core/save';
+import { defaultSave, parseSave, pushHistory, type RunHistoryEntry } from '../src/core/save';
+import { bestReached } from '../src/ui/historyWindow';
 import { gameData } from '../src/data/index';
 import { makeRunSave, runSceneData } from '../src/systems/runSave';
 
@@ -41,5 +42,24 @@ describe('아크로 미모사 처치 기록 (시작창 로고)', () => {
     const { acroCleared: _, ...old } = defaultSave();
     expect(parseSave(JSON.stringify(old)).acroCleared).toBe(false);
     expect(parseSave(JSON.stringify({ ...defaultSave(), acroCleared: true })).acroCleared).toBe(true);
+  });
+});
+
+describe('관측 기록 (끝난 런)', () => {
+  const run = (o: Partial<RunHistoryEntry>): RunHistoryEntry => ({ job: 'magiScholar', advancement: null, overflow: false, cleared: false, chapter: 1, stage: 2, playSec: 60, kills: 5, bossKills: 0, crystals: 3, at: 1, ...o });
+  it('새 기록이 앞, 최대 수까지만', () => {
+    let list: RunHistoryEntry[] = [];
+    for (let i = 0; i < 5; i++) list = pushHistory(list, run({ at: i }), 3);
+    expect(list.map((h) => h.at)).toEqual([4, 3, 2]);
+  });
+  it('옛 저장은 빈 목록, 깨진 칸은 버리고 나머지는 되읽는다', () => {
+    const { history: _, ...old } = defaultSave();
+    expect(parseSave(JSON.stringify(old)).history).toEqual([]);
+    const got = parseSave(JSON.stringify({ ...defaultSave(), history: [run({ cleared: true }), { nope: 1 }, 'x'] })).history;
+    expect(got).toEqual([run({ cleared: true })]);
+  });
+  it('본편 최고 도달은 오버플로우를 빼고 고른다', () => {
+    expect(bestReached([])).toBeNull();
+    expect(bestReached([run({ chapter: 2, stage: 1 }), run({ chapter: 1, stage: 5 }), run({ overflow: true, chapter: 5, stage: 3 })])).toEqual({ chapter: 2, stage: 1 });
   });
 });

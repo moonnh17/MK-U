@@ -30,6 +30,8 @@ export class LabScene extends Phaser.Scene {
   private crystalText!: Phaser.GameObjects.Text;
   private portal!: Phaser.GameObjects.Image;
   private overflowPortal!: Phaser.GameObjects.Image;
+  /** 포털마다 안쪽 소용돌이 (나선 팔, 반대로 도는 불티) */
+  private swirls = new Map<Phaser.GameObjects.Image, Phaser.GameObjects.Graphics[]>();
   private near: LabObjectDef | null = null;
   /** 물건 이름표 (id → 글자) */
   private labels = new Map<string, Phaser.GameObjects.Text>();
@@ -38,6 +40,7 @@ export class LabScene extends Phaser.Scene {
   private jobOpen = false;
   private archiveOpen = false;
   private codexOpen = false;
+  private historyOpen = false;
   /** 첫 만남 스토리 대화가 떠 있다 */
   private storyOpen = false;
   private unsubs: (() => void)[] = [];
@@ -60,6 +63,8 @@ export class LabScene extends Phaser.Scene {
     this.jobOpen = false;
     this.archiveOpen = false;
     this.codexOpen = false;
+    this.historyOpen = false;
+    this.swirls.clear();
     const d = this.ctx.data;
     const L = d.lab;
     const c = L.colors;
@@ -86,6 +91,7 @@ export class LabScene extends Phaser.Scene {
       if (o.solid) this.walls.add(img);
       if (o.kind === 'portal') this.portal = img;
       if (o.kind === 'overflowPortal') this.overflowPortal = img;
+      if (o.kind === 'portal' || o.kind === 'overflowPortal') this.swirls.set(img, this.makeSwirl(o));
       if (o.kind === 'window' && !this.textures.exists(L.roomArt.key)) this.drawWindow(o);
       if (o.kind === 'gemini') this.flicker(img);
       // 이름표: 그림 위에 떠 있는 작은 홀로그램 글자 (다가가면 그 자리에 '[F] 이름' 안내가 대신 뜬다)
@@ -121,6 +127,7 @@ export class LabScene extends Phaser.Scene {
       bus.on('jobWindowClose', () => this.closeJobWindow()),
       bus.on('archiveClose', () => this.closeArchive()),
       bus.on('codexClose', () => this.closeCodex()),
+      bus.on('historyClose', () => this.closeHistory()),
       bus.on('storyDone', () => {
         if (!this.storyOpen) return;
         this.storyOpen = false;
@@ -216,7 +223,38 @@ export class LabScene extends Phaser.Scene {
       this.tweens.killTweensOf(img);
       img.setAlpha(lit ? 1 : this.ctx.data.lab.portalDimAlpha).setScale(1);
       if (lit) this.tweens.add({ targets: img, scaleX: 1.12, scaleY: 1.12, duration: this.ctx.data.lab.portalPulseSec * 500, yoyo: true, repeat: -1 });
+      for (const g of this.swirls.get(img) ?? []) g.setVisible(lit);
     }
+  }
+
+  /** 포털 고리 안에서 도는 나선 팔 + 반대로 도는 불티. 켜졌을 때만 보인다 */
+  private makeSwirl(o: LabObjectDef): Phaser.GameObjects.Graphics[] {
+    const s = this.ctx.data.lab.portalSwirl;
+    const color = hexColor(o.color);
+    const arms = this.add.graphics({ x: o.x, y: o.y + s.dy }).setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
+    const steps = 14;
+    for (let a = 0; a < s.arms; a++) {
+      const base = (a / s.arms) * Math.PI * 2;
+      for (let i = 0; i < steps; i++) {
+        // 바깥에서 안으로 감기며 점점 밝아지는 나선
+        const f0 = i / steps;
+        const f1 = (i + 1) / steps;
+        const p = (f: number) => ({ x: Math.cos(base + f * 3.2) * s.radius * (1 - f * 0.85), y: Math.sin(base + f * 3.2) * s.radius * (1 - f * 0.85) });
+        const p0 = p(f0);
+        const p1 = p(f1);
+        arms.lineStyle(1.2, color, s.alpha * (0.25 + 0.75 * f1)).lineBetween(p0.x, p0.y, p1.x, p1.y);
+      }
+    }
+    arms.fillStyle(0xffffff, s.alpha * 0.5).fillCircle(0, 0, 1.5);
+    const sparks = this.add.graphics({ x: o.x, y: o.y + s.dy }).setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
+    for (let i = 0; i < s.sparks; i++) {
+      const a = (i / s.sparks) * Math.PI * 2;
+      const r = s.radius * (0.55 + 0.4 * ((i * 37) % 10) / 10);
+      sparks.fillStyle(i % 2 ? 0xffffff : color, s.alpha).fillRect(Math.cos(a) * r - 0.5, Math.sin(a) * r - 0.5, 1, 1);
+    }
+    this.tweens.add({ targets: arms, angle: -360, duration: s.spinSec * 1000, repeat: -1 });
+    this.tweens.add({ targets: sparks, angle: 360, duration: s.sparkSpinSec * 1000, repeat: -1 });
+    return [arms, sparks];
   }
 
   private overflowOpen(): boolean {
@@ -280,6 +318,10 @@ export class LabScene extends Phaser.Scene {
     }
     if (this.codexOpen) {
       if (frame.pressed.has('pause') || frame.pressed.has('interact')) this.closeCodex();
+      return;
+    }
+    if (this.historyOpen) {
+      if (frame.pressed.has('pause') || frame.pressed.has('interact')) this.closeHistory();
       return;
     }
     if (this.archiveOpen) {
@@ -349,6 +391,15 @@ export class LabScene extends Phaser.Scene {
       this.player.setVelocity(0, 0);
       bus.emit('modal', { kind: 'codex' });
       bus.emit('codexShow', {});
+    } else if (o.kind === 'window') {
+      if (this.ctx.save.data.history.length === 0) {
+        bus.emit('toast', { text: t('lab.noHistory') });
+        return;
+      }
+      this.historyOpen = true;
+      this.player.setVelocity(0, 0);
+      bus.emit('modal', { kind: 'history' });
+      bus.emit('historyShow', {});
     } else {
       // 제미니 홀로그램
       bus.emit('toast', { text: t('lab.notReady', { name }) });
@@ -358,6 +409,12 @@ export class LabScene extends Phaser.Scene {
   private closeCodex(): void {
     if (!this.codexOpen) return;
     this.codexOpen = false;
+    bus.emit('modal', { kind: null });
+  }
+
+  private closeHistory(): void {
+    if (!this.historyOpen) return;
+    this.historyOpen = false;
     bus.emit('modal', { kind: null });
   }
 

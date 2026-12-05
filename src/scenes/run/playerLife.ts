@@ -13,7 +13,7 @@ import { crystalBreakdown } from '../../systems/runRecord';
 import { absorbHit } from '../../systems/shield';
 import { hpStance, takeDamage } from '../../systems/vitals';
 import { hiddenTableChapter } from '../../systems/overflow';
-import { bestStage } from '../../core/save';
+import { bestStage, pushHistory } from '../../core/save';
 import type { RunScene } from '../RunScene';
 
 export class PlayerLife {
@@ -122,7 +122,12 @@ export class PlayerLife {
     this.run.endGuide();
     save.data.run = null;
     if (runClear) save.data.storyCleared = true;
-    if (this.run.session.player.overflow) save.data.overflowBest = bestStage(save.data.overflowBest, this.run.session.stage);
+    const p = this.run.session.player;
+    if (p.overflow) save.data.overflowBest = bestStage(save.data.overflowBest, this.run.session.stage);
+    const { chapter, stage } = this.run.session.stage;
+    const r = p.record;
+    const entry = { job: p.job, advancement: p.advancement, overflow: p.overflow !== null, cleared: runClear, chapter, stage, playSec: Math.floor(r.playSec), kills: r.kills, bossKills: r.bossKills.length + r.hiddenBossKills.length, crystals: crystals.total, at: Date.now() };
+    save.data.history = pushHistory(save.data.history, entry, d.lab.historyMax);
     save.write();
     this.run.session.settlement = { runClear, crystals, balance: save.data.crystals, shardsOwned: save.data.pastShards };
     this.run.physics.pause();

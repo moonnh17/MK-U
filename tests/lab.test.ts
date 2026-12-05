@@ -38,12 +38,12 @@ describe('조사 대상', () => {
     expect(distanceToObject(o, { x: 8, y: 0 })).toBe(3);
     expect(distanceToObject(o, { x: 8, y: 9 })).toBe(5);
   });
-  it('반경 안 가장 가까운 것, 캡슐·관측창은 조사하지 않는다', () => {
+  it('반경 안 가장 가까운 것, 캡슐은 조사하지 않고 관측창은 조사한다', () => {
     const d = obj('jobDevice');
     expect(nearestInteractable(L.objects, { x: d.x, y: d.y + d.h / 2 + 5 }, L.interactRadius)?.id).toBe('jobDevice');
     const c = obj('capsule');
     expect(nearestInteractable(L.objects, { x: c.x, y: c.y - c.h / 2 - 2 }, 8)).toBeNull();
-    expect(nearestInteractable(L.objects, { x: obj('observation').x, y: obj('observation').y + 10 }, 12)).toBeNull();
+    expect(nearestInteractable(L.objects, { x: obj('observation').x, y: obj('observation').y + 10 }, 12)?.id).toBe('observation');
   });
   it('멀면 없음', () => {
     expect(nearestInteractable(L.objects, L.start, 1)).toBeNull();

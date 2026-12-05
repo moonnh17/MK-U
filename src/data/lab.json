@@ -32,5 +32,7 @@
   "geminiFlicker": { "minAlpha": 0.35, "maxAlpha": 0.9, "periodSec": 0.12 },
   "portalPulseSec": 0.8,
   "portalDimAlpha": 0.55,
-  "labelHolo": { "fontSize": 6, "color": "#9af0f0", "minAlpha": 0.55, "maxAlpha": 0.95, "periodSec": 0.09, "glitchChance": 0.06, "glitchPx": 2, "glitchColor": "#ff7ae0" }
+  "labelHolo": { "fontSize": 5, "color": "#9af0f0", "minAlpha": 0.55, "maxAlpha": 0.95, "periodSec": 0.09, "glitchChance": 0.06, "glitchPx": 2, "glitchColor": "#ff7ae0" },
+  "historyMax": 20,
+  "portalSwirl": { "dy": -4.5, "radius": 10, "arms": 3, "spinSec": 1.4, "alpha": 0.75, "sparks": 7, "sparkSpinSec": 2.6 }
 }

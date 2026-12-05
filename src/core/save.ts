@@ -25,6 +25,29 @@ export interface RunSave {
   data: Record<string, unknown>;
 }
 
+/** 끝난 런 한 판의 기록 (실험장 관측창에서 본다) */
+export interface RunHistoryEntry {
+  job: string;
+  advancement: string | null;
+  overflow: boolean;
+  /** 마지막 챕터까지 클리어 */
+  cleared: boolean;
+  /** 끝난 스테이지 */
+  chapter: number;
+  stage: number;
+  playSec: number;
+  kills: number;
+  bossKills: number;
+  crystals: number;
+  /** 끝난 시각 (ms) */
+  at: number;
+}
+
+/** 새 기록을 맨 앞에, max개까지만 */
+export function pushHistory(list: RunHistoryEntry[], entry: RunHistoryEntry, max: number): RunHistoryEntry[] {
+  return [entry, ...list].slice(0, max);
+}
+
 export interface SaveData {
   version: number;
   crystals: number;
@@ -58,10 +81,12 @@ export interface SaveData {
   guideDone: boolean;
   /** 진행 중인 런 (없으면 null). 사망·클리어 결산에서 지운다 */
   run: RunSave | null;
+  /** 끝난 런 기록, 최근 것이 앞 */
+  history: RunHistoryEntry[];
 }
 
 export function defaultSave(): SaveData {
-  return { version: SAVE_VERSION, crystals: 0, upgrades: {}, cutscenes: {}, pastShards: 0, firstRunDone: false, gemini: {}, codex: { enemies: [], items: [], weapons: [] }, muted: false, musicVolume: 1, sfxVolume: 1, tutorialDone: false, reduceFx: false, storyCleared: false, acroCleared: false, overflowBest: null, guideDone: false, run: null };
+  return { version: SAVE_VERSION, crystals: 0, upgrades: {}, cutscenes: {}, pastShards: 0, firstRunDone: false, gemini: {}, codex: { enemies: [], items: [], weapons: [] }, muted: false, musicVolume: 1, sfxVolume: 1, tutorialDone: false, reduceFx: false, storyCleared: false, acroCleared: false, overflowBest: null, guideDone: false, run: null, history: [] };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -118,7 +143,24 @@ export function parseSave(raw: string | null): SaveData {
     acroCleared: o.acroCleared === true,
     guideDone: o.guideDone === true,
     run: parseRun(o.run),
+    history: Array.isArray(o.history) ? o.history.filter(isObj).filter((h) => typeof h.job === 'string').map(parseHistory) : [],
     overflowBest: isObj(o.overflowBest) && nonNeg(o.overflowBest.chapter, 0) > 0 && nonNeg(o.overflowBest.stage, 0) > 0 ? { chapter: nonNeg(o.overflowBest.chapter, 0), stage: nonNeg(o.overflowBest.stage, 0) } : null,
+  };
+}
+
+function parseHistory(h: Record<string, unknown>): RunHistoryEntry {
+  return {
+    job: h.job as string,
+    advancement: typeof h.advancement === 'string' ? h.advancement : null,
+    overflow: h.overflow === true,
+    cleared: h.cleared === true,
+    chapter: nonNeg(h.chapter, 1),
+    stage: nonNeg(h.stage, 1),
+    playSec: nonNeg(h.playSec, 0),
+    kills: nonNeg(h.kills, 0),
+    bossKills: nonNeg(h.bossKills, 0),
+    crystals: nonNeg(h.crystals, 0),
+    at: nonNeg(h.at, 0),
   };
 }
 

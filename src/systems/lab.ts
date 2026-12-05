@@ -5,8 +5,8 @@
 import type { Vec2 } from '../core/actions';
 import type { JobDef, LabObjectDef, LabObjectKind } from '../types/data';
 
-/** 조사할 수 있는 오브젝트 (캡슐·관측창은 장식) */
-export const INTERACTIVE_KINDS: ReadonlySet<LabObjectKind> = new Set<LabObjectKind>(['jobSelect', 'portal', 'overflowPortal', 'codex', 'archive', 'gemini']);
+/** 조사할 수 있는 오브젝트 (캡슐은 장식) */
+export const INTERACTIVE_KINDS: ReadonlySet<LabObjectKind> = new Set<LabObjectKind>(['jobSelect', 'portal', 'overflowPortal', 'codex', 'archive', 'gemini', 'window']);
 
 /** 오브젝트 테두리까지의 거리 (사각형) */
 export function distanceToObject(o: Pick<LabObjectDef, 'x' | 'y' | 'w' | 'h'>, p: Vec2): number {

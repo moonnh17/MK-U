@@ -88,6 +88,10 @@ export interface LabData {
   portalDimAlpha: number;
   /** 물건 이름표: 작은 홀로그램 글자. 깜빡임(periodSec마다 투명도) + 가끔 가로로 튀는 지직거림 */
   labelHolo: { fontSize: number; color: string; minAlpha: number; maxAlpha: number; periodSec: number; glitchChance: number; glitchPx: number; glitchColor: string };
+  /** 관측창에 남기는 런 기록 최대 수 */
+  historyMax: number;
+  /** 켜진 포털 안쪽 소용돌이: 고리 중심(그림 중심에서 dy), 반지름, 나선 팔 수, 한 바퀴 초, 불티 수 (색은 물건 color) */
+  portalSwirl: { dy: number; radius: number; arms: number; spinSec: number; alpha: number; sparks: number; sparkSpinSec: number };
 }
 
 // ---------- 미모사 제미니 대화 ----------
