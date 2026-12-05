@@ -1,3 +1,4 @@
+import type { GuideStep } from '../../systems/guide';
 /** 진행 창: 카드 보상, 컷씬, 미모사 제미니 대화, 전직, 인벤토리. */
 import type { ActionFrame } from '../../core/actions';
 import { bus } from '../../core/events';
@@ -170,7 +171,10 @@ export class Progression {
     const def = findSkill(d.skills, card.skillId);
     const owned = r.holder.loadout.owned[card.skillId]!;
     const skill = t(def.nameKey);
-    if (card.kind === 'skillNew') bus.emit('toast', { text: t('skillMsg.acquired', { skill }) });
+    if (card.kind === 'skillNew') {
+      bus.emit('toast', { text: t('skillMsg.acquired', { skill }) });
+      this.guide('skill');
+    }
     else bus.emit('toast', { text: t('skillMsg.levelUp', { skill, level: owned.level }) });
     if (r.stored) bus.emit('storedNotice', { skillId: card.skillId });
     this.checkAwakenings(then);
@@ -255,6 +259,11 @@ export class Progression {
       pick.def.priority,
     );
     if (pick.def.record && registerGemini(this.run.ctx.save.data, `gemini.${pick.def.id}`, pick.lines)) this.run.ctx.save.write();
+  }
+
+  /** 첫 판 안내 대사 (안내 중일 때만) */
+  guide(step: GuideStep): void {
+    if (this.run.guideOn) this.say('guide', step);
   }
 
   /** 일반 스토리 대화: 게임을 멈추고 띄운 뒤 then. 정해진 대화가 없거나 내용이 비어 있으면 바로 then */

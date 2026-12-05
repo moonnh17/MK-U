@@ -156,7 +156,7 @@
 | `fx_mim_warp` | 헥타르 학파 연구원 미모사 (warp) | 16×16 | center | #7ae0ff | mku/fx_mim_warp.png (46프레임) |
 | `fx_mim_rune` | 헥타르 학파 연구원 미모사 (rune) | 16×16 | center | #7ae0ff | mku/fx_mim_rune.png (72프레임) |
 
-## enemy (19)
+## enemy (20)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
@@ -167,6 +167,7 @@
 | `fx_mim_pylon` | 역장 발생기 | 14×14 | feet | #7ae0ff | mku/fx_mim_pylon.png (1프레임) |
 | `enemy_fusion_akgwi` | 소형 융합악귀 외 1곳 | 39×39 | feet | #c04070 | mku/enemy_fusion_akgwi.png (4프레임) |
 | `enemy_ghost_shooter` | 유령 사수 | 14×14 | feet | #c0303a | mku/enemy_ghost_shooter.png (6프레임) |
+| `enemy_training_dummy` | 연습 더미 외 1곳 | 24×24 | feet | #8a5ad9 | mku/enemy_training_dummy.png (1프레임) |
 | `enemy_hectar_trooper` | 헥타르 전투원 | 12×12 | feet | #3a7bff | mku/enemy_hectar_trooper.png (6프레임) |
 | `enemy_magi_beetle` | 마기갑충 | 15×15 | feet | #5a8a3a | mku/enemy_magi_beetle.png (10프레임) |
 | `enemy_a_memory` | 어느 기억 | 16×16 | feet | #8a7ab0 | mku/enemy_a_memory.png (14프레임) |
@@ -180,14 +181,13 @@
 | `enemy_cluster_alveoli` | 군집 폐포 | 16×16 | feet | #8a3ad0 | mku/enemy_cluster_alveoli.png (16프레임) |
 | `enemy_magi_colony_fusion` | 마기 군락체 | 26×26 | feet | #8a3ad0 | mku/enemy_magi_colony_fusion.png (20프레임) |
 
-## boss (29)
+## boss (28)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
 | `boss_mimosa` | 헥타르 학파 연구원 미모사 | 30×18 | feet | #7ae0ff | mku/boss_mimosa.png (12프레임) |
 | `enemy_acro_mimosa` | 아크로 미모사 | 18×30 | feet | #ff2a3a | mku/enemy_acro_mimosa.png (28프레임) |
 | `enemy_electric_ring` | 전기환띠 | 42×42 | feet | #3a9ad9 | mku/enemy_electric_ring.png (6프레임) |
-| `enemy_training_dummy` | 보스 자리(임시 표적) | 24×24 | feet | #8a5ad9 | mku/enemy_training_dummy.png (1프레임) |
 | `enemy_ancestor_echo` | 선조의 잔상 | 42×42 | feet | #b0583a | mku/enemy_ancestor_echo.png (16프레임) |
 | `enemy_royal_mage` | 왕속특무 마기법사 외 1곳 | 33×33 | feet | #6a4ad9 | mku/enemy_royal_mage.png (8프레임) |
 | `enemy_orion_crusader` | 오리온의 성전사 | 42×42 | feet | #d9c25a | mku/enemy_orion_crusader.png (16프레임) |

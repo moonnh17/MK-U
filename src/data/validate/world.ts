@@ -27,6 +27,9 @@ export function validateMapgen(v: V): void {
   }
   if (m.corridor.widthTiles >= m.roomTiles.height) errors.push('mapgen.corridor.widthTiles: 방 높이보다 작아야 함');
   if (!enemyIds.includes(m.bossPlaceholderEnemy)) errors.push(`mapgen.bossPlaceholderEnemy: '${m.bossPlaceholderEnemy}' 적 없음`);
+  if (!enemyIds.includes(m.guide.dummyEnemy)) errors.push(`mapgen.guide.dummyEnemy: '${m.guide.dummyEnemy}' 적 없음`);
+  if (!Number.isInteger(m.guide.waveReduce) || m.guide.waveReduce < 0) errors.push('mapgen.guide.waveReduce: 0 이상 정수');
+  if (m.guide.dummyOffsetPx.length !== 2 || !m.guide.dummyOffsetPx.every(Number.isFinite)) errors.push('mapgen.guide.dummyOffsetPx: [x, y]');
   for (const id of m.testWeapons) if (!weaponIds.includes(id)) errors.push(`mapgen.testWeapons: '${id}' 무기 없음`);
   checkSprite(errors, 'mapgen.props.exitPortal', m.props.exitPortal);
   checkSprite(errors, 'mapgen.props.encounterCore', m.props.encounterCore);

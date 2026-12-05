@@ -61,6 +61,8 @@ export interface MapgenData {
   combatWaves: IntRange;
   /** 보스방 임시 표적 (보스 패턴은 M3) */
   bossPlaceholderEnemy: string;
+  /** 첫 판 안내(안내를 다 보기 전 런의 1-1): 시작방 연습 더미(시작방 가운데 기준 자리), 전투 칸 웨이브를 줄이는 수(최소 1 웨이브), 엘리트·정예 없음 */
+  guide: { dummyEnemy: string; dummyOffsetPx: [number, number]; waveReduce: number };
   /** 1-1 시작방 바닥에 놓는 테스트 무기 (`?testWeapons=0`으로 끔) */
   testWeapons: string[];
   /** 문 */

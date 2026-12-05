@@ -55,6 +55,7 @@ import { MiniQueue } from '../systems/gemini';
 import { RoomState } from '../systems/roomState';
 import { advanceStage, playableChapters, firstStage } from '../systems/run';
 import { makeRunSave } from '../systems/runSave';
+import { guideActive } from '../systems/guide';
 import { masteryTotals, tickCooldowns } from '../systems/skills';
 import { activeWeapon, autoAim, gainEnergy, normalize, plainWeapon, canFire, swapWeapon, weaponStats, type WeaponItem, type WeaponStats } from '../systems/weapons';
 import { mapBounds, metrics, roomAt, roomCenter, roomRect, type Rect, type WorldMetrics } from '../systems/worldLayout';
@@ -166,6 +167,8 @@ export class RunScene extends Phaser.Scene {
   endingPlayed = false;
   /** 포털을 탔다(카드를 고르는 동안 포털을 다시 밟지 않게) */
   leaving = false;
+  /** 첫 판 안내 중 (안내를 다 보기 전 런의 1-1): 연습 더미·제미니 안내·웨이브 완화 */
+  guideOn = false;
 
   constructor() {
     super('Run');
@@ -229,6 +232,7 @@ export class RunScene extends Phaser.Scene {
     // 이어하기: 이 스테이지를 시작할 때 모습 그대로 저장 (이후 플레이로 바뀌기 전)
     this.ctx.save.data.run = makeRunSave(seed, stage, this.initData);
     this.ctx.save.write();
+    this.guideOn = guideActive(this.ctx.save.data.guideDone, stage, !!this.session.player.overflow);
     this.rng = Rng.derive(seed, `combat-${stage.chapter}-${stage.stage}`);
     this.progression.mini = new MiniQueue(d.gemini.mini.showSec, d.gemini.mini.fadeSec, d.gemini.mini.perCharSec);
     // 연출용 난수는 전투 난수와 따로 (시드 재현에 영향 없게)
@@ -288,6 +292,12 @@ export class RunScene extends Phaser.Scene {
     if (newRun) this.loot.addChest('weapon', start.x, start.y + d.mapgen.startChestOffsetPx, d.loot.startChest);
     // 오버플로우: 지난 스테이지 진화 카드 보상 상자
     this.evo.dropPending(start);
+    // 첫 판 안내: 시작방 옆에 연습 더미
+    if (this.guideOn) {
+      const g = d.mapgen.guide;
+      this.roomRt.spawnEnemy(g.dummyEnemy, map.startId, this.rng, false, null, null, { x: start.x + g.dummyOffsetPx[0], y: start.y + g.dummyOffsetPx[1] });
+      this.progression.guide('dummy');
+    }
 
     this.physics.add.collider(this.player, this.walls);
     this.physics.add.collider(this.player, this.doorGroup);
@@ -859,6 +869,7 @@ export class RunScene extends Phaser.Scene {
     const adv = ovf ? ({ type: 'stage', next: ovf.next } as const) : advanceStage(this.session.stage, d.mapgen, playableChapters(d.waves, d.mapgen));
     if (ovf) p.overflow = ovf.state;
     p.record.stagesCleared++;
+    this.endGuide();
     if (adv.type === 'stage' || adv.type === 'chapter') {
       // 포탈에 빨려 들어가 이동 화면에서 스테이지 끝 카드를 고른 뒤 다음 스테이지로
       this.dropSuit();
@@ -877,6 +888,14 @@ export class RunScene extends Phaser.Scene {
       // 임시 마지막 챕터: 카드를 고른 뒤 클리어 화면
       this.progression.queueOffers([{ kind: afterStage, boss: false }], () => this.playerLife.endRun({ type: 'chapterClear', chapter: adv.chapter }));
     }
+  }
+
+  /** 첫 판 안내를 마쳤다 (1-1을 넘기거나 런이 끝남) */
+  endGuide(): void {
+    if (!this.guideOn) return;
+    this.guideOn = false;
+    this.ctx.save.data.guideDone = true;
+    this.ctx.save.write();
   }
 
   // ---------- 디버그 ----------

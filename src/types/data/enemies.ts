@@ -41,6 +41,8 @@ export interface EnemyDef extends SpriteRef {
   artScale?: number;
   /** 보스가 부르는 적(분신). 챕터 로스터·웨이브에 들지 않는다 */
   summon?: boolean;
+  /** 첫 판 안내의 연습 더미: 도감에 들지 않는다 */
+  practice?: boolean;
   /** 변이가 붙어도 변이 공격(도약 등)을 쓰지 않는다 */
   noEliteAttacks?: boolean;
   /** 원거리 적: 플레이어와 이 거리를 유지한다 */

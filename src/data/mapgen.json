@@ -47,6 +47,11 @@
     3
   ],
   "bossPlaceholderEnemy": "trainingDummy",
+  "guide": {
+    "dummyEnemy": "practiceDummy",
+    "dummyOffsetPx": [-64, 8],
+    "waveReduce": 1
+  },
   "testWeapons": [
     "shotgun",
     "dagger"

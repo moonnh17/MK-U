@@ -55,6 +55,7 @@ export class PlayerLife {
     this.run.juice.hurt();
     sfx('playerHurt');
     this.run.mage.onHurt();
+    this.run.progression.guide('hurt');
     // 피격에 반응하는 스킬 오브젝트 (반물질포 충전 취소 등)
     for (const o of [...this.run.skillRt.skillObjects]) if (o.onPlayerHurt && !o.onPlayerHurt(this.run.host)) this.run.skillRt.removeObject(o);
     // 아이템: 피격 효과 → 낮은 체력 회복 → 부활
@@ -117,6 +118,7 @@ export class PlayerLife {
     save.data.crystals += crystals.total;
     // 본편 클리어 → 오버플로우 포털 개방, 오버플로우는 최고 도달 스테이지만 따로
     // 끝난 런은 이어할 수 없다
+    this.run.endGuide();
     save.data.run = null;
     if (runClear) save.data.storyCleared = true;
     if (this.run.session.player.overflow) save.data.overflowBest = bestStage(save.data.overflowBest, this.run.session.stage);

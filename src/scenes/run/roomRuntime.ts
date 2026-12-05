@@ -30,6 +30,7 @@ export class RoomRuntime {
     if (rid !== null) {
       this.run.session.currentRoomId = rid;
       visited.add(rid);
+      if (map.rooms[rid]!.kind === 'exitRoom') this.run.progression.guide('portal');
       const state = this.run.rooms.get(rid)!;
       const inner = interiorRect(map.rooms[rid]!, this.run.m, this.run.ctx.data.mapgen.lockInsetPx);
       // 아크로 미모사가 칸을 넘나드는 동안은 방에 들어서도 웨이브·조우가 시작되지 않는다
@@ -57,6 +58,7 @@ export class RoomRuntime {
     for (const e of events) {
       if (e.type === 'lock') {
         this.setRoomLocked(roomId, true);
+        if (this.run.rooms.get(roomId)?.kind === 'combatRoom') this.run.progression.guide('roomLocked');
         // 보스는 등장 연출이 따로 있다
         if (this.run.rooms.get(roomId)?.kind !== 'bossRoom' && !this.run.encounters.hiddenBossRooms.has(roomId)) {
           bus.emit('combatBanner', { kind: 'start' });
@@ -76,6 +78,7 @@ export class RoomRuntime {
         const base = this.run.ctx.data.ui.camera.zoom * this.run.ctx.renderScale;
         this.run.tweens.add({ targets: cam, zoom: base * rc.zoom, duration: (rc.zoomSec * 1000) / 2, yoyo: true, onComplete: () => cam.setZoom(base) });
         if (node.kind === 'combatRoom') this.run.encounters.combatRoomDrop(roomId);
+        if (node.kind === 'combatRoom') this.run.progression.guide('roomClear');
         if (this.run.encounters.raidRooms.has(roomId)) this.run.encounters.raidReward(roomId);
         if (this.run.encounters.hiddenBossRooms.has(roomId)) this.run.encounters.hiddenBossReward(roomId);
         // 보스 스테이지: 보스방에서 스킬 카드를 1회 더 고른 뒤 포털이 생긴다(보스방이 출구를 겸함)
@@ -121,7 +124,9 @@ export class RoomRuntime {
             wave,
             this.run.encounters.raidRooms.has(roomId)
               ? d.loot.raid.elitesPerWave
-              : eliteCount(Rng.derive(this.run.ctx.config.seed, `elite-count-${map.chapter}-${map.stage}-${roomId}-${index}`), contentChapter(this.run.session.stage), map.stage, d.elites),
+              : this.run.guideOn
+                ? 0
+                : eliteCount(Rng.derive(this.run.ctx.config.seed, `elite-count-${map.chapter}-${map.stage}-${roomId}-${index}`), contentChapter(this.run.session.stage), map.stage, d.elites),
             (id) => d.enemies.enemies.find((e) => e.id === id)!.rank,
             d.elites,
           )
@@ -132,7 +137,7 @@ export class RoomRuntime {
     const champLabel = `champion-${map.chapter}-${map.stage}-${roomId}`;
     const champs = this.run.encounters.raidRooms.has(roomId)
       ? (raidChampions(Rng.derive(this.run.ctx.config.seed, champLabel), contentChapter(this.run.session.stage), total, d.waves.champions)[index] ?? [])
-      : node.kind === 'combatRoom'
+      : node.kind === 'combatRoom' && !this.run.guideOn
         ? [championWaves(Rng.derive(this.run.ctx.config.seed, champLabel), contentChapter(this.run.session.stage), map.stage, total, d.waves.champions)[index] ?? null].filter((x): x is string => x !== null)
         : [];
     for (const id of champs) this.spawnEnemy(id, roomId, rng, true);
@@ -141,16 +146,17 @@ export class RoomRuntime {
   }
 
   /** extraEliteId: 두 번째 엘리트 (중형 첨탑 강적) */
-  spawnEnemy(id: string, roomId: number, rng: Rng, countForRoom: boolean, eliteId: string | null = null, extraEliteId: string | null = null): Enemy {
+  /** at: 정한 자리 (연습 더미) */
+  spawnEnemy(id: string, roomId: number, rng: Rng, countForRoom: boolean, eliteId: string | null = null, extraEliteId: string | null = null, at?: Vec2): Enemy {
     const d = this.run.ctx.data;
     const node = this.run.session.map.rooms[roomId]!;
     const def = d.enemies.enemies.find((e) => e.id === id)!;
-    const pos = def.ai === 'idle' ? roomCenter(node, this.run.m) : this.run.world.spawnPoint(node, rng, def.size / 2);
+    const pos = at ? at : def.ai === 'idle' ? roomCenter(node, this.run.m) : this.run.world.spawnPoint(node, rng, def.size / 2);
     const elite = eliteId ? (d.elites.elites.find((x) => x.id === eliteId) ?? null) : null;
     const extra = extraEliteId ? (d.elites.elites.find((x) => x.id === extraEliteId) ?? null) : null;
     const icon = [elite, extra].filter((x) => x !== null).map((x) => this.run.ctx.t(x!.iconKey)).join('');
     const enemy = new Enemy(this.run, def, pos.x, pos.y, d.waves.spawnWarnSec, elite, d.elites, icon, extra);
-    if (!def.summon) this.run.discover('enemies', def.id);
+    if (!def.summon && !def.practice) this.run.discover('enemies', def.id);
     if (def.artScale) enemy.setExtraScale(def.artScale);
     // 몬스터는 고정 스탯, 히든보스만 장에 따라 (1장 기준 ×1·×2·×3)
     const { stage } = this.run.session;

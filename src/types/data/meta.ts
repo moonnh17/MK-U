@@ -87,8 +87,8 @@ export interface LabData {
  * 대사가 나오는 게임 이벤트. arg: 시작 직업(runStart) / 전직 id / 보스 id(bossKill·bossMet) / 정예 id / 끝난 챕터 번호.
  * runClear: 마지막 챕터 클리어 결산 화면을 닫은 뒤
  */
-export type GeminiEventId = 'firstRun' | 'runStart' | 'advancement' | 'bossKill' | 'bossMet' | 'championMet' | 'chapterEnd' | 'hiddenBoss' | 'runClear';
-export const GEMINI_EVENTS: readonly GeminiEventId[] = ['firstRun', 'runStart', 'advancement', 'bossKill', 'bossMet', 'championMet', 'chapterEnd', 'hiddenBoss', 'runClear'];
+export type GeminiEventId = 'firstRun' | 'runStart' | 'advancement' | 'bossKill' | 'bossMet' | 'championMet' | 'chapterEnd' | 'hiddenBoss' | 'runClear' | 'guide';
+export const GEMINI_EVENTS: readonly GeminiEventId[] = ['firstRun', 'runStart', 'advancement', 'bossKill', 'bossMet', 'championMet', 'chapterEnd', 'hiddenBoss', 'runClear', 'guide'];
 
 /**
  * 게임을 멈추는 일반 스토리 대화. lines: 차례로 넘기는 문장(텍스트 키). 내용이 비어 있으면 띄우지 않는다.

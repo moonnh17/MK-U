@@ -1,3 +1,4 @@
+import { guideWaves } from '../../systems/guide';
 /** 스테이지 세우기: 방·복도·문·장애물·장식·포털. */
 import { artDensity } from '../../systems/art';
 import { stampGrid } from '../../systems/roomShapes';
@@ -73,7 +74,9 @@ export class WorldBuilder {
         d.waves,
         waveChaptersOf(this.run.session.stage),
       );
-      this.run.rooms.set(node.id, new RoomState(node.kind, waves, d.waves.waveDelaySec));
+      // 첫 판 안내: 전투 칸 웨이브를 줄인다
+      const planned = this.run.guideOn && node.kind === 'combatRoom' ? guideWaves(waves, d.mapgen.guide.waveReduce) : waves;
+      this.run.rooms.set(node.id, new RoomState(node.kind, planned, d.waves.waveDelaySec));
 
       const c = roomCenter(node, this.run.m);
       if (node.kind === 'exitRoom') this.addPortal(node);
