@@ -20,8 +20,10 @@ export class TitleWindow {
     this.root = el('div', '');
     this.root.id = 'title-window';
     this.root.addEventListener('pointerdown', (e) => e.stopPropagation());
-    const logo = el('div', 'tt-logo');
-    logo.append(el('b', '', t('title.logo')), el('span', '', t('title.sub')));
+    // 로고 그림 (헥타르판). 글자 이름은 읽기 도구용
+    const logo = el('img', 'tt-logo');
+    logo.src = 'assets/logo_hectar.webp';
+    logo.alt = `${t('title.logo')} ${t('title.sub')}`;
     this.menu = el('div', 'tt-menu');
     this.hint = el('small', 'tt-hint', t('title.hint'));
     this.confirm = el('div', 'tt-confirm');
