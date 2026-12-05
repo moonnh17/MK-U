@@ -24,8 +24,8 @@ describe('계정 API', () => {
     expect(validName('a')).toBe(false);
     expect(validName('띄어 쓰기')).toBe(false);
     expect(validName('abcdefghijklm')).toBe(false);
-    expect(validPassword('1234567')).toBe(false);
-    expect(validPassword('12345678')).toBe(true);
+    expect(validPassword('123')).toBe(false);
+    expect(validPassword('1234')).toBe(true);
   });
 
   it('가입하면 토큰을 주고, 비밀번호 원문은 저장하지 않는다', async () => {
@@ -44,7 +44,7 @@ describe('계정 API', () => {
     await call('POST', '/api/signup', { name: 'Hectar', password: 'secret-pass' });
     expect((await call('POST', '/api/signup', { name: 'hectar', password: 'other-pass' })).data.error).toBe('nameTaken');
     expect((await call('POST', '/api/signup', { name: 'x', password: 'secret-pass' })).data.error).toBe('badName');
-    expect((await call('POST', '/api/signup', { name: 'acro', password: 'short' })).data.error).toBe('badPassword');
+    expect((await call('POST', '/api/signup', { name: 'acro', password: 'abc' })).data.error).toBe('badPassword');
     expect((await call('POST', '/api/signup', 'not json')).data.error).toBe('badRequest');
   });
 

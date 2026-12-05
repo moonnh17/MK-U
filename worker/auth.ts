@@ -45,9 +45,9 @@ export function validName(name: unknown): name is string {
   return typeof name === 'string' && /^[\p{L}\p{N}_]{2,12}$/u.test(name);
 }
 
-/** 비밀번호: 8~64자 */
+/** 비밀번호: 4~64자 (사용자 결정) */
 export function validPassword(pw: unknown): pw is string {
-  return typeof pw === 'string' && pw.length >= 8 && pw.length <= 64;
+  return typeof pw === 'string' && pw.length >= 4 && pw.length <= 64;
 }
 
 /** 대소문자만 다른 아이디는 같은 계정으로 본다 */
