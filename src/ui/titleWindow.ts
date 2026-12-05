@@ -26,7 +26,10 @@ export class TitleWindow {
     this.hint = el('small', 'tt-hint', t('title.hint'));
     this.confirm = el('div', 'tt-confirm');
     this.foot = el('div', 'tt-foot');
-    this.root.append(logo, this.menu, this.confirm, this.foot, this.hint);
+    // 배경 그림(실험실) 위에 훑는 스캔선, 아래쪽 판에 로고·메뉴
+    const panel = el('div', 'tt-panel');
+    panel.append(logo, this.menu, this.confirm, this.foot, this.hint);
+    this.root.append(el('div', 'tt-scan'), panel);
     document.body.appendChild(this.root);
     bus.on('modal', ({ kind }) => {
       this.root.style.display = kind === 'title' ? 'flex' : 'none';

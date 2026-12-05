@@ -3846,6 +3846,7 @@ body {
 }
 
 /* ---------- 시작창 ---------- */
+/* 배경: 헥타르 연구실의 실험 수조 (public/assets/title_bg.webp). 아래쪽 바닥 위에 로고·버튼 */
 #title-window {
   position: fixed;
   inset: 0;
@@ -3853,11 +3854,54 @@ body {
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  justify-content: flex-end;
   font-family: sans-serif;
   color: #e6f6f8;
-  background: radial-gradient(ellipse at center, rgba(122, 224, 224, 0.08), rgba(4, 8, 10, 0.75) 75%);
+  background:
+    linear-gradient(to bottom, rgba(4, 8, 10, 0.35) 0%, rgba(4, 8, 10, 0) 18%, rgba(4, 8, 10, 0) 48%, rgba(4, 10, 14, 0.78) 74%, rgba(3, 6, 8, 0.94) 100%),
+    radial-gradient(ellipse at 50% 38%, rgba(122, 224, 224, 0) 40%, rgba(3, 6, 8, 0.55) 100%),
+    url('/assets/title_bg.webp') center 28% / cover no-repeat,
+    #05090c;
+  overflow: hidden;
+}
+/* 모니터 스캔선 + 천천히 내려가는 측정 빛줄 */
+.tt-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+}
+.tt-scan::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  top: -18%;
+  background: linear-gradient(to bottom, transparent, rgba(122, 224, 224, 0.07), transparent);
+  animation: tt-sweep 7s linear infinite;
+}
+@keyframes tt-sweep {
+  to {
+    top: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-scan::after {
+    animation: none;
+    display: none;
+  }
+}
+.tt-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 40px 16px max(22px, env(safe-area-inset-bottom));
+  /* 로고·버튼 뒤만 살짝 어둡게 (낮은 화면에서도 글자가 그림에 묻히지 않게) */
+  background: linear-gradient(to top, rgba(3, 6, 8, 0.85), rgba(3, 6, 8, 0.6) 65%, transparent);
 }
 .tt-logo {
   display: flex;
@@ -3866,67 +3910,122 @@ body {
   gap: 2px;
 }
 .tt-logo b {
-  font-size: 56px;
-  letter-spacing: 10px;
-  color: #c8dde2;
-  text-shadow: 0 0 18px rgba(122, 224, 224, 0.55);
+  font-size: 54px;
+  line-height: 1;
+  letter-spacing: 14px;
+  margin-right: -14px;
+  color: #dff4f6;
+  text-shadow:
+    0 0 2px #7ae0e0,
+    0 0 16px rgba(122, 224, 224, 0.6),
+    0 3px 0 rgba(0, 0, 0, 0.6);
 }
 .tt-logo span {
-  font-size: 13px;
-  letter-spacing: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 5px;
   color: #7ae0e0;
+}
+/* 실험 기록지 같은 가는 줄 */
+.tt-logo span::before,
+.tt-logo span::after {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #7ae0e0);
+}
+.tt-logo span::after {
+  transform: scaleX(-1);
 }
 .tt-menu {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 900px;
 }
 .tt-item {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 9px 16px;
-  font-size: 16px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 128px;
+  padding: 10px 18px;
+  font-size: 15px;
+  letter-spacing: 1px;
   color: #e6f6f8;
-  background: rgba(18, 36, 42, 0.85);
+  background: linear-gradient(to bottom, rgba(22, 44, 52, 0.88), rgba(10, 22, 28, 0.92));
   border: 1px solid #2a5a62;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+/* 모서리 표시 (계기판 라벨 느낌) */
+.tt-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #7ae0e0;
+  transform: scaleX(0);
+  transition: transform 0.15s;
 }
 .tt-item.focus,
 .tt-item:not(:disabled):hover {
+  color: #ffffff;
   border-color: #7ae0e0;
-  box-shadow: 0 0 8px rgba(122, 224, 224, 0.45);
+  background: linear-gradient(to bottom, rgba(36, 80, 88, 0.92), rgba(14, 34, 40, 0.95));
+  text-shadow: 0 0 8px rgba(122, 224, 224, 0.7);
+}
+.tt-item.focus::before,
+.tt-item:not(:disabled):hover::before {
+  transform: scaleX(1);
 }
 .tt-item:disabled {
   opacity: 0.4;
   cursor: default;
 }
 .tt-item small {
-  font-size: 11px;
-  opacity: 0.8;
+  font-size: 10px;
+  letter-spacing: 0;
+  color: #7ae0e0;
+  opacity: 0.9;
 }
 .tt-foot {
   font-size: 12px;
-  opacity: 0.7;
+  opacity: 0.75;
+  text-shadow: 0 1px 2px #000;
 }
 .tt-hint {
   font-size: 11px;
   opacity: 0.5;
 }
 @media (max-height: 420px) {
+  /* 낮은 화면: 수조를 위로 올려 로고가 받침대를 덮지 않게 */
   #title-window {
-    gap: 10px;
+    background-position: 0 0, 0 0, center 8%, 0 0;
+  }
+  .tt-panel {
+    gap: 8px;
+    padding-top: 24px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .tt-logo b {
-    font-size: 38px;
+    font-size: 36px;
   }
   .tt-item {
-    padding: 6px 14px;
-    font-size: 14px;
+    min-width: 104px;
+    padding: 7px 12px;
+    font-size: 13px;
   }
   .tt-menu {
-    gap: 5px;
+    gap: 6px;
   }
 }
 .tt-confirm {

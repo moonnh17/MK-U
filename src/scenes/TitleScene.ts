@@ -80,8 +80,10 @@ export class TitleScene extends Phaser.Scene {
       else if (frame.pressed.has('pause')) this.answer(false);
       return;
     }
-    const y = frame.move.y;
-    const step = y < -0.5 ? -1 : y > 0.5 ? 1 : 0;
+    // 버튼이 가로로 놓여 A·D가 기본, W·S도 같이 받는다
+    const { x, y } = frame.move;
+    const v = Math.abs(x) >= Math.abs(y) ? x : y;
+    const step = v < -0.5 ? -1 : v > 0.5 ? 1 : 0;
     if (step !== 0 && step !== this.lastStep) {
       this.focus = stepFocus(this.items, this.focus, step);
       bus.emit('sfx', { id: 'uiClick' });
