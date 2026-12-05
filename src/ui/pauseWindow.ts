@@ -9,6 +9,10 @@ export class PauseWindow {
   private readonly sound: HTMLButtonElement;
   private fx!: HTMLButtonElement;
   private readonly hint: HTMLElement;
+  private readonly title: HTMLElement;
+  private readonly resume: HTMLButtonElement;
+  /** 시작창에서 연 설정 창 (제목·닫기 문구만 다르다) */
+  private settings = false;
   private readonly sliders: (() => void)[] = [];
 
   constructor(private readonly ctx: GameContext) {
@@ -19,9 +23,9 @@ export class PauseWindow {
     const box = document.createElement('div');
     box.className = 'pw-box';
     const title = document.createElement('b');
-    title.textContent = t('pause.title');
+    this.title = title;
     const resume = document.createElement('button');
-    resume.textContent = t('pause.resume');
+    this.resume = resume;
     resume.addEventListener('click', () => {
       bus.emit('sfx', { id: 'uiClick' });
       bus.emit('pauseResume', {});
@@ -74,13 +78,19 @@ export class PauseWindow {
     this.root.appendChild(box);
     document.body.appendChild(this.root);
     bus.on('modal', ({ kind }) => {
-      this.root.style.display = kind === 'pause' ? 'flex' : 'none';
-      if (kind === 'pause') this.refresh();
+      const open = kind === 'pause' || kind === 'settings';
+      this.root.style.display = open ? 'flex' : 'none';
+      if (!open) return;
+      this.settings = kind === 'settings';
+      this.refresh();
     });
     bus.on('muteChanged', () => this.refresh());
   }
 
   private refresh(): void {
+    this.title.textContent = this.ctx.t(this.settings ? 'title.settings' : 'pause.title');
+    this.resume.textContent = this.ctx.t(this.settings ? 'title.close' : 'pause.resume');
+    this.hint.textContent = this.ctx.t(this.settings ? 'title.settingsHint' : 'pause.hint');
     this.sound.textContent = this.ctx.t(this.ctx.save.data.muted ? 'pause.soundOff' : 'pause.soundOn');
     this.fx.textContent = this.ctx.t(this.ctx.save.data.reduceFx ? 'pause.fxReduced' : 'pause.fxNormal');
     for (const s of this.sliders) s();

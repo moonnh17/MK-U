@@ -5,6 +5,7 @@ import type { ButtonAction } from './actions';
 import type { UiMode } from '../input/uiMode';
 import type { AnyCard, Card } from '../systems/cards';
 import type { StoryLine } from '../systems/gemini';
+import type { TitleItem, TitleItemId } from '../systems/title';
 import type { CardOfferKind, EncounterKindId, GradeId } from '../types/data';
 
 /** 이벤트 이름 → 페이로드 */
@@ -29,7 +30,11 @@ export interface GameEvents {
   restartRequested: Record<string, never>;
 
   /** 게임을 멈추는 창(카드 선택·인벤토리)이 열리거나 닫힘 */
-  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | null };
+  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | 'title' | 'settings' | null };
+  /** 시작창: 메뉴 항목과 고른 칸 (창을 다시 그린다) */
+  titleShow: { items: TitleItem[]; focus: number };
+  /** 시작창: 메뉴 항목을 눌렀다 */
+  titleAction: { id: TitleItemId };
   /** 포탈 이동 화면을 덮거나(on) 걷는다 */
   warp: { on: boolean };
   /** 효과음 하나 */

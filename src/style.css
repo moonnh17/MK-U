@@ -3844,3 +3844,88 @@ body {
   border-color: #ff3a4a;
   background: #2a0d12;
 }
+
+/* ---------- 시작창 ---------- */
+#title-window {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-family: sans-serif;
+  color: #e6f6f8;
+  background: radial-gradient(ellipse at center, rgba(122, 224, 224, 0.08), rgba(4, 8, 10, 0.75) 75%);
+}
+.tt-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.tt-logo b {
+  font-size: 56px;
+  letter-spacing: 10px;
+  color: #c8dde2;
+  text-shadow: 0 0 18px rgba(122, 224, 224, 0.55);
+}
+.tt-logo span {
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: #7ae0e0;
+}
+.tt-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+}
+.tt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 16px;
+  font-size: 16px;
+  color: #e6f6f8;
+  background: rgba(18, 36, 42, 0.85);
+  border: 1px solid #2a5a62;
+  cursor: pointer;
+}
+.tt-item.focus,
+.tt-item:not(:disabled):hover {
+  border-color: #7ae0e0;
+  box-shadow: 0 0 8px rgba(122, 224, 224, 0.45);
+}
+.tt-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tt-item small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.tt-foot {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.tt-hint {
+  font-size: 11px;
+  opacity: 0.5;
+}
+@media (max-height: 420px) {
+  #title-window {
+    gap: 10px;
+  }
+  .tt-logo b {
+    font-size: 38px;
+  }
+  .tt-item {
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+  .tt-menu {
+    gap: 5px;
+  }
+}

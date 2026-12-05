@@ -62,8 +62,8 @@ export class BootScene extends Phaser.Scene {
     for (const ref of refs) this.makeRectTexture(ref);
     for (const o of data.lab.objects) this.makeRectTexture({ spriteKey: o.spriteKey, color: o.color, size: o.w, height: o.h });
 
-    // 게임은 실험장에서 시작한다
-    this.scene.start('Lab');
+    // 게임은 시작창에서 시작한다 (게임 시작 → 실험장)
+    this.scene.start('Title');
     this.scene.launch('UI');
   }
 

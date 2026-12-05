@@ -17,6 +17,7 @@ import { TouchSource } from './input/touch';
 import { initialUiMode, nextUiMode, type UiMode } from './input/uiMode';
 import { BootScene } from './scenes/BootScene';
 import { LabScene } from './scenes/LabScene';
+import { TitleScene } from './scenes/TitleScene';
 import { RunScene } from './scenes/RunScene';
 import { UIScene } from './scenes/UIScene';
 import { CardWindow } from './ui/cardWindow';
@@ -30,6 +31,7 @@ import { ArchiveWindow } from './ui/archiveWindow';
 import { CodexWindow } from './ui/codexWindow';
 import { GeminiMini } from './ui/geminiMini';
 import { PauseWindow } from './ui/pauseWindow';
+import { TitleWindow } from './ui/titleWindow';
 import { Music } from './audio/music';
 import { Sfx } from './audio/sfx';
 import { WeaponTip } from './ui/weaponTip';
@@ -113,7 +115,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, zoom: cssZoom() },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { keyboard: false, gamepad: false },
-  scene: [BootScene, LabScene, RunScene, UIScene],
+  scene: [BootScene, TitleScene, LabScene, RunScene, UIScene],
 });
 // 디버그: 콘솔에서 상태를 보거나 프레임을 직접 돌릴 수 있게
 if (config.debug) Object.assign(window, { __game: game, __ctx: ctx });
@@ -179,6 +181,7 @@ new CodexWindow(ctx);
 new StoryWindow(ctx);
 new GeminiMini(ctx);
 new PauseWindow(ctx);
+new TitleWindow(ctx);
 new Sfx(ctx);
 new WeaponTip(ctx);
 new Music(ctx);
