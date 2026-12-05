@@ -495,6 +495,8 @@ export class RunScene extends Phaser.Scene {
       if (frame.pressed.has('attack') || frame.pressed.has('interact')) this.playerLife.restartRun();
       return;
     }
+    // 다른 창이 열린 동안 쌓인 카드(보스 등장 컷 중 처치 등): 창이 닫히면 이어서 연다
+    if (!this.modal && (this.progression.offerQueue.length > 0 || this.progression.afterOffers.length > 0)) this.progression.openNextCards();
     if (!this.modal && this.loot.itemGets.length > 0) {
       this.setModal('itemGet');
       bus.emit('itemGot', this.loot.itemGets.shift()!);

@@ -136,6 +136,8 @@ export class EnemyLife {
   }
 
   removeEnemy(e: Enemy): void {
+    // 등장 컷 도중 사라지면 컷을 끝낸다 (지워진 보스를 계속 비추지 않게)
+    if (this.run.stageFx.intro?.e === e) this.run.stageFx.finishIntro();
     if (e === this.run.darknessBoss) {
       this.run.darkness?.lift();
       this.run.darkness = null;
