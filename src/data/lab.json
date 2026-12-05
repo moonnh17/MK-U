@@ -22,14 +22,15 @@
   "objects": [
     { "id": "capsule", "kind": "capsule", "x": 240, "y": 230, "w": 22, "h": 20, "solid": true, "color": "#9ad8e0", "spriteKey": "lab_capsule" },
     { "id": "jobDevice", "kind": "jobSelect", "x": 240, "y": 140, "w": 36, "h": 16, "solid": true, "color": "#e0c060", "spriteKey": "lab_job_device" },
-    { "id": "portal", "kind": "portal", "x": 240, "y": 80, "w": 34, "h": 22, "solid": false, "color": "#7a5aff", "spriteKey": "lab_portal" },
-    { "id": "overflowPortal", "kind": "overflowPortal", "x": 188, "y": 80, "w": 34, "h": 22, "solid": false, "color": "#ff4a6a", "spriteKey": "lab_overflow_portal" },
-    { "id": "codex", "kind": "codex", "x": 72, "y": 150, "w": 26, "h": 18, "solid": true, "color": "#5a9ab0", "spriteKey": "lab_codex" },
+    { "id": "portal", "kind": "portal", "x": 240, "y": 62, "w": 34, "h": 22, "solid": false, "color": "#7a5aff", "spriteKey": "lab_portal" },
+    { "id": "overflowPortal", "kind": "overflowPortal", "x": 188, "y": 62, "w": 34, "h": 22, "solid": false, "color": "#ff4a6a", "spriteKey": "lab_overflow_portal" },
+    { "id": "codex", "kind": "codex", "x": 72, "y": 150, "w": 26, "h": 18, "solid": true, "color": "#5a9ab0", "spriteKey": "lab_codex", "flipX": true },
     { "id": "archive", "kind": "archive", "x": 408, "y": 150, "w": 22, "h": 18, "solid": true, "color": "#b07ae0", "spriteKey": "lab_archive" },
     { "id": "gemini", "kind": "gemini", "x": 140, "y": 78, "w": 14, "h": 22, "solid": false, "color": "#7ae0e0", "spriteKey": "lab_gemini" },
     { "id": "observation", "kind": "window", "x": 360, "y": 60, "w": 100, "h": 14, "solid": true, "color": "#06090c", "spriteKey": "lab_window" }
   ],
   "geminiFlicker": { "minAlpha": 0.35, "maxAlpha": 0.9, "periodSec": 0.12 },
   "portalPulseSec": 0.8,
-  "portalDimAlpha": 0.55
+  "portalDimAlpha": 0.55,
+  "labelHolo": { "fontSize": 6, "color": "#9af0f0", "minAlpha": 0.55, "maxAlpha": 0.95, "periodSec": 0.09, "glitchChance": 0.06, "glitchPx": 2, "glitchColor": "#ff7ae0" }
 }

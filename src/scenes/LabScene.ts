@@ -82,22 +82,22 @@ export class LabScene extends Phaser.Scene {
     for (const o of L.objects) {
       const img = this.add.image(o.x, o.y, o.spriteKey).setDepth(2);
       fitArt(this.ctx.data, img, o.w, o.h);
+      if (o.flipX) img.setFlipX(true);
       if (o.solid) this.walls.add(img);
       if (o.kind === 'portal') this.portal = img;
       if (o.kind === 'overflowPortal') this.overflowPortal = img;
       if (o.kind === 'window' && !this.textures.exists(L.roomArt.key)) this.drawWindow(o);
       if (o.kind === 'gemini') this.flicker(img);
-      // 이름표: 그림 위에 늘 보이게 (다가가면 그 자리에 '[F] 이름' 안내가 대신 뜬다)
+      // 이름표: 그림 위에 떠 있는 작은 홀로그램 글자 (다가가면 그 자리에 '[F] 이름' 안내가 대신 뜬다)
       const top = img.getBounds().top;
-      this.labels.set(
-        o.id,
-        this.add
-          .text(o.x, top - 1, this.ctx.t(`lab.object.${o.kind}`), { fontFamily: 'sans-serif', fontSize: `${d.ui.hud.fontSize - 3}px`, fontStyle: 'bold', color: c.label, stroke: '#04080c', strokeThickness: 3 })
-          .setOrigin(0.5, 1)
-          .setDepth(7)
-          .setAlpha(0.9),
-      );
+      const label = this.add
+        .text(o.x, top - 1, this.ctx.t(`lab.object.${o.kind}`), { fontFamily: 'sans-serif', fontSize: `${L.labelHolo.fontSize}px`, color: L.labelHolo.color, stroke: '#04161a', strokeThickness: 2 })
+        .setOrigin(0.5, 1)
+        .setDepth(7)
+        .setShadow(0, 0, L.labelHolo.color, 4, false, true);
+      this.labels.set(o.id, label);
     }
+    this.holoLabels();
     this.refreshPortal();
 
     this.player = this.physics.add.sprite(L.start.x, L.start.y, d.player.spriteKey).setDepth(4);
@@ -110,7 +110,6 @@ export class LabScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(8)
       .setVisible(false);
-    this.add.text(r.x + 4, 4, this.ctx.t('lab.title'), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: c.label, stroke: '#04080c', strokeThickness: 3 }).setDepth(8);
     this.crystalText = this.add
       .text(r.x + r.w - 4, 4, this.ctx.t('lab.crystals', { n: this.ctx.save.data.crystals }), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: '#7ae0ff', stroke: '#04080c', strokeThickness: 3 })
       .setOrigin(1, 0)
@@ -190,6 +189,24 @@ export class LabScene extends Phaser.Scene {
       delay: f.periodSec * 1000,
       loop: true,
       callback: () => img.setAlpha(f.minAlpha + Math.random() * (f.maxAlpha - f.minAlpha)),
+    });
+  }
+
+  /** 이름표 홀로그램: 투명도가 떨리고, 가끔 한 글자판이 옆으로 튀며 색이 번진다 */
+  private holoLabels(): void {
+    const h = this.ctx.data.lab.labelHolo;
+    const home = new Map([...this.labels].map(([id, t]) => [id, t.x]));
+    this.time.addEvent({
+      delay: h.periodSec * 1000,
+      loop: true,
+      callback: () => {
+        for (const [id, t] of this.labels) {
+          const glitch = Math.random() < h.glitchChance;
+          t.setAlpha(h.minAlpha + Math.random() * (h.maxAlpha - h.minAlpha));
+          t.setX(home.get(id)! + (glitch ? (Math.random() < 0.5 ? -1 : 1) * h.glitchPx : 0));
+          t.setColor(glitch ? h.glitchColor : h.color);
+        }
+      },
     });
   }
 
@@ -285,14 +302,8 @@ export class LabScene extends Phaser.Scene {
     const p: Vec2 = { x: this.player.x, y: this.player.y };
     this.near = nearestInteractable(L.objects, p, L.interactRadius);
     this.updatePrompt();
+    // 포털도 다가가서 F(조사)로 들어간다
     if (frame.pressed.has('interact') && this.near) this.interact(this.near);
-
-    // 켜진 포털에 들어서면 런 시작
-    const inside = (o: LabObjectDef) => Math.abs(p.x - o.x) < o.w / 2 && Math.abs(p.y - o.y) < o.h / 2;
-    if (portalActive(this.ctx.data.jobs.jobs, this.job)) {
-      if (inside(L.objects.find((o) => o.kind === 'portal')!)) this.enterRun(false);
-      else if (this.overflowOpen() && inside(L.objects.find((o) => o.kind === 'overflowPortal')!)) this.enterRun(true);
-    }
   }
 
   private updatePrompt(): void {

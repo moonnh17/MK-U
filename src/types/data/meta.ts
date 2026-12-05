@@ -59,6 +59,8 @@ export interface LabObjectDef {
   solid: boolean;
   color: string;
   spriteKey: string;
+  /** 그림 좌우 반전 */
+  flipX?: boolean;
 }
 
 export interface LabData {
@@ -84,6 +86,8 @@ export interface LabData {
   portalPulseSec: number;
   /** 직업을 고르기 전 꺼진 포털의 투명도 */
   portalDimAlpha: number;
+  /** 물건 이름표: 작은 홀로그램 글자. 깜빡임(periodSec마다 투명도) + 가끔 가로로 튀는 지직거림 */
+  labelHolo: { fontSize: number; color: string; minAlpha: number; maxAlpha: number; periodSec: number; glitchChance: number; glitchPx: number; glitchColor: string };
 }
 
 // ---------- 미모사 제미니 대화 ----------
