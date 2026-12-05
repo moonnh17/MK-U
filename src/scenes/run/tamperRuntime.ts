@@ -47,6 +47,15 @@ export class TamperRuntime {
       debuff: () => run.loot.giveDebuff('hectar'),
       debuffIcons: () => run.ctx.data.items.items.filter((x) => x.debuffSet === 'hectar').map((x) => x.spriteKey),
       activeSlots: run.ctx.data.skills.activeSlots,
+      skills: () => {
+        const all = run.ctx.data.skills.skills.filter((s) => s.kind === 'active');
+        return {
+          all: all.map((s) => s.id),
+          equipped: run.session.player.loadout.active,
+          name: (id) => run.ctx.t(all.find((s) => s.id === id)?.nameKey ?? id),
+          color: (id) => all.find((s) => s.id === id)?.color ?? '#7ae0ff',
+        };
+      },
     };
   }
 

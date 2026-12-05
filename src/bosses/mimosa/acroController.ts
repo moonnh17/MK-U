@@ -1,23 +1,26 @@
 /**
- * 7-5 아크로 학파 연구원 미모사 (제안, 수치 임시): 정체를 드러낸 미모사. 시간·공간에 손댄다.
- * 1·2페이즈: 방 안을 순간이동하며 공간 베기·파편·각인(디버프)·되감기, 중간중간 맵의 다른 칸으로 함께 넘어가
- * 그 장(테마)의 잡몹과 보스를 부른다. 2→3 전환은 맵 곳곳에서 합을 겨루는 연출(점점 빨라지고 카메라가 멀어짐) 뒤
- * 무너진 붉은 공간에서 죽이기만을 위한 3페이즈. 수치는 overflow.json acro, 공식은 systems/acroMimosa.ts.
+ * 7-5 아크로 학파 연구원 미모사 (제안, 수치 임시): 정체를 드러낸 미모사. 시간과 공간을 벤다. 4페이즈.
+ * 1 각인: 공간격[Petra](최대 체력 비례)·개벽·역천·창세 3연격·각인(디버프)·파편
+ * 2 시간 접기 (전환: 시간이 멈춘 듯 회색, 시곗바늘): 시간격[Claves](되감기·재사용 대기 되돌림·시간의 틈)·잔상 재생·인과 역전·되감기·소환(한 번)
+ * 3 공간 접기 (전환: 바닥이 갈라져 공간이 접힘): 공간격 자국이 벽으로 남음·특이점 실험 : 역설 룰렛·균열 연쇄
+ * 4 살의의 공간 (전환: 맵 곳곳 합 겨루기 시네마틱, 체력 가득): 시공 동시 절단·교차 공간격·붉은 허공 수축·마지막 발악
+ * 수치는 overflow.json acro, 공식은 systems/acroMimosa.ts.
  */
 import Phaser from 'phaser';
 import type { Vec2 } from '../../core/actions';
 import { bus } from '../../core/events';
 import { hexColor } from '../../core/scale';
 import type { Enemy } from '../../entities/enemy';
-import { Ring, type Rect } from '../../entities/hazard';
+import { Beams, Ring, SectorBlast, type Rect } from '../../entities/hazard';
 import { shake } from '../../entities/juice';
+import { startSpaceCut } from '../../entities/spaceCutFx';
 import { playFx } from '../../skills/skillFx';
 import { animKey } from '../../systems/art';
-import { blinkTarget, clashTimes, crossLines, cutLines, hopRoom, summonPlan, themeBosses } from '../../systems/acroMimosa';
+import { blinkTarget, causalityDamage, clashTimes, crossLines, cutLines, hopRoom, paradoxOutcome, rewindPos, summonPlan, themeBosses, type CutLine, type ParadoxOutcome } from '../../systems/acroMimosa';
 import { mimosaPhase } from '../../systems/mimosa';
-import type { AcroData, AcroPatternDef, BossCore, BossesData, SpriteRef } from '../../types/data';
+import type { AcroData, AcroPatternDef, AcroPatternId, BossCore, BossesData, SpriteRef } from '../../types/data';
 import type { BossHost } from '../host';
-import { CutHazard, MarkHazard, RewindShards } from './acroHazards';
+import { CutHazard, MarkHazard, RewindShards, SeamFx, VoidField, type CutOpts } from './acroHazards';
 import type { BossControl } from './controller';
 
 /** 아크로 미모사가 전투 씬에 바라는 것 (칸 넘나들기·연출은 씬이 맡는다) */
@@ -124,6 +127,23 @@ export class AcroController implements BossControl {
   private readonly bossRoom: number;
   /** 한 패턴에서 각인 디버프는 한 번만 */
   private brandGiven = false;
+  /** 시간격 되감기용 플레이어 자리 기록 (오래된 순) */
+  private history: { t: number; x: number; y: number }[] = [];
+  private clock = 0;
+  /** 페이즈마다 바뀌는 미모사 기운 */
+  private aura: Phaser.GameObjects.Arc | null = null;
+  /** 2페이즈 시간 접기: 화면 채도 낮춤, 방 둘레를 도는 시계 눈금 */
+  private desat: Phaser.FX.ColorMatrix | null = null;
+  private clockRing: Phaser.GameObjects.Graphics | null = null;
+  /** 3페이즈 공간 접기: 갈라진 바닥 */
+  private cracks: Phaser.GameObjects.Graphics | null = null;
+  private crackLines: { a: Vec2; b: Vec2 }[] = [];
+  /** 4페이즈 붉은 허공 */
+  private voidField: VoidField | null = null;
+  /** 특이점 대실패: 이 시간 동안 받는 피해 증가 */
+  private exposeLeft = 0;
+  /** 마지막 발악: 몰아 쓸 패턴 */
+  private finaleQueue: AcroPatternId[] | null = null;
 
   constructor(
     readonly enemy: Enemy,
@@ -146,7 +166,7 @@ export class AcroController implements BossControl {
   }
 
   get enraged(): boolean {
-    return this.phase >= 3;
+    return this.phase >= 4;
   }
 
   // ---------- 등장 ----------
@@ -178,10 +198,18 @@ export class AcroController implements BossControl {
     this.host = host;
     const e = this.enemy;
     this.summons = this.summons.filter((s) => !s.dead);
-    // 부른 적이 있는 동안은 거의 맞지 않는다 (먼저 치우라는 뜻)
-    e.guardMul = this.summons.length > 0 ? this.A.summon.guardMul : 1;
+    this.exposeLeft = Math.max(0, this.exposeLeft - dt);
+    // 부른 적이 있는 동안은 거의 맞지 않는다 (먼저 치우라는 뜻). 특이점 대실패면 크게 맞는다
+    e.guardMul = this.summons.length > 0 ? this.A.summon.guardMul : this.exposeLeft > 0 ? this.A.paradox.fail.takenMul : 1;
+    if (this.exposeLeft <= 0 && e.sprite.isTinted && !e.dead) e.sprite.clearTint();
     if (e.dead || !this.started) return;
     e.sprite.setVelocity(0, 0);
+    // 시간격 되감기용: 플레이어 자리를 조금 넉넉히 기록
+    this.clock += dt;
+    const pl = host.playerPos();
+    this.history.push({ t: this.clock, x: pl.x, y: pl.y });
+    while (this.history.length > 0 && this.history[0]!.t < this.clock - this.A.claves.rewindSec - 0.5) this.history.shift();
+    this.updateLooks(dt);
     if (this.introLeft > 0) {
       this.introLeft -= dt;
       if (this.introLeft <= 0) {
@@ -203,7 +231,13 @@ export class AcroController implements BossControl {
       }
       return;
     }
-    const ph = mimosaPhase(e.hp / e.maxHp, this.A.phases);
+    const ph = this.phase >= 4 ? 4 : mimosaPhase(e.hp / e.maxHp, this.A.phases);
+    // 마지막 발악: 4페이즈 체력이 바닥나면 한 번, 패턴을 몰아 쓴다
+    if (this.phase >= 4 && !this.finaleQueue && e.hp / e.maxHp <= this.A.finale.hpRatio) {
+      this.finaleQueue = [...this.A.finale.patterns];
+      this.hooks.say(['acro.line.final'], 'ominous');
+      shake(this.scene, 'heavy');
+    }
     if (ph > this.phase) {
       this.phase = ph;
       this.enterPhase(ph);
@@ -216,7 +250,7 @@ export class AcroController implements BossControl {
     if (this.run && !this.run.update(dt)) {
       this.run.destroy();
       this.run = null;
-      this.idle = this.A.gapSec[String(this.phase)] ?? 1;
+      this.idle = this.finaleQueue && this.finaleQueue.length > 0 ? this.A.finale.gapSec : (this.A.gapSec[String(this.phase)] ?? 1);
     }
     if (this.run) return;
     this.idle -= dt;
@@ -226,6 +260,15 @@ export class AcroController implements BossControl {
 
   private startPattern(): void {
     const host = this.host!;
+    // 마지막 발악: 정해 둔 순서대로
+    const next = this.finaleQueue?.shift();
+    const forced = next ? this.A.patterns.find((x) => x.id === next) : undefined;
+    if (forced) {
+      this.last = forced.id;
+      this.brandGiven = false;
+      this.run = this.makePattern(forced);
+      return;
+    }
     const pool = this.A.patterns.filter((p) => p.phases.includes(this.phase) && (this.cooldowns[p.id] ?? 0) <= 0 && p.id !== this.last);
     if (pool.length === 0) {
       this.idle = 0.3;
@@ -240,8 +283,20 @@ export class AcroController implements BossControl {
 
   private makePattern(p: AcroPatternDef): Run {
     switch (p.id) {
-      case 'cut':
-        return this.cut(p);
+      case 'petra':
+        return this.petra(p);
+      case 'claves':
+        return this.claves(p);
+      case 'triple':
+        return this.triple(p);
+      case 'echo':
+        return this.echo(p);
+      case 'causality':
+        return this.causality(p);
+      case 'paradox':
+        return this.paradox(p);
+      case 'spacetime':
+        return this.spacetime(p);
       case 'shards':
         return this.shards(p);
       case 'brand':
@@ -324,17 +379,157 @@ export class AcroController implements BossControl {
   // ---------- 페이즈 ----------
 
   private enterPhase(ph: number): void {
-    const host = this.host!;
     this.run?.destroy();
     this.run = null;
-    if (ph === 2) {
-      host.bossPhaseFx(host.t(`boss.unlock.${this.def.id}.${ph - 1}`), this.A.color, this.at());
-      this.transitionLeft = this.A.transitionSec;
-      this.enemy.invuln = this.A.transitionSec;
-      this.hooks.say(['acro.line.phase2'], 'ominous');
-      shake(this.scene, 'heavy');
-      this.pose('command');
-    } else if (ph === 3) this.startClash();
+    if (ph === 2) this.timeStop();
+    else if (ph === 3) this.spaceFold();
+    else if (ph === 4) this.startClash();
+  }
+
+  /** 페이즈 이름 띠 + 잠깐 무적·쉼 */
+  private phaseBand(ph: number, sec: number, line: string): void {
+    const host = this.host!;
+    host.bossPhaseFx(host.t(`boss.unlock.${this.def.id}.${ph - 1}`), this.A.auraColors[ph - 1] ?? this.A.color, this.at());
+    this.transitionLeft = sec;
+    this.enemy.invuln = sec + 0.1;
+    this.hooks.say([line], 'ominous');
+  }
+
+  /**
+   * 1→2 시간 접기: 시간이 멈춘 듯 화면이 회색이 되고, 미모사 둘레에 큰 시계가 떠 한 바퀴 돈다. 날던 탄은 그 자리에 멈춘다.
+   * 끝나면 채도가 조금 빠진 화면과 방 둘레를 천천히 도는 시계 눈금이 2페이즈 내내 남는다
+   */
+  private timeStop(): void {
+    const F = this.A.phaseFx;
+    const host = this.host!;
+    const sec = F.timeStopSec;
+    this.phaseBand(2, sec + 0.4, 'acro.line.phase2');
+    this.pose('command');
+    const cam = this.scene.cameras.main;
+    const cm = cam.postFX?.addColorMatrix() ?? null;
+    cm?.grayscale(1);
+    this.desat = cm;
+    // 날던 탄이 모두 멈춘다 (방 전체를 덮는 틈)
+    const a = this.arena;
+    host.addSeam({ x: a.x, y: a.y + a.h / 2 }, { x: a.x + a.w, y: a.y + a.h / 2 }, a.h, sec);
+    bus.emit('sfx', { id: 'warp' });
+    shake(this.scene, 'medium');
+    // 큰 시계: 바늘이 한 바퀴
+    const c = this.at();
+    const g = this.scene.add.graphics().setDepth(7).setBlendMode('ADD');
+    const R = 46;
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: sec * 1000,
+      onUpdate: (tw) => {
+        const k = tw.getValue() ?? 0;
+        const fade = Math.min(1, k * 6, (1 - k) * 4);
+        g.clear().lineStyle(2, 0xffffff, 0.7 * fade).strokeCircle(c.x, c.y, R);
+        g.lineStyle(1, hexColor(this.A.claves.color), 0.6 * fade).strokeCircle(c.x, c.y, R + 5);
+        for (let i = 0; i < 12; i++) {
+          const an = (i / 12) * Math.PI * 2;
+          const l = i % 3 === 0 ? 8 : 4;
+          g.lineBetween(c.x + Math.cos(an) * (R - l), c.y + Math.sin(an) * (R - l), c.x + Math.cos(an) * R, c.y + Math.sin(an) * R);
+        }
+        const hand = -Math.PI / 2 + k * Math.PI * 2;
+        g.lineStyle(3, 0xffffff, fade).lineBetween(c.x, c.y, c.x + Math.cos(hand) * (R - 6), c.y + Math.sin(hand) * (R - 6));
+        g.lineStyle(2, hexColor(this.A.claves.color), fade).lineBetween(c.x, c.y, c.x + Math.cos(hand * 12) * (R - 16), c.y + Math.sin(hand * 12) * (R - 16));
+      },
+      onComplete: () => {
+        g.destroy();
+        // 회색 → 채도만 조금 빠진 화면
+        if (cm) {
+          cm.reset();
+          cm.saturate(-F.desaturate);
+        }
+        bus.emit('sfx', { id: 'warpArrive' });
+      },
+    });
+    this.clockRing = this.scene.add.graphics().setDepth(2.05);
+  }
+
+  /**
+   * 2→3 공간 접기: 바닥이 여러 갈래로 갈라지며 붉은 금이 번지고, 마지막 금을 따라 화면이 붉게 베인다.
+   * 시간 접기의 회색·시계는 걷히고, 갈라진 바닥이 3페이즈 내내 일렁인다
+   */
+  private spaceFold(): void {
+    const F = this.A.phaseFx;
+    const host = this.host!;
+    this.phaseBand(3, 2.0, 'acro.line.spaceFold');
+    this.pose('command');
+    this.clearTimeLook();
+    const a = this.arena;
+    const c = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+    this.crackLines = Array.from({ length: F.crackLines }, (_, i) => {
+      const an = (i / F.crackLines) * Math.PI * 2 + host.rng.range(-0.25, 0.25);
+      const reach = Math.hypot(a.w, a.h);
+      const from = { x: c.x + host.rng.range(-20, 20), y: c.y + host.rng.range(-14, 14) };
+      return { a: from, b: { x: from.x + Math.cos(an) * reach, y: from.y + Math.sin(an) * reach } };
+    });
+    this.cracks = this.scene.add.graphics().setDepth(1.6);
+    const col = hexColor(F.crackColor);
+    const g = this.cracks;
+    // 금이 가운데에서 바깥으로 번진다
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: 1100,
+      ease: 'Cubic.easeOut',
+      onUpdate: (tw) => {
+        const k = tw.getValue() ?? 0;
+        g.clear();
+        for (const l of this.crackLines) {
+          const end = { x: l.a.x + (l.b.x - l.a.x) * k, y: l.a.y + (l.b.y - l.a.y) * k };
+          g.lineStyle(4, col, 0.25).lineBetween(l.a.x, l.a.y, end.x, end.y);
+          g.lineStyle(1, 0xffffff, 0.8).lineBetween(l.a.x, l.a.y, end.x, end.y);
+        }
+      },
+      onComplete: () => {
+        const l = this.crackLines[0]!;
+        startSpaceCut(this.scene, this.A.petra.spaceCut, l.a, l.b);
+        bus.emit('sfx', { id: 'spaceRupture' });
+        shake(this.scene, 'heavy');
+      },
+    });
+    bus.emit('sfx', { id: 'bossSlam' });
+    shake(this.scene, 'medium');
+  }
+
+  /** 시간 접기 화면(회색·시계 눈금)을 걷는다 */
+  private clearTimeLook(): void {
+    if (this.desat) this.scene.cameras.main.postFX?.remove(this.desat as unknown as Phaser.FX.Controller);
+    this.desat = null;
+    this.clockRing?.destroy();
+    this.clockRing = null;
+  }
+
+  /** 매 프레임: 기운 색·맥박, 시계 눈금 회전, 갈라진 바닥 일렁임 */
+  private updateLooks(dt: number): void {
+    const e = this.enemy;
+    const col = hexColor(this.A.auraColors[this.phase - 1] ?? this.A.color);
+    if (!this.aura) this.aura = this.scene.add.circle(e.sprite.x, e.sprite.y, 14, col, 0.2).setBlendMode('ADD').setDepth(e.sprite.depth - 0.01);
+    const beat = 0.16 + 0.07 * Math.sin(this.clock * (2 + this.phase)) + (this.exposeLeft > 0 ? -0.1 : 0);
+    this.aura.setPosition(e.sprite.x, e.sprite.y - 4).setFillStyle(col, beat).setScale(1 + 0.06 * this.phase + 0.05 * Math.sin(this.clock * 3)).setVisible(e.sprite.visible);
+    if (this.clockRing) {
+      const a = this.arena;
+      const g = this.clockRing.clear();
+      const cx = a.x + a.w / 2;
+      const cy = a.y + a.h / 2;
+      const rx = a.w / 2 - 6;
+      const ry = a.h / 2 - 6;
+      const spin = this.clock * 0.25;
+      for (let i = 0; i < 60; i++) {
+        const an = (i / 60) * Math.PI * 2 + spin;
+        const big = i % 5 === 0;
+        const l = big ? 7 : 3;
+        const x = cx + Math.cos(an) * rx;
+        const y = cy + Math.sin(an) * ry;
+        g.lineStyle(big ? 2 : 1, hexColor(this.A.claves.color), big ? 0.45 : 0.25).lineBetween(x, y, x - Math.cos(an) * l, y - Math.sin(an) * l);
+      }
+    }
+    if (this.cracks && this.phase === 3) this.cracks.setAlpha(0.65 + 0.25 * Math.sin(this.clock * 2.4));
+    void dt;
   }
 
   /**
@@ -435,6 +630,9 @@ export class AcroController implements BossControl {
       shake(this.scene, 'heavy');
     });
     s.at(whiteAt + 0.15, () => {
+      // 공간 접기의 갈라진 바닥은 무너진 붉은 공간에 덮인다
+      this.cracks?.destroy();
+      this.cracks = null;
       h.redSpace(true);
       h.movePlayer({ x: this.arena.x + this.arena.w / 2, y: this.arena.y + this.arena.h * 0.78 });
       (e.sprite.body as Phaser.Physics.Arcade.Body).reset(this.home.x, this.home.y);
@@ -461,7 +659,7 @@ export class AcroController implements BossControl {
           if (!e.dead) e.hp = tw.getValue() ?? e.hp;
         },
       });
-      host.bossPhaseFx(host.t(`boss.unlock.${this.def.id}.2`), this.A.color, this.at());
+      host.bossPhaseFx(host.t(`boss.unlock.${this.def.id}.3`), this.A.color, this.at());
     });
     s.at(revealAt + C.revealSec * 0.5, () => {
       h.zoom(1, C.revealSec * 500);
@@ -473,6 +671,10 @@ export class AcroController implements BossControl {
       h.freezeRooms(false);
       h.say(['acro.line.phase3'], 'ominous');
       this.idle = this.A.firstDelaySec;
+      // 붉은 허공이 가장자리부터 차오른다
+      const V = this.A.voidShrink;
+      this.voidField = new VoidField(this.scene, this.arena, { ...V, tickDamage: this.dmg(V.tickDamage), color: hexColor(V.color) });
+      host.addHazard(this.voidField);
     });
     this.clash = s;
   }
@@ -484,20 +686,378 @@ export class AcroController implements BossControl {
 
   // ---------- 패턴 ----------
 
-  /** 공간 베기: 가까이 나타나 플레이어를 지나는 선들을 벤다 */
-  private cut(p: AcroPatternDef): Run {
-    const C = this.A.cut;
+  /** 미모사 머리 위에 기술 이름이 떠올랐다 사라진다 */
+  private callout(text: string, color = this.A.color, at = this.at()): void {
+    const t = this.scene.add
+      .text(at.x, at.y - 30, text, { fontFamily: 'sans-serif', fontSize: '11px', fontStyle: 'bold', color, stroke: '#000000', strokeThickness: 3 })
+      .setOrigin(0.5)
+      .setDepth(8)
+      .setScale(0.6);
+    this.scene.tweens.chain({
+      targets: t,
+      tweens: [
+        { scale: 1.1, duration: 120, ease: 'Back.easeOut' },
+        { scale: 1, duration: 80 },
+        { y: at.y - 44, alpha: 0, delay: 650, duration: 400 },
+      ],
+      onComplete: () => t.destroy(),
+    });
+  }
+
+  /** 공간격 한 줄: 최대 체력 비례 피해, 첫 줄은 화면을 붉게 가른다, 3페이즈부터 자국이 벽으로 남는다 */
+  private petraLine(l: CutLine, warn: number, first: boolean, linger = true): CutHazard {
+    const P = this.A.petra;
     const host = this.host!;
-    const s = new Seq(p.durationSec);
+    const ratio = P.ratioByPhase[String(this.phase)] ?? 0.22;
+    const L = P.linger;
+    const opts: CutOpts = {
+      hit: () => host.hurtPlayerRatio(ratio),
+      onCut: first ? (a, b) => startSpaceCut(this.scene, P.spaceCut, a, b) : undefined,
+      linger: linger && this.phase >= L.fromPhase ? { sec: L.sec, widthPx: L.widthPx, tickDamage: this.dmg(L.tickDamage), tickSec: L.tickSec } : undefined,
+    };
+    return new CutHazard(this.scene, l, warn, P.widthPx, P.lengthPx, 0, hexColor(P.glow), { ref: this.ref(this.A.art.slash), px: this.A.art.slashPx }, opts);
+  }
+
+  /** 시간격 한 줄: 맞으면 시간이 잘린다(되감기·재사용 대기·멈춤), 벤 자리는 시간의 틈이 되어 탄을 멈춘다 */
+  private clavesLine(l: CutLine, warn: number): CutHazard {
+    const C = this.A.claves;
+    const host = this.host!;
+    const col = hexColor(C.color);
+    return new CutHazard(this.scene, l, warn, C.widthPx, C.lengthPx, this.dmg(C.damage), col, { ref: this.ref(this.A.art.slash), px: this.A.art.slashPx }, {
+      look: 'time',
+      onHit: () => this.timeCutHit(),
+      onCut: (a, b) => {
+        host.addSeam(a, b, C.seamWidthPx / 2, C.seamSec);
+        host.addHazard(new SeamFx(this.scene, a, b, C.seamWidthPx / 2, C.seamSec, col));
+      },
+    });
+  }
+
+  /** 시간이 잘림: rewindSec초 전 자리로 끌려가고(잔상 궤적), 장착 스킬 재사용 대기가 되돌아가고, 잠깐 멈춘다 */
+  private timeCutHit(): void {
+    const C = this.A.claves;
+    const host = this.host!;
+    const now = host.playerPos();
+    const back = rewindPos(this.history, this.clock, C.rewindSec);
+    if (back) {
+      const g = this.scene.add.graphics().setDepth(6).setBlendMode('ADD');
+      const col = hexColor(C.color);
+      // 되감기 궤적: 기록된 자리를 거꾸로 이은 점선
+      const path = this.history.filter((h) => h.t >= this.clock - C.rewindSec);
+      for (let i = 0; i < path.length; i += 3) g.fillStyle(col, 0.25 + (0.6 * i) / Math.max(1, path.length)).fillCircle(path[i]!.x, path[i]!.y, 2);
+      g.lineStyle(1, 0xffffff, 0.6).lineBetween(now.x, now.y, back.x, back.y);
+      this.scene.tweens.add({ targets: g, alpha: 0, duration: 700, onComplete: () => g.destroy() });
+      this.hooks.movePlayer(back);
+      this.history = this.history.filter((h) => h.t < this.clock - C.rewindSec);
+    }
+    host.timeCut(C.cooldownSec);
+    host.rootPlayer(C.stopSec);
+    // 잠깐 화면이 회색으로 멈칫 (이미 회색 시간 접기면 더 짙게)
+    const cam = this.scene.cameras.main;
+    const cm = cam.postFX?.addColorMatrix() ?? null;
+    cm?.grayscale(0.85);
+    this.scene.time.delayedCall(260, () => cm && cam.postFX?.remove(cm as unknown as Phaser.FX.Controller));
+    bus.emit('sfx', { id: 'warp' });
+    this.hooks.hitStop(0.08);
+  }
+
+  /** 공간격[Petra]: 가까이 나타나 플레이어를 지나는 선들을 벤다. 맞으면 최대 체력 비례 */
+  private petra(p: AcroPatternDef): Run {
+    const P = this.A.petra;
+    const host = this.host!;
     this.blink(this.blinkNear(), () => {
       if (this.enemy.dead) return;
       this.pose('slash');
-      const n = C.linesByPhase[String(this.phase)] ?? 2;
-      cutLines(host.rng, host.playerPos(), n, 40).forEach((l, i) =>
-        host.addHazard(new CutHazard(this.scene, l, C.warnSec + i * C.stepSec, C.widthPx, C.lengthPx, this.dmg(C.damage), this.color, { ref: this.ref(this.A.art.slash), px: this.A.art.slashPx })),
-      );
+      this.callout(host.t('acro.skill.petra'), P.glow);
+      const n = P.linesByPhase[String(this.phase)] ?? 2;
+      cutLines(host.rng, host.playerPos(), n, 40).forEach((l, i) => host.addHazard(this.petraLine(l, P.warnSec + i * P.stepSec, i === 0)));
+    });
+    return new Seq(p.durationSec);
+  }
+
+  /** 시간격[Claves]: 시계 눈금이 새겨진 금빛 선으로 시간을 벤다 */
+  private claves(p: AcroPatternDef): Run {
+    const C = this.A.claves;
+    const host = this.host!;
+    this.blink(this.blinkNear(), () => {
+      if (this.enemy.dead) return;
+      this.pose('slash');
+      this.callout(host.t('acro.skill.claves'), C.color);
+      const n = C.linesByPhase[String(this.phase)] ?? 1;
+      cutLines(host.rng, host.playerPos(), n, 50).forEach((l, i) => host.addHazard(this.clavesLine(l, C.warnSec + i * 0.15)));
+    });
+    return new Seq(p.durationSec);
+  }
+
+  /** 개벽·역천·창세: 세로로 내려치고, 거꾸로 휘두르고, 십자로 벤다 */
+  private triple(p: AcroPatternDef): Run {
+    const T = this.A.triple;
+    const host = this.host!;
+    const s = new Seq(p.durationSec);
+    const col = this.color;
+    const slash = { ref: this.ref(this.A.art.slash), px: this.A.art.slashPx };
+    this.blink(this.blinkNear());
+    const step = (i: number, fn: () => void) =>
+      s.at(this.A.blink.vanishSec + this.A.blink.appearSec + i * T.gapSec, () => {
+        if (this.enemy.dead) return;
+        this.pose('slash');
+        this.callout(host.t(`acro.skill.triple.${i + 1}`));
+        fn();
+      });
+    step(0, () => {
+      const pl = host.playerPos();
+      host.addHazard(new CutHazard(this.scene, { x: pl.x, y: pl.y, angle: Math.PI / 2 }, T.warnSec, T.lineWidthPx, T.lineLengthPx, this.dmg(T.damage), col, slash));
+    });
+    step(1, () => {
+      const o = this.at();
+      const pl = host.playerPos();
+      host.addHazard(new SectorBlast(this.scene, o, Math.atan2(pl.y - o.y, pl.x - o.x), T.sweepRadius, T.sweepDeg, T.warnSec, this.dmg(T.damage), col, this.ref(this.A.art.slash)));
+    });
+    step(2, () => {
+      const pl = host.playerPos();
+      for (const an of [Math.PI / 4, -Math.PI / 4]) host.addHazard(new CutHazard(this.scene, { x: pl.x, y: pl.y, angle: an }, T.warnSec, T.lineWidthPx, T.lineLengthPx, this.dmg(T.damage), col, slash));
+      shake(this.scene, 'medium');
     });
     return s;
+  }
+
+  /** 잔상 재생: 자리를 옮기며 베고 잔상을 남긴다. 잠시 뒤 잔상들이 시간을 되감듯 같은 선을 한꺼번에 다시 벤다 */
+  private echo(p: AcroPatternDef): Run {
+    const E = this.A.echo;
+    const host = this.host!;
+    const s = new Seq(p.durationSec);
+    const ghosts: Phaser.GameObjects.Image[] = [];
+    const lines: CutLine[] = [];
+    const col = hexColor(this.A.claves.color);
+    const slash = { ref: this.ref(this.A.art.slash), px: this.A.art.slashPx };
+    this.callout(host.t('acro.skill.echo'), this.A.claves.color);
+    for (let i = 0; i < E.blinks; i++) {
+      s.at(i * E.gapSec, () => {
+        if (this.enemy.dead) return;
+        const sp = this.enemy.sprite;
+        // 떠나는 자리에 잔상
+        ghosts.push(this.scene.add.image(sp.x, sp.y, sp.texture.key, sp.frame.name).setOrigin(sp.originX, sp.originY).setFlipX(sp.flipX).setAlpha(E.ghostAlpha).setTint(col).setDepth(sp.depth - 0.02));
+        const to = this.blinkNear();
+        (sp.body as Phaser.Physics.Arcade.Body).reset(to.x, to.y);
+        this.fx(this.A.art.blinkRing, to.x, to.y, this.A.art.blinkPx).setBlendMode('ADD');
+        this.pose('slash');
+        bus.emit('sfx', { id: 'blink' });
+        const pl = host.playerPos();
+        const l = { x: pl.x, y: pl.y, angle: Math.atan2(pl.y - to.y, pl.x - to.x) + Math.PI / 2 };
+        lines.push(l);
+        host.addHazard(new CutHazard(this.scene, l, E.warnSec, E.widthPx, E.lengthPx, this.dmg(E.damage), this.color, slash));
+      });
+    }
+    // 되감기: 잔상들이 금빛으로 번쩍이며 같은 선을 다시 벤다
+    s.at(E.blinks * E.gapSec + E.replaySec, () => {
+      if (this.enemy.dead) return;
+      this.callout(host.t('acro.skill.echoReplay'), this.A.claves.color);
+      bus.emit('sfx', { id: 'warp' });
+      for (const g of ghosts) g.setAlpha(0.85);
+      for (const l of lines) host.addHazard(new CutHazard(this.scene, l, E.replayWarnSec, E.widthPx, E.lengthPx, this.dmg(E.damage), col, slash, { look: 'time' }));
+    });
+    s.at(E.blinks * E.gapSec + E.replaySec + E.replayWarnSec + 0.2, () => {
+      for (const g of ghosts) this.scene.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
+      ghosts.length = 0;
+    });
+    s.onDestroy(() => ghosts.forEach((g) => g.destroy()));
+    return s;
+  }
+
+  /** 인과 역전: 머리 위 표식이 받은 피해를 세다가, 그만큼(일부)을 방 전체 충격파로 되돌린다 */
+  private causality(p: AcroPatternDef): Run {
+    const C = this.A.causality;
+    const host = this.host!;
+    const e = this.enemy;
+    const s = new Seq(p.durationSec);
+    this.blink({ x: this.arena.x + this.arena.w / 2, y: this.arena.y + this.arena.h * 0.4 });
+    let start = e.hp;
+    let recorded = 0;
+    const label = this.scene.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: this.A.claves.color, stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(8);
+    const mark = this.scene.add.circle(0, 0, 9, hexColor(this.A.claves.color), 0).setStrokeStyle(2, hexColor(this.A.claves.color), 0.9).setDepth(8);
+    let recording = false;
+    const follow = new Seq(p.durationSec, () => {
+      label.setPosition(e.sprite.x, e.sprite.y - 40);
+      mark.setPosition(e.sprite.x, e.sprite.y - 28).setRotation(this.clock * 3);
+      if (recording) {
+        recorded = Math.max(0, start - e.hp);
+        label.setText(`${host.t('acro.causality.record')} ${Math.round(recorded)}`);
+      }
+    });
+    s.at(this.A.blink.vanishSec + this.A.blink.appearSec, () => {
+      this.pose('command');
+      this.callout(host.t('acro.skill.causality'), this.A.claves.color);
+      start = e.hp;
+      recording = true;
+    });
+    s.at(this.A.blink.vanishSec + this.A.blink.appearSec + C.recordSec, () => {
+      if (e.dead) return;
+      recording = false;
+      const dmg = causalityDamage(recorded, C.ratio, C.min, C.max);
+      label.setText(`${host.t('acro.causality.return')} ${dmg}`).setColor('#ff6a6a');
+      const a = this.arena;
+      host.addHazard(
+        new Ring(this.scene, {
+          center: this.at(),
+          fromR: 6,
+          toR: Math.hypot(a.w, a.h),
+          moveSec: C.ringSec,
+          telegraphSec: C.warnSec,
+          holdSec: 0,
+          thickness: C.thickness,
+          damage: dmg,
+          tickSec: 0,
+          color: hexColor(this.A.claves.color),
+        }),
+      );
+      this.scene.time.delayedCall(C.warnSec * 1000, () => {
+        bus.emit('sfx', { id: 'explosionLarge' });
+        shake(this.scene, 'heavy');
+      });
+    });
+    return {
+      update: (dt) => {
+        follow.update(dt);
+        return s.update(dt);
+      },
+      destroy: () => {
+        label.destroy();
+        mark.destroy();
+        s.destroy();
+      },
+    };
+  }
+
+  /** 특이점 실험 : 역설 — 방 가운데로 끌어당기며 결과 룰렛을 돌리고, 나온 결과대로 터진다 */
+  private paradox(p: AcroPatternDef): Run {
+    const X = this.A.paradox;
+    const host = this.host!;
+    const c = { x: this.arena.x + this.arena.w / 2, y: this.arena.y + this.arena.h / 2 };
+    const s = new Seq(p.durationSec);
+    const names: ParadoxOutcome[] = ['collapse', 'multiply', 'mutate', 'overload', 'fail'];
+    const result = paradoxOutcome(host.rng, X.weights);
+    const appear = this.A.blink.vanishSec + this.A.blink.appearSec;
+    this.blink({ x: c.x, y: c.y - 24 });
+    let core: Phaser.GameObjects.Sprite | null = null;
+    const roll = this.scene.add.text(c.x, c.y - 52, '', { fontFamily: 'sans-serif', fontSize: '12px', fontStyle: 'bold', color: '#ffffff', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(8);
+    let pulling = false;
+    let rolling = false;
+    let spin = 0;
+    const tick = new Seq(p.durationSec, (_t, dt) => {
+      if (pulling) {
+        const pl = host.playerPos();
+        const d = Math.hypot(c.x - pl.x, c.y - pl.y) || 1;
+        host.pushPlayer({ x: ((c.x - pl.x) / d) * X.pullSpeed, y: ((c.y - pl.y) / d) * X.pullSpeed });
+      }
+      if (rolling) {
+        spin += dt;
+        if (spin > 0.08) {
+          spin = 0;
+          roll.setText(host.t(`acro.paradox.${host.rng.pick(names)}`));
+        }
+      }
+    });
+    s.at(appear, () => {
+      this.pose('command');
+      this.callout(host.t('acro.skill.paradox'));
+      core = this.fx(this.A.art.implode, c.x, c.y, this.A.art.burstPx * 1.3);
+      core.setBlendMode('ADD');
+      pulling = true;
+      rolling = true;
+      bus.emit('sfx', { id: 'warp' });
+    });
+    s.at(appear + X.pullSec, () => {
+      pulling = false;
+    });
+    s.at(appear + X.rollSec + 0.4, () => {
+      rolling = false;
+      roll.setText(host.t(`acro.paradox.${result}`)).setColor(result === 'fail' ? '#9aff9a' : '#ff6a6a').setScale(1.4);
+      this.scene.tweens.add({ targets: roll, scale: 1, duration: 200 });
+      bus.emit('sfx', { id: result === 'fail' ? 'uiClick' : 'bossPhase' });
+    });
+    s.at(appear + X.pullSec + 0.1, () => {
+      if (this.enemy.dead) return;
+      this.paradoxResult(result, c);
+    });
+    return {
+      update: (dt) => {
+        tick.update(dt);
+        return s.update(dt);
+      },
+      destroy: () => {
+        roll.destroy();
+        s.destroy();
+      },
+    };
+  }
+
+  private paradoxResult(r: ParadoxOutcome, c: Vec2): void {
+    const X = this.A.paradox;
+    const host = this.host!;
+    const col = this.color;
+    if (r === 'collapse') {
+      host.addHazard(new SectorBlast(this.scene, c, 0, X.collapse.radius, 360, 0.55, this.dmg(X.collapse.damage), col, this.ref(this.A.art.burst)));
+      this.scene.time.delayedCall(550, () => shake(this.scene, 'heavy'));
+    } else if (r === 'multiply') {
+      const M = X.multiply;
+      const pl = host.playerPos();
+      for (let i = 0; i < M.count; i++) {
+        const an = (i / M.count) * Math.PI * 2 + host.rng.range(0, 1);
+        const at = i === 0 ? pl : { x: c.x + Math.cos(an) * M.spreadPx, y: c.y + Math.sin(an) * M.spreadPx };
+        this.scene.time.delayedCall(i * M.stepSec * 1000, () => {
+          if (this.enemy.dead) return;
+          this.fx(this.A.art.implode, at.x, at.y, this.A.art.burstPx * 0.6).setBlendMode('ADD');
+          host.addHazard(new SectorBlast(this.scene, at, 0, M.radius, 360, 0.6, this.dmg(M.damage), col, this.ref(this.A.art.burst)));
+        });
+      }
+    } else if (r === 'mutate') {
+      const M = X.mutate;
+      for (let w = 0; w < M.waves; w++) {
+        this.scene.time.delayedCall(w * M.gapSec * 1000, () => {
+          if (this.enemy.dead) return;
+          bus.emit('sfx', { id: 'shotNeedle' });
+          for (let i = 0; i < M.count; i++) host.fireEnemyBullet(c, (i / M.count) * Math.PI * 2 + w * 0.2, M.speed, M.range, this.dmg(M.damage), true, this.ref(this.A.art.shard));
+        });
+      }
+    } else if (r === 'overload') {
+      const O = X.overload;
+      const pl = host.playerPos();
+      host.addHazard(
+        new Beams(this.scene, {
+          center: () => c,
+          count: O.beams,
+          length: O.length,
+          width: O.width,
+          spin: O.spin,
+          startAngle: Math.atan2(pl.y - c.y, pl.x - c.x) + Math.PI / O.beams,
+          telegraphSec: 0.7,
+          liveSec: O.liveSec,
+          damage: this.dmg(O.damage),
+          tickSec: 0.4,
+          color: col,
+        }),
+      );
+    } else {
+      // 대실패: 미모사가 휘청이며 잠깐 크게 맞는다
+      this.exposeLeft = X.fail.exposeSec;
+      this.enemy.sprite.setTint(0x8a8a9a);
+      this.pose('vanish');
+      this.hooks.say(['acro.line.paradoxFail'], 'calm');
+    }
+  }
+
+  /** 시공 동시 절단 (4페이즈): 공간격과 시간격을 한꺼번에 — 피할 곳을 둘 다 읽어야 한다 */
+  private spacetime(p: AcroPatternDef): Run {
+    const S = this.A.spacetime;
+    const host = this.host!;
+    this.blink(this.blinkNear(), () => {
+      if (this.enemy.dead) return;
+      this.pose('slash');
+      this.callout(host.t('acro.skill.spacetime'));
+      const lines = cutLines(host.rng, host.playerPos(), S.petraLines + 1, 46);
+      lines.forEach((l, i) => host.addHazard(i < S.petraLines ? this.petraLine(l, S.warnSec, i === 0, false) : this.clavesLine(l, S.warnSec)));
+    });
+    return new Seq(p.durationSec);
   }
 
   /** 붉은 파편: 틈이 있는 원형 탄막 두 겹 */
@@ -568,7 +1128,7 @@ export class AcroController implements BossControl {
     return new Seq(p.durationSec);
   }
 
-  /** 교차 베기 (3페이즈): 방 가운데로 가서 쐐기만 남기고 벤다 */
+  /** 공간격 · 교차 (4페이즈): 방 가운데로 가서 쐐기만 남기고 공간격으로 벤다 (최대 체력 비례) */
   private crossCut(p: AcroPatternDef): Run {
     const C = this.A.crossCut;
     const host = this.host!;
@@ -576,7 +1136,8 @@ export class AcroController implements BossControl {
     this.blink(center, () => {
       if (this.enemy.dead) return;
       this.pose('slash');
-      for (const l of crossLines(host.rng, center, C.lines)) host.addHazard(new CutHazard(this.scene, l, C.warnSec, C.widthPx, C.lengthPx, this.dmg(C.damage), this.color, { ref: this.ref(this.A.art.slash), px: this.A.art.slashPx }));
+      this.callout(host.t('acro.skill.crossCut'), this.A.petra.glow);
+      crossLines(host.rng, center, C.lines).forEach((l, i) => host.addHazard(this.petraLine(l, C.warnSec, i === 0, false)));
     });
     return new Seq(p.durationSec);
   }
@@ -716,6 +1277,13 @@ export class AcroController implements BossControl {
     this.run = null;
     this.clash?.destroy();
     this.clash = null;
+    this.clearTimeLook();
+    this.cracks?.destroy();
+    this.cracks = null;
+    this.aura?.destroy();
+    this.aura = null;
+    this.voidField?.stop();
+    this.voidField = null;
     for (const e of this.summons) if (!e.dead) this.hooks.removeEnemy(e);
     this.summons = [];
     this.hooks.cinematic(false);

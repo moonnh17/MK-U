@@ -20,7 +20,8 @@ export class PlayerLife {
   constructor(private readonly run: RunScene) {}
 
   /** 피해를 받았으면 true. attacker: 때린 적(반사용, 모르면 null) */
-  hurtPlayer(amount: number, attacker: Enemy | null = null, mentalRaw?: number): boolean {
+  /** pierce: 피해 감소·흡수를 무시한다 (공간격[Petra] 최대 체력 비례 피해). 회피 무적·막기는 그대로 */
+  hurtPlayer(amount: number, attacker: Enemy | null = null, mentalRaw?: number, pierce = false): boolean {
     // 구르기로 피한 공격 (투르비용: 원심 가속)
     if (this.run.condition.dodge.invuln > 0 && amount > 0 && !this.run.session.outcome) this.run.itemRt.onDodgeAvoid();
     if (this.run.invuln > 0 || this.run.acro.cinematic || this.run.condition.dodge.invuln > 0 || this.run.dying || this.run.ctx.debugFlags.invincible || this.run.session.outcome || this.run.modal) return false;
@@ -43,7 +44,7 @@ export class PlayerLife {
     }
     const p = this.run.session.player;
     const stance = this.run.itemRt.first('hpStance');
-    const taken = this.run.itemRt.absorbOverheal(this.run.skillRt.absorb(amount * (1 - this.run.skillRt.playerMods().damageReduction) * (1 + (this.run.skillRt.playerMods().damageTaken ?? 0)) * (1 - this.run.condition.chargeGuard()) * (1 - this.run.itemRt.sums.damageTaken - this.run.itemRt.guard()) * (stance ? 1 - hpStance(p.hp, p.maxHp, stance).taken : 1)));
+    const taken = pierce ? amount : this.run.itemRt.absorbOverheal(this.run.skillRt.absorb(amount * (1 - this.run.skillRt.playerMods().damageReduction) * (1 + (this.run.skillRt.playerMods().damageTaken ?? 0)) * (1 - this.run.condition.chargeGuard()) * (1 - this.run.itemRt.sums.damageTaken - this.run.itemRt.guard()) * (stance ? 1 - hpStance(p.hp, p.maxHp, stance).taken : 1)));
     // 정신 피해: 패닉 중이면 체력 피해로 바뀐다, 극복 중이면 줄어든다
     const mental = mentalRaw ?? amount * (attacker?.def.mentalRatio ?? 0);
     const m = applyMental(p, mental, this.run.condition.overcome() ? this.run.ctx.data.player.sanity.overcome.mentalMul : 1);

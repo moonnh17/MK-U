@@ -9,11 +9,50 @@ import { steerToward } from '../../systems/motion';
 import type { SpriteRef } from '../../types/data';
 import type { RunScene } from '../RunScene';
 
+/** 시간의 틈 (아크로 미모사 시간격[Claves]): 선분 a-b, 반폭 r, 남은 시간 */
+interface Seam {
+  a: Vec2;
+  b: Vec2;
+  r: number;
+  left: number;
+}
+
 export class BulletRuntime {
+  private seams: Seam[] = [];
+
   constructor(private readonly run: RunScene) {}
 
+  /** 시간의 틈을 연다: 그 안을 지나는 탄(적·플레이어)은 틈이 닫힐 때까지 멈춘다 */
+  addSeam(a: Vec2, b: Vec2, r: number, sec: number): void {
+    this.seams.push({ a: { ...a }, b: { ...b }, r, left: sec });
+  }
+
+  /** 틈 안이면 멈추고(속도 기억), 틈이 닫혀 밖이 되면 원래 속도로 다시 날아간다. 멈춘 탄이면 true */
+  private seamHold(b: Phaser.Physics.Arcade.Image): boolean {
+    const inSeam = this.seams.some((s) => segDist(b, s.a, s.b) <= s.r);
+    const held = b.getData('seamVel') as Vec2 | undefined;
+    if (inSeam && !held) {
+      const v = (b.body as Phaser.Physics.Arcade.Body).velocity;
+      b.setData('seamVel', { x: v.x, y: v.y });
+      b.setVelocity(0, 0);
+      b.setAlpha(0.55);
+      return true;
+    }
+    if (!inSeam && held) {
+      b.setVelocity(held.x, held.y);
+      b.setData('seamVel', undefined);
+      b.setAlpha(1);
+      return false;
+    }
+    return !!held;
+  }
+
   updateBullets(dt: number): void {
+    for (const s of this.seams) s.left -= dt;
+    this.seams = this.seams.filter((s) => s.left > 0);
+    const seams = this.seams.length > 0;
     for (const b of this.run.bullets.getChildren() as Phaser.Physics.Arcade.Image[]) {
+      if ((seams || b.getData('seamVel')) && this.seamHold(b)) continue;
       const dist = Math.hypot(b.x - (b.getData('ox') as number), b.y - (b.getData('oy') as number));
       if (dist > (b.getData('range') as number)) {
         b.destroy();
@@ -32,6 +71,7 @@ export class BulletRuntime {
       }
     }
     for (const b of this.run.enemyBullets.getChildren() as Phaser.Physics.Arcade.Image[]) {
+      if ((seams || b.getData('seamVel')) && this.seamHold(b)) continue;
       const range = b.getData('range') as number | undefined;
       if (range !== undefined && Math.hypot(b.x - (b.getData('ox') as number), b.y - (b.getData('oy') as number)) > range) {
         b.destroy();
@@ -99,4 +139,13 @@ export class BulletRuntime {
     b.destroy();
     this.run.playerLife.hurtPlayer(damage, null, mental);
   }
+}
+
+/** 점과 선분 사이 거리 */
+function segDist(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
 }

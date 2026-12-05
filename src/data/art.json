@@ -1062,8 +1062,8 @@
     },
     "tile_wall_c1": {
       "file": "mku/tile_wall_c1.png",
-      "frameWidth": 64,
-      "frameHeight": 64,
+      "frameWidth": 128,
+      "frameHeight": 128,
       "frames": 1,
       "density": 2
     },
@@ -1083,8 +1083,8 @@
     },
     "tile_wall_c2": {
       "file": "mku/tile_wall_c2.png",
-      "frameWidth": 64,
-      "frameHeight": 64,
+      "frameWidth": 128,
+      "frameHeight": 128,
       "frames": 1,
       "density": 2
     },
@@ -1104,8 +1104,8 @@
     },
     "tile_wall_c3": {
       "file": "mku/tile_wall_c3.png",
-      "frameWidth": 64,
-      "frameHeight": 64,
+      "frameWidth": 128,
+      "frameHeight": 128,
       "frames": 1,
       "density": 2
     },
@@ -2035,36 +2035,36 @@
     },
     "lab_capsule": {
       "file": "mku/lab_capsule.png",
-      "frameWidth": 36,
-      "frameHeight": 64,
+      "frameWidth": 52,
+      "frameHeight": 91,
       "frames": 1,
       "density": 2
     },
     "lab_codex": {
       "file": "mku/lab_codex.png",
-      "frameWidth": 56,
-      "frameHeight": 38,
+      "frameWidth": 64,
+      "frameHeight": 91,
       "frames": 1,
       "density": 2
     },
     "lab_job_device": {
       "file": "mku/lab_job_device.png",
-      "frameWidth": 64,
-      "frameHeight": 40,
+      "frameWidth": 80,
+      "frameHeight": 67,
       "frames": 1,
       "density": 2
     },
     "lab_portal": {
       "file": "mku/lab_portal.png",
-      "frameWidth": 68,
-      "frameHeight": 60,
+      "frameWidth": 84,
+      "frameHeight": 108,
       "frames": 1,
       "density": 2
     },
     "lab_archive": {
       "file": "mku/lab_archive.png",
-      "frameWidth": 32,
-      "frameHeight": 56,
+      "frameWidth": 52,
+      "frameHeight": 109,
       "frames": 1,
       "density": 2
     },
@@ -2077,9 +2077,10 @@
     },
     "lab_window": {
       "file": "mku/lab_window.png",
-      "frameWidth": 100,
-      "frameHeight": 12,
-      "frames": 1
+      "frameWidth": 224,
+      "frameHeight": 72,
+      "frames": 1,
+      "density": 2
     },
     "skill_turret1": {
       "file": "mku/skill_turret1.png",
@@ -10070,6 +10071,146 @@
       "frameWidth": 64,
       "frameHeight": 64,
       "frames": 1
+    },
+    "lab_room": {
+      "file": "mku/lab_room.png",
+      "frameWidth": 888,
+      "frameHeight": 480,
+      "frames": 1,
+      "density": 2
+    },
+    "lab_overflow_portal": {
+      "file": "mku/lab_overflow_portal.png",
+      "frameWidth": 84,
+      "frameHeight": 113,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c1": {
+      "file": "mku/bg_backdrop_c1.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c2": {
+      "file": "mku/bg_backdrop_c2.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c3": {
+      "file": "mku/bg_backdrop_c3.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c1": {
+      "file": "mku/bg_landmark_c1.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c1_deep": {
+      "file": "mku/bg_backdrop_c1_deep.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c1_deep": {
+      "file": "mku/bg_landmark_c1_deep.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c2": {
+      "file": "mku/bg_landmark_c2.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c2_deep": {
+      "file": "mku/bg_backdrop_c2_deep.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c2_deep": {
+      "file": "mku/bg_landmark_c2_deep.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c3": {
+      "file": "mku/bg_landmark_c3.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_backdrop_c3_deep": {
+      "file": "mku/bg_backdrop_c3_deep.png",
+      "frameWidth": 768,
+      "frameHeight": 768,
+      "frames": 1,
+      "density": 2
+    },
+    "bg_landmark_c3_deep": {
+      "file": "mku/bg_landmark_c3_deep.png",
+      "frameWidth": 672,
+      "frameHeight": 672,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c1": {
+      "file": "mku/tile_door_c1.png",
+      "frameWidth": 164,
+      "frameHeight": 32,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c1_v": {
+      "file": "mku/tile_door_c1_v.png",
+      "frameWidth": 33,
+      "frameHeight": 164,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c2": {
+      "file": "mku/tile_door_c2.png",
+      "frameWidth": 112,
+      "frameHeight": 32,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c2_v": {
+      "file": "mku/tile_door_c2_v.png",
+      "frameWidth": 33,
+      "frameHeight": 112,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c3": {
+      "file": "mku/tile_door_c3.png",
+      "frameWidth": 167,
+      "frameHeight": 32,
+      "frames": 1,
+      "density": 2
+    },
+    "tile_door_c3_v": {
+      "file": "mku/tile_door_c3_v.png",
+      "frameWidth": 33,
+      "frameHeight": 167,
+      "frames": 1,
+      "density": 2
     }
   }
 }

@@ -5,14 +5,30 @@ import { bus } from '../../core/events';
 import { shake } from '../../entities/juice';
 import type { Hazard, HazardHost } from '../../entities/hazard';
 import { loopArt, playFx } from '../../skills/skillFx';
-import { segmentDist, type CutLine } from '../../systems/acroMimosa';
+import { segmentDist, voidInset, voidSafeRect, type CutLine } from '../../systems/acroMimosa';
 import type { SpriteRef } from '../../types/data';
 
-/** 공간 베기: 가는 예고 선이 짙어지다가 한 번에 갈라진다 */
+/** 베기 선의 추가 동작: 맞힘 처리 바꾸기(공간격 비례 피해), 벤 순간(화면 절단·시간의 틈), 남는 자국, 시간격 모양 */
+export interface CutOpts {
+  /** 있으면 고정 피해 대신 이걸로 맞힌다. 맞았으면 true */
+  hit?: () => boolean;
+  /** 맞힌 뒤 (시간 절단 등) */
+  onHit?: () => void;
+  /** 벤 순간 (양 끝점) */
+  onCut?: (a: Vec2, b: Vec2) => void;
+  /** 벤 자국이 sec초 남아 닿으면 간격마다 tickDamage (방을 나누는 벽) */
+  linger?: { sec: number; widthPx: number; tickDamage: number; tickSec: number };
+  /** time: 시간격 — 예고선에 시계 눈금이 새겨지고 금빛으로 번쩍인다 */
+  look?: 'space' | 'time';
+}
+
+/** 공간격·시간격 베기: 가는 예고 선이 짙어지다가 한 번에 갈라진다 */
 export class CutHazard implements Hazard {
   private readonly g: Phaser.GameObjects.Graphics;
   private left: number;
   private flash = 0;
+  private lingerLeft = 0;
+  private tick = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -23,9 +39,26 @@ export class CutHazard implements Hazard {
     private readonly damage: number,
     private readonly color: number,
     private readonly slash?: { ref: SpriteRef; px: number },
+    private readonly opts: CutOpts = {},
   ) {
     this.left = warnSec;
     this.g = scene.add.graphics().setDepth(2.2);
+  }
+
+  /** 시간격 예고: 선을 따라 시계 눈금 (차오를수록 많아진다) */
+  private ticks(a: Vec2, b: Vec2, k: number): void {
+    const n = 14;
+    const dx = (b.x - a.x) / n;
+    const dy = (b.y - a.y) / n;
+    const nx = -Math.sin(this.line.angle);
+    const ny = Math.cos(this.line.angle);
+    for (let i = 1; i < n; i++) {
+      if (i / n > k + 0.15) break;
+      const big = i % 7 === 0 ? 2 : 1;
+      const x = a.x + dx * i;
+      const y = a.y + dy * i;
+      this.g.lineStyle(1, 0xffffff, 0.5 + 0.4 * k).lineBetween(x - nx * 3 * big, y - ny * 3 * big, x + nx * 3 * big, y + ny * 3 * big);
+    }
   }
 
   private ends(): [Vec2, Vec2] {
@@ -44,13 +77,32 @@ export class CutHazard implements Hazard {
       const k = Math.max(0, this.flash / 0.18);
       this.g.clear().lineStyle(this.width * (0.6 + k), 0xffffff, 0.9 * k).lineBetween(a.x, a.y, b.x, b.y);
       this.g.lineStyle(this.width * 2 * k, this.color, 0.5 * k).lineBetween(a.x, a.y, b.x, b.y);
-      return this.flash > 0;
+      if (this.flash > 0 || !this.opts.linger) return this.flash > 0;
+      this.lingerLeft = this.opts.linger.sec;
+    }
+    // 남는 자국: 붉게 일렁이는 벽, 닿으면 간격마다 피해
+    if (this.lingerLeft > 0) {
+      const L = this.opts.linger!;
+      this.lingerLeft -= dt;
+      const fade = Math.min(1, this.lingerLeft / 0.5);
+      const pulse = 0.55 + 0.25 * Math.sin(this.lingerLeft * 14);
+      this.g.clear().lineStyle(L.widthPx * 2, this.color, 0.22 * fade).lineBetween(a.x, a.y, b.x, b.y);
+      this.g.lineStyle(L.widthPx * 0.6, this.color, pulse * fade).lineBetween(a.x, a.y, b.x, b.y);
+      this.g.lineStyle(1, 0xffffff, 0.6 * fade).lineBetween(a.x, a.y, b.x, b.y);
+      this.tick -= dt;
+      if (this.tick <= 0 && segmentDist(host.playerPos(), this.line, this.length) <= L.widthPx / 2 + host.playerRadius && host.hurtPlayer(L.tickDamage)) this.tick = L.tickSec;
+      return this.lingerLeft > 0;
     }
     this.left -= dt;
     const k = 1 - Math.max(0, this.left) / this.warnSec;
     this.g.clear().lineStyle(1 + k * 2, this.color, 0.25 + 0.6 * k).lineBetween(a.x, a.y, b.x, b.y);
+    if (this.opts.look === 'time') this.ticks(a, b, k);
     if (this.left > 0) return true;
-    if (segmentDist(host.playerPos(), this.line, this.length) <= this.width / 2 + host.playerRadius) host.hurtPlayer(this.damage);
+    if (segmentDist(host.playerPos(), this.line, this.length) <= this.width / 2 + host.playerRadius) {
+      const hit = this.opts.hit ? this.opts.hit() : host.hurtPlayer(this.damage);
+      if (hit) this.opts.onHit?.();
+    }
+    this.opts.onCut?.(a, b);
     bus.emit('sfx', { id: 'spaceRupture' });
     if (this.slash) {
       const p = host.playerPos();
@@ -229,5 +281,101 @@ export class RewindShards implements Hazard {
 
   destroy(): void {
     for (const s of this.shards) s.sp.destroy();
+  }
+}
+
+/**
+ * 붉은 허공 (4페이즈 살의의 공간): 방 가장자리부터 허공이 차오르며 안전 구역이 fullSec에 걸쳐 줄어든다.
+ * 허공 위에 있으면 간격마다 피해. 안전 구역 테두리는 붉게 일렁인다. stop()하면 걷힌다
+ */
+export class VoidField implements Hazard {
+  private readonly g: Phaser.GameObjects.Graphics;
+  private t = 0;
+  private tick = 0;
+  private stopped = false;
+
+  constructor(
+    scene: Phaser.Scene,
+    private readonly arena: { x: number; y: number; w: number; h: number },
+    private readonly s: { fullSec: number; maxInset: number; tickDamage: number; tickSec: number; color: number },
+  ) {
+    this.g = scene.add.graphics().setDepth(2.1);
+  }
+
+  stop(): void {
+    this.stopped = true;
+  }
+
+  update(dt: number, host: HazardHost): boolean {
+    if (this.stopped) return false;
+    this.t += dt;
+    const safe = voidSafeRect(this.arena, voidInset(this.t, this.s.fullSec, this.s.maxInset));
+    const a = this.arena;
+    const pulse = 0.5 + 0.2 * Math.sin(this.t * 5);
+    const g = this.g.clear().fillStyle(this.s.color, 0.16 + 0.06 * pulse);
+    // 안전 구역 바깥 네 띠
+    g.fillRect(a.x, a.y, a.w, safe.y - a.y);
+    g.fillRect(a.x, safe.y + safe.h, a.w, a.y + a.h - safe.y - safe.h);
+    g.fillRect(a.x, safe.y, safe.x - a.x, safe.h);
+    g.fillRect(safe.x + safe.w, safe.y, a.x + a.w - safe.x - safe.w, safe.h);
+    g.lineStyle(3, this.s.color, 0.35 + 0.3 * pulse).strokeRect(safe.x, safe.y, safe.w, safe.h);
+    g.lineStyle(1, 0xffffff, 0.5).strokeRect(safe.x, safe.y, safe.w, safe.h);
+    const p = host.playerPos();
+    const inside = p.x >= safe.x && p.x <= safe.x + safe.w && p.y >= safe.y && p.y <= safe.y + safe.h;
+    this.tick -= dt;
+    if (!inside && this.tick <= 0 && host.hurtPlayer(this.s.tickDamage)) this.tick = this.s.tickSec;
+    return true;
+  }
+
+  destroy(): void {
+    this.g.destroy();
+  }
+}
+
+/** 시간의 틈 (그림만): 벤 자리에 금빛 띠와 멈춘 시계 눈금이 sec초 남았다가 닫힌다. 탄 멈춤은 host.addSeam이 맡는다 */
+export class SeamFx implements Hazard {
+  private readonly g: Phaser.GameObjects.Graphics;
+  private t = 0;
+
+  constructor(
+    scene: Phaser.Scene,
+    private readonly a: Vec2,
+    private readonly b: Vec2,
+    private readonly halfW: number,
+    private readonly sec: number,
+    private readonly color: number,
+  ) {
+    this.g = scene.add.graphics().setDepth(2.15).setBlendMode('ADD');
+  }
+
+  update(dt: number): boolean {
+    this.t += dt;
+    const left = this.sec - this.t;
+    if (left <= 0) return false;
+    const fade = Math.min(1, left / 0.4, this.t / 0.15);
+    const { a, b } = this;
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const nx = -Math.sin(ang);
+    const ny = Math.cos(ang);
+    const g = this.g.clear();
+    g.lineStyle(this.halfW * 2, this.color, 0.12 * fade).lineBetween(a.x, a.y, b.x, b.y);
+    g.lineStyle(2, this.color, 0.55 * fade).lineBetween(a.x + nx * this.halfW, a.y + ny * this.halfW, b.x + nx * this.halfW, b.y + ny * this.halfW);
+    g.lineStyle(2, this.color, 0.55 * fade).lineBetween(a.x - nx * this.halfW, a.y - ny * this.halfW, b.x - nx * this.halfW, b.y - ny * this.halfW);
+    // 멈춘 시계 눈금: 틈을 따라 천천히 깜빡인다
+    const n = 18;
+    for (let i = 1; i < n; i++) {
+      const k = i / n;
+      const x = a.x + (b.x - a.x) * k;
+      const y = a.y + (b.y - a.y) * k;
+      const on = Math.sin(this.t * 3 + i * 0.7) > -0.2;
+      if (!on) continue;
+      const l = i % 3 === 0 ? this.halfW : this.halfW * 0.5;
+      g.lineStyle(1, 0xffffff, 0.7 * fade).lineBetween(x - nx * l, y - ny * l, x + nx * l, y + ny * l);
+    }
+    return true;
+  }
+
+  destroy(): void {
+    this.g.destroy();
   }
 }

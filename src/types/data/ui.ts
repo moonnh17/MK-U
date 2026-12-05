@@ -111,6 +111,9 @@ export interface UiData {
   room: { floorColor: string; wallColor: string; corridorColor: string };
   /** 챕터별 방 색 (없으면 room) */
   chapterRooms: Record<string, { floorColor: string; wallColor: string; corridorColor: string }>;
+  /** 챕터별 방 바깥 풍경 (fromStage 오름차순: 그 스테이지부터 이 풍경) */
+  backdrops: Record<string, BackdropDef[]>;
+  backdropShadow: { offsetPx: number; alpha: number };
   /** 칼 베기 이펙트 표시 시간(초) */
   slashFxSec: number;
   /** 카메라 따라가기 보간(0~1) */
@@ -126,3 +129,10 @@ export interface UiData {
   energyEmptyFlashSec: number;
   mobile: MobileLayoutData;
 }
+
+/**
+ * 방 바깥 풍경: 반복 그림(그림이 없으면 color), parallax = 카메라를 따라가는 비율(1보다 작으면 아래 멀리 있는 느낌), alpha = 그림 진하기(나머지는 color).
+ * layer: 그 위에 덮는 큰 지형지물 층(투명 그림, 바탕과 반복 주기가 달라 무늬 반복이 덜 보인다). tint: 그림에 곱하는 색(어둡게 눌러 멀리 있는 느낌)
+ */
+export interface BackdropLayer { spriteKey: string; parallax: number; alpha: number; tint?: string }
+export interface BackdropDef extends BackdropLayer { fromStage: number; color: string; layer?: BackdropLayer }

@@ -19,9 +19,9 @@ export class IllustWindow {
   constructor(ctx: GameContext) {
     this.root = el('div', '');
     this.root.id = 'illust-window';
-    this.img = el('img', 'iw-img');
+    this.img = el('img', 'il-img');
     this.img.alt = '';
-    this.root.append(this.img, el('small', 'iw-hint', ctx.t('illust.hint')));
+    this.root.append(this.img, el('small', 'il-hint', ctx.t('illust.hint')));
     document.body.appendChild(this.root);
     this.root.addEventListener('pointerdown', (e) => {
       e.stopPropagation();

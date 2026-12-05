@@ -32,6 +32,12 @@ export interface BossHost extends HazardHost {
   removeMinion(e: Enemy): void;
   /** 보스 강화·단계 개방 연출: 번쩍임·짧은 확대·화면 가운데 큰 이름 */
   bossPhaseFx(text: string, color: string, at: Vec2): void;
+  /** 최대 체력 × ratio 피해 (피해 감소·흡수 무시, 회피 무적·막기는 그대로). 맞았으면 true (공간격[Petra]) */
+  hurtPlayerRatio(ratio: number): boolean;
+  /** 시간을 베인다: 장착 스킬 재사용 대기 +sec, '시간 절단' 표시 (시간격[Claves]) */
+  timeCut(cooldownSec: number): void;
+  /** 시간의 틈: 선분 a-b 둘레 r 안을 지나는 탄(적·플레이어)이 sec초 동안 멈춘다 */
+  addSeam(a: Vec2, b: Vec2, r: number, sec: number): void;
   /** 지나갈 수 없는 장애물(지면 파괴 잔해). 문 근처·플레이어 자리면 만들지 않고 null */
   addObstacle(at: Vec2, radius: number, doorClear: number, art?: SpriteRef): { destroy(): void } | null;
 }

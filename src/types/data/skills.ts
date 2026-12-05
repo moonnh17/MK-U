@@ -140,6 +140,8 @@ export interface SpaceCutDef {
   afterSec: number;
   /** 벌어지는 동안 양쪽이 절단선을 따라 서로 반대로 미끄러지는 양 */
   slidePx: number;
+  /** 틈 빛 색 (없으면 청백색) */
+  glow?: string;
 }
 
 export interface UltimatesData {

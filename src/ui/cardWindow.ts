@@ -105,6 +105,7 @@ export class CardWindow {
       emphasizeNumbers(im, v.imprint);
       desc.append(im);
     }
+    if (v.flavor) desc.append(el('div', 'cw-flavor', v.flavor));
     const reward = v.reward ? el('div', 'cw-reward', v.reward) : null;
 
     if (mobile) {

@@ -20,6 +20,8 @@ export interface CardView {
   imprint?: string;
   /** 오버플로우 진화 카드의 플레이어 보상 */
   reward?: string;
+  /** 플레이버 문구 (아이템, 도감과 같은 글) */
+  flavor?: string;
   badges: TagBadge[];
   /** 테두리 강조 색 */
   accent: string;
@@ -96,6 +98,7 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
       levelText: '',
       gradeLabel: grade ? t(grade.nameKey) : undefined,
       desc: itemDescText(def, d.groupMultipliers, t),
+      flavor: def.flavor ? t(def.flavor) : undefined,
       badges: tagBadges(def.tags, d.tags),
       accent: grade?.color ?? '#ffffff',
       fx: fxOf(def.grade),

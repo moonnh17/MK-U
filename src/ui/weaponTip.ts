@@ -92,6 +92,13 @@ export class WeaponTip {
       row.textContent = l.text;
       body.appendChild(row);
     }
+    // 플레이버 (도감과 같은 글)
+    if (def.flavor) {
+      const fl = document.createElement('div');
+      fl.className = 'wt-flavor';
+      fl.textContent = t(def.flavor);
+      body.appendChild(fl);
+    }
     this.root.append(icon, body);
     this.root.style.display = 'flex';
   }

@@ -52,6 +52,20 @@ const WEAPONS = {
 /** 힉스필드 아이템 아이콘 (scripts/art-src/items-hf): key → 파일 */
 /** 반투명 빛이 많은 원본은 투명 문턱을 낮춰야 테두리·고리가 잘리지 않는다 (기본 0.5) */
 const ITEM_CUT = { item_dube_eye: 0.15 };
+/** 실험장 (scripts/art-src/lab-hf, 힉스필드): key → [파일, 화면 폭 px]. lab_room은 방 전체(벽 포함, 444×240)를 그대로 */
+const LAB = {
+  lab_capsule: ['capsule', 26],
+  lab_job_device: ['jobDevice', 40],
+  lab_portal: ['portal', 42],
+  lab_overflow_portal: ['overflowPortal', 42],
+  lab_codex: ['codex', 32],
+  lab_archive: ['archive', 26],
+  lab_window: ['window', 112],
+};
+const LAB_ROOM = { w: 444, h: 240 };
+const BACKDROP = 384, LANDMARK = 336, WALL = 64, DOOR_H = 16;
+const WALL_DIM = { 2: 0.68 };
+
 const ITEMS = {
   item_magi_stone: 'magiStone',
   item_gray_dumbbell: 'grayDumbbell',
@@ -264,6 +278,68 @@ function buildMageArt(outDir) {
     }
     k.write(path.join(outDir, `${key}.png`), k.resize(im, ICON, ICON, 0.5));
     out[key] = { file: `mku/${key}.png`, frameWidth: ICON, frameHeight: ICON, frames: 1 };
+  }
+  const LD = path.join(SRC, 'lab-hf');
+  if (fs.existsSync(path.join(LD, 'room.png'))) {
+    const fw = LAB_ROOM.w * DENSITY, fh = LAB_ROOM.h * DENSITY;
+    k.write(path.join(outDir, 'lab_room.png'), k.resize(k.read(path.join(LD, 'room.png')), fw, fh, null));
+    out.lab_room = { file: 'mku/lab_room.png', frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
+  }
+  for (const [key, [f, w]] of Object.entries(LAB)) {
+    if (!fs.existsSync(path.join(LD, `${f}.png`))) continue;
+    const im = trimmed(path.join(LD, `${f}.png`));
+    const fw = w * DENSITY;
+    const fh = Math.max(1, Math.round((fw * im.h) / im.w));
+    k.write(path.join(outDir, `${key}.png`), k.resize(im, fw, fh, 0.5));
+    out[key] = { file: `mku/${key}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
+  }
+  // 챕터별 방 바깥 풍경 (scripts/art-src/backdrop-hf): 바탕 c{n}[_deep].png(이음매 없는 반복 그림)은 BACKDROP px,
+  // 지형지물 l{n}[_deep].png(투명, 가장자리 비움)는 LANDMARK px 정사각형 — 주기가 달라 둘이 겹친 무늬가 잘 반복되지 않는다
+  // 반복 이음매 지우기: 반 칸 밀어 놓은 사본(이음매가 가운데로 간다)을 가장자리 띠에만 섞는다
+  const seamless = (im, band = 0.15) => {
+    const W = im.w, H = im.h, out = k.blank(W, H), b = band * Math.min(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = Math.min(1, Math.min(x, W - 1 - x, y, H - 1 - y) / b);
+      const w = t * t * (3 - 2 * t);
+      const o = (y * W + x) * 4, s = (((y + H / 2) % H) * W + ((x + W / 2) % W)) * 4;
+      for (let c = 0; c < 4; c++) out.px[o + c] = Math.round(im.px[o + c] * w + im.px[s + c] * (1 - w));
+    }
+    return out;
+  };
+  // 챕터별 벽(scripts/art-src/wall-hf/wall_c{n}.png, 이음매 없는 정사각형 → 화면 WALL px)과
+  // 전투 칸막이(door_c{n}.png, 가로로 긴 띠 → 화면 높이 DOOR_H px, 문 자리 하나에 한 장을 늘려 맞춘다, 세로 문용은 90° 돌린 사본)
+  for (const c of [1, 2, 3]) {
+    const wf = path.join(SRC, 'wall-hf', `wall_c${c}.png`);
+    if (fs.existsSync(wf)) {
+      const side = WALL * DENSITY;
+      const wall = k.resize(seamless(k.read(wf)), side, side, null);
+      // 2장 흰 철판은 어두운 바닥 옆에서 너무 튀어 눌러 준다
+      for (let i = 0; i < wall.px.length; i += 4) for (let ch = 0; ch < 3; ch++) wall.px[i + ch] = Math.round(wall.px[i + ch] * (WALL_DIM[c] ?? 1));
+      k.write(path.join(outDir, `tile_wall_c${c}.png`), wall);
+      out[`tile_wall_c${c}`] = { file: `mku/tile_wall_c${c}.png`, frameWidth: side, frameHeight: side, frames: 1, density: DENSITY };
+    }
+    const df = path.join(SRC, 'wall-hf', `door_c${c}.png`);
+    if (!fs.existsSync(df)) continue;
+    const raw = k.read(df);
+    const bb = k.bbox(raw, 40);
+    const band = k.crop(raw, 0, bb.y, raw.w, bb.h);
+    const fh = DOOR_H * DENSITY, fw = Math.round((fh * band.w) / band.h);
+    const h = k.resize(band, fw, fh, 0.5);
+    k.write(path.join(outDir, `tile_door_c${c}.png`), h);
+    out[`tile_door_c${c}`] = { file: `mku/tile_door_c${c}.png`, frameWidth: fw, frameHeight: fh, frames: 1, density: DENSITY };
+    const v = k.rotate(h, 90);
+    k.write(path.join(outDir, `tile_door_c${c}_v.png`), v);
+    out[`tile_door_c${c}_v`] = { file: `mku/tile_door_c${c}_v.png`, frameWidth: v.w, frameHeight: v.h, frames: 1, density: DENSITY };
+  }
+  for (const c of [1, 2, 3]) for (const tier of ['', '_deep']) {
+    for (const [src, key, size] of [[`c${c}${tier}`, `bg_backdrop_c${c}${tier}`, BACKDROP], [`l${c}${tier}`, `bg_landmark_c${c}${tier}`, LANDMARK]]) {
+      const f = path.join(SRC, 'backdrop-hf', `${src}.png`);
+      if (!fs.existsSync(f)) continue;
+      const side = size * DENSITY;
+      const im = size === BACKDROP ? seamless(k.read(f)) : k.read(f);
+      k.write(path.join(outDir, `${key}.png`), k.resize(im, side, side, null));
+      out[key] = { file: `mku/${key}.png`, frameWidth: side, frameHeight: side, frames: 1, density: DENSITY };
+    }
   }
   for (const [key, f] of Object.entries(ITEMS)) {
     const im = trimmed(path.join(SRC, 'items-hf', `${f}.png`));

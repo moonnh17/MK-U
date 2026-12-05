@@ -82,6 +82,21 @@
     "wallColor": "#3a4656",
     "corridorColor": "#18202a"
   },
+  "backdrops": {
+    "1": [
+      { "fromStage": 1, "spriteKey": "bg_backdrop_c1", "color": "#080707", "parallax": 0.7, "alpha": 0.6, "layer": { "spriteKey": "bg_landmark_c1", "parallax": 0.78, "alpha": 0.85, "tint": "#4e4c54" } },
+      { "fromStage": 3, "spriteKey": "bg_backdrop_c1_deep", "color": "#080607", "parallax": 0.7, "alpha": 0.5, "layer": { "spriteKey": "bg_landmark_c1_deep", "parallax": 0.78, "alpha": 0.85, "tint": "#4e4c54" } }
+    ],
+    "2": [
+      { "fromStage": 1, "spriteKey": "bg_backdrop_c2", "color": "#05080b", "parallax": 0.7, "alpha": 0.38, "layer": { "spriteKey": "bg_landmark_c2", "parallax": 0.78, "alpha": 0.85, "tint": "#4e4c54" } },
+      { "fromStage": 3, "spriteKey": "bg_backdrop_c2_deep", "color": "#05070b", "parallax": 0.7, "alpha": 0.38, "layer": { "spriteKey": "bg_landmark_c2_deep", "parallax": 0.78, "alpha": 0.85, "tint": "#4e4c54" } }
+    ],
+    "3": [
+      { "fromStage": 1, "spriteKey": "bg_backdrop_c3", "color": "#070405", "parallax": 0.7, "alpha": 0.62, "layer": { "spriteKey": "bg_landmark_c3", "parallax": 0.78, "alpha": 0.85, "tint": "#76686c" } },
+      { "fromStage": 3, "spriteKey": "bg_backdrop_c3_deep", "color": "#070304", "parallax": 0.7, "alpha": 0.62, "layer": { "spriteKey": "bg_landmark_c3_deep", "parallax": 0.78, "alpha": 0.85, "tint": "#76686c" } }
+    ]
+  },
+  "backdropShadow": { "offsetPx": 8, "alpha": 0.7 },
   "chapterRooms": {
     "2": {
       "floorColor": "#1e2630",

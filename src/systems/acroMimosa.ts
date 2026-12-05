@@ -75,3 +75,43 @@ export function clashTimes(hops: number, startGap: number, endGap: number): numb
   let t = 0;
   return Array.from({ length: hops }, (_, i) => (t += startGap * Math.pow(r, i)));
 }
+
+// ---------- 4페이즈 재구성 (시간·공간) ----------
+
+/** 공간격[Petra]: 최대 체력 비례 피해 (피해 감소 무시) */
+export function petraDamage(maxHp: number, ratio: number): number {
+  return Math.max(1, Math.round(maxHp * ratio));
+}
+
+/** 인과 역전: 기록한 실제 피해의 ratio만큼, min~max 사이로 되돌려 준다 */
+export function causalityDamage(recorded: number, ratio: number, min: number, max: number): number {
+  return clamp(Math.round(recorded * ratio), min, max);
+}
+
+export type ParadoxOutcome = 'collapse' | 'multiply' | 'mutate' | 'overload' | 'fail';
+
+/** 특이점 실험 : 역설 — 가중치로 결과 하나 */
+export function paradoxOutcome(rng: Rng, weights: Record<ParadoxOutcome, number>): ParadoxOutcome {
+  return rng.weighted((Object.keys(weights) as ParadoxOutcome[]).map((k) => ({ item: k, weight: weights[k] })));
+}
+
+/** 붉은 허공 수축: t초에 안전 구역이 방 가장자리에서 들어온 비율 (0 → maxInset, fullSec에 끝) */
+export function voidInset(t: number, fullSec: number, maxInset: number): number {
+  return clamp(t / Math.max(0.01, fullSec), 0, 1) * maxInset;
+}
+
+/** 안전 구역: 방을 가로·세로 inset 비율만큼 안으로 줄인 사각형 */
+export function voidSafeRect(a: Rect, inset: number): Rect {
+  const dx = (a.w * inset) / 2;
+  const dy = (a.h * inset) / 2;
+  return { x: a.x + dx, y: a.y + dy, w: a.w - dx * 2, h: a.h - dy * 2 };
+}
+
+/** 시간격[Claves] 되감기: 기록(시각·자리, 오래된 순)에서 sec초 전 자리. 기록이 짧으면 가장 오래된 자리 */
+export function rewindPos(history: readonly { t: number; x: number; y: number }[], now: number, sec: number): Vec2 | null {
+  if (history.length === 0) return null;
+  const want = now - sec;
+  for (const h of history) if (h.t >= want) return { x: h.x, y: h.y };
+  const last = history[history.length - 1]!;
+  return { x: last.x, y: last.y };
+}

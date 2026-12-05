@@ -421,10 +421,9 @@ for (const [key, f] of Object.entries(MY_ITEM)) sprites[key] = icon(key, path.jo
 const TILE_ROW = { 1: [0, 0], 2: [3, 1], 3: [2, 2] };
 const FLOOR_DIM = { 1: 0.45, 2: 0.45, 3: 0.32 };
 for (const [c, [col, row]] of Object.entries(TILE_ROW)) {
-  // 바닥은 어둡게 눌러 캐릭터가 잘 보이게, 벽은 바닥보다 밝게
+  // 바닥은 어둡게 눌러 캐릭터가 잘 보이게 (벽·칸막이는 build-mage-art의 힉스필드 그림)
   sprites[`tile_floor_c${c}`] = tile(`tile_floor_c${c}`, col, row, 64, FLOOR_DIM[c]);
   sprites[`tile_corridor_c${c}`] = tile(`tile_corridor_c${c}`, col, row, 64, FLOOR_DIM[c] * 0.75);
-  sprites[`tile_wall_c${c}`] = tile(`tile_wall_c${c}`, 2, 0, 32, c === '3' ? 0.5 : 0.75);
 }
 
 // ---------- 방 꾸미기 (terrain.png 바닥 변형, environment 묶음의 소품) ----------
@@ -799,27 +798,8 @@ sprites.prop_encounter_core = sheet('prop_encounter_core', single('mimosa/frames
 // 아이템 아이콘 (원본에 맞는 것이 없는 것은 직접 찍는다)
 sprites.item_orion_shield = icon('item_orion_shield', 'warrior/icon-p-shield.png', CARD_ICON);
 
-// 실험장
-const labProp = (key, x, y, fit) => { sprites[key] = sheet(key, [k.component(load('environment/ruins-atlas.png'), x, y)], fit); };
-labProp('lab_capsule', 180, 570, 32);
-labProp('lab_codex', 345, 455, 28);
-sprites.lab_job_device = sheet('lab_job_device', single('mimosa/frames/device.png'), 32);
-sprites.lab_portal = sheet('lab_portal', single('fusion/vfx-portal.png'), 34);
-sprites.lab_archive = sheet('lab_archive', single('mimosa/frames/data.png'), 28);
+// 실험장: 방·물건 그림은 힉스필드(scripts/art-src/lab-hf, build-mage-art.cjs LAB). 제미니만 원본에서
 sprites.lab_gemini = sheet('lab_gemini', single('story/mg-full.png'), 32);
-{
-  const im = k.blank(100, 12);
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 100; x++) {
-    const edge = x === 0 || y === 0 || x === 99 || y === 11;
-    const inner = x === 1 || y === 1 || x === 98 || y === 10;
-    const c = edge ? PAL.K : inner ? PAL.n : [6, 9, 12];
-    const o = (y * 100 + x) * 4;
-    im.px[o] = c[0]; im.px[o + 1] = c[1]; im.px[o + 2] = c[2]; im.px[o + 3] = 255;
-  }
-  const file = `${OUT_DIR}/lab_window.png`;
-  k.write(path.join(REPO, 'public/assets', file), im);
-  sprites.lab_window = { file, frameWidth: 100, frameHeight: 12, frames: 1 };
-}
 
 // ---------- 헥타르 스킬 (Lv1·3·5·각성 원본 묶음) ----------
 // 게임의 Lv1·2·3이 원본의 Lv1·3·5다. 애니메이션은 원본 파일목록의 프레임 수·FPS·반복을 그대로 쓴다

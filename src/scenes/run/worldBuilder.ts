@@ -13,10 +13,11 @@ import { FloorWeapon } from '../../entities/pickup';
 import { type RoomNode } from '../../systems/mapgen';
 import { RoomState, wavesForRoom } from '../../systems/roomState';
 import { plainWeapon } from '../../systems/weapons';
-import { contains, corridors, doorRect, interiorRect, roomCenter, roomRect, obstacleRects, wallRects, type Rect } from '../../systems/worldLayout';
+import { contains, corridors, doorRect, interiorRect, mapBounds, roomCenter, roomRect, obstacleRects, wallRects, type Rect } from '../../systems/worldLayout';
 import { contentChapter, stageBossId, waveChaptersOf } from '../../systems/overflow';
 import type { RunScene } from '../RunScene';
-import type { SpriteRef } from '../../types/data';
+import type { BackdropLayer, SpriteRef } from '../../types/data';
+import { backdropFor } from '../../systems/backdrop';
 
 export class WorldBuilder {
   constructor(private readonly run: RunScene) {}
@@ -34,12 +35,16 @@ export class WorldBuilder {
     // 타일 그림이 있으면 반복해서 깔고, 없으면 색
     const chapter = contentChapter(this.run.session.stage);
     const tile = (part: TilePart) => artKeys.tile(part, chapter);
+    this.addBackdrop(chapter);
     for (const c of corridors(map, this.run.m)) {
+      this.addShadow(c.floor);
+      for (const w of c.walls) this.addShadow(w);
       this.addRect(c.floor, corridorColor, 0, tile('corridor'));
       for (const w of c.walls) this.run.walls.add(this.addRect(w, wall, 1, tile('wall')));
     }
 
     for (const node of map.rooms) {
+      this.addShadow(roomRect(node, this.run.m));
       // 바닥: 방마다 변형 하나 (같은 시드면 같은 방)
       const dress = Rng.derive(this.run.ctx.config.seed, `dress-${map.chapter}-${map.stage}-${node.id}`);
       const floorN = d.mapgen.dressing.floorVariants[String(chapter)] ?? 0;
@@ -59,7 +64,7 @@ export class WorldBuilder {
 
       const doors: Door[] = [];
       for (const dir of Object.keys(node.doors) as ('n' | 's' | 'e' | 'w')[]) {
-        doors.push(new Door(this.run, doorRect(node, dir, this.run.m), doorColor, this.run.doorGroup, artKeys.door));
+        doors.push(new Door(this.run, doorRect(node, dir, this.run.m), doorColor, this.run.doorGroup, artKeys.door(chapter, dir === 'e' || dir === 'w')));
       }
       this.run.doorsByRoom.set(node.id, doors);
 
@@ -90,6 +95,38 @@ export class WorldBuilder {
       this.run.roomProps.addRoomProps(node, obs);
       this.run.roomProps.addDoorIcons(node);
     }
+  }
+
+  /** 방 바깥 풍경: 카메라보다 천천히 따라오는 반복 그림이라 방·복도가 멀리 아래 풍경 위에 떠 있는 것처럼 보인다 */
+  addBackdrop(chapter: number): void {
+    const b = backdropFor(this.run.ctx.data.ui.backdrops[String(chapter)], this.run.session.stage.stage);
+    if (!b) return;
+    this.run.cameras.main.setBackgroundColor(b.color);
+    this.addBackdropLayer(b, -2);
+    if (b.layer) this.addBackdropLayer(b.layer, -1.5);
+  }
+
+  /** 시차 레이어는 화면에 (좌표 - 스크롤 × parallax)로 그려진다: 맵 전체를 돌아다녀도 화면을 덮도록 넉넉히 */
+  private addBackdropLayer(l: BackdropLayer, depth: number): void {
+    if (!this.run.textures.exists(l.spriteKey)) return;
+    const cam = this.run.cameras.main;
+    const m = mapBounds(this.run.session.map, this.run.m);
+    const pad = 2 * Math.max(cam.width, cam.height);
+    const w = m.w * l.parallax + 2 * pad;
+    const h = m.h * l.parallax + 2 * pad;
+    this.run.add
+      .tileSprite(-pad + w / 2, -pad + h / 2, w, h, l.spriteKey)
+      .setTileScale(1 / artDensity(this.run.ctx.data.art, l.spriteKey))
+      .setScrollFactor(l.parallax)
+      .setAlpha(l.alpha)
+      .setTint(hexColor(l.tint ?? "#ffffff"))
+      .setDepth(depth);
+  }
+
+  /** 방·복도 밑 그림자 (풍경 위에 떠 있는 발판처럼) */
+  addShadow(r: Rect): void {
+    const s = this.run.ctx.data.ui.backdropShadow;
+    this.run.add.rectangle(r.x + r.w / 2, r.y + r.h / 2 + s.offsetPx, r.w, r.h, 0x000000, s.alpha).setDepth(-1);
   }
 
   /** 바닥 장식: 밟고 지나가는 잔해·패널 (지형지물 자리는 피한다) */

@@ -31,6 +31,8 @@ export class LabScene extends Phaser.Scene {
   private portal!: Phaser.GameObjects.Image;
   private overflowPortal!: Phaser.GameObjects.Image;
   private near: LabObjectDef | null = null;
+  /** 물건 이름표 (id → 글자) */
+  private labels = new Map<string, Phaser.GameObjects.Text>();
   private hintOn = false;
   private waking = false;
   private jobOpen = false;
@@ -53,6 +55,7 @@ export class LabScene extends Phaser.Scene {
     this.ctx = getContext();
     this.ctx.session = null;
     this.near = null;
+    this.labels = new Map();
     this.hintOn = false;
     this.jobOpen = false;
     this.archiveOpen = false;
@@ -72,7 +75,8 @@ export class LabScene extends Phaser.Scene {
       [r.x - w, r.y, w, r.h],
       [r.x + r.w, r.y, w, r.h],
     ] as const) {
-      this.walls.add(this.add.rectangle(x + ww / 2, y + hh / 2, ww, hh, hexColor(c.wall)).setDepth(1));
+      // 방 그림이 있으면 벽은 판정만 (그림 속 벽이 보인다)
+      this.walls.add(this.add.rectangle(x + ww / 2, y + hh / 2, ww, hh, hexColor(c.wall)).setDepth(1).setAlpha(this.textures.exists(L.roomArt.key) ? 0 : 1));
     }
 
     for (const o of L.objects) {
@@ -80,9 +84,19 @@ export class LabScene extends Phaser.Scene {
       fitArt(this.ctx.data, img, o.w, o.h);
       if (o.solid) this.walls.add(img);
       if (o.kind === 'portal') this.portal = img;
-      if (o.kind === 'overflowPortal') this.overflowPortal = img.setTint(hexColor(d.overflow.portalColor));
-      if (o.kind === 'window') this.drawWindow(o);
+      if (o.kind === 'overflowPortal') this.overflowPortal = img;
+      if (o.kind === 'window' && !this.textures.exists(L.roomArt.key)) this.drawWindow(o);
       if (o.kind === 'gemini') this.flicker(img);
+      // 이름표: 그림 위에 늘 보이게 (다가가면 그 자리에 '[F] 이름' 안내가 대신 뜬다)
+      const top = img.getBounds().top;
+      this.labels.set(
+        o.id,
+        this.add
+          .text(o.x, top - 1, this.ctx.t(`lab.object.${o.kind}`), { fontFamily: 'sans-serif', fontSize: `${d.ui.hud.fontSize - 3}px`, fontStyle: 'bold', color: c.label, stroke: '#04080c', strokeThickness: 3 })
+          .setOrigin(0.5, 1)
+          .setDepth(7)
+          .setAlpha(0.9),
+      );
     }
     this.refreshPortal();
 
@@ -96,9 +110,9 @@ export class LabScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(8)
       .setVisible(false);
-    this.add.text(r.x + 4, 4, this.ctx.t('lab.title'), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: c.light }).setDepth(8);
+    this.add.text(r.x + 4, 4, this.ctx.t('lab.title'), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: c.label, stroke: '#04080c', strokeThickness: 3 }).setDepth(8);
     this.crystalText = this.add
-      .text(r.x + r.w - 4, 4, this.ctx.t('lab.crystals', { n: this.ctx.save.data.crystals }), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: '#7ae0ff' })
+      .text(r.x + r.w - 4, 4, this.ctx.t('lab.crystals', { n: this.ctx.save.data.crystals }), { fontFamily: 'sans-serif', fontSize: `${fs}px`, color: '#7ae0ff', stroke: '#04080c', strokeThickness: 3 })
       .setOrigin(1, 0)
       .setDepth(8);
 
@@ -131,6 +145,14 @@ export class LabScene extends Phaser.Scene {
     const L = this.ctx.data.lab;
     const c = L.colors;
     const r = L.room;
+    // 힉스필드 방 그림(바닥·벽)이 있으면 그것만: 그림 속 바닥 영역이 실제 방(room)에 겹치게 늘려 놓는다
+    if (this.textures.exists(L.roomArt.key)) {
+      const [x0, y0, x1, y1] = L.roomArt.floor;
+      const dw = r.w / (x1 - x0);
+      const dh = r.h / (y1 - y0);
+      this.add.image(r.x - x0 * dw, r.y - y0 * dh, L.roomArt.key).setOrigin(0).setDisplaySize(dw, dh).setDepth(0);
+      return;
+    }
     this.add.rectangle(r.x, r.y, r.w, r.h, hexColor(c.floor)).setOrigin(0).setDepth(0);
     // 바닥 격자와 측정 눈금
     const g = this.add.graphics().setDepth(0);
@@ -175,7 +197,7 @@ export class LabScene extends Phaser.Scene {
     const on = portalActive(this.ctx.data.jobs.jobs, this.job);
     for (const [img, lit] of [[this.portal, on], [this.overflowPortal, on && this.overflowOpen()]] as const) {
       this.tweens.killTweensOf(img);
-      img.setAlpha(lit ? 1 : 0.3).setScale(1);
+      img.setAlpha(lit ? 1 : this.ctx.data.lab.portalDimAlpha).setScale(1);
       if (lit) this.tweens.add({ targets: img, scaleX: 1.12, scaleY: 1.12, duration: this.ctx.data.lab.portalPulseSec * 500, yoyo: true, repeat: -1 });
     }
   }
@@ -275,11 +297,13 @@ export class LabScene extends Phaser.Scene {
 
   private updatePrompt(): void {
     const n = this.near;
+    for (const [id, label] of this.labels) label.setVisible(id !== n?.id);
     if (n) {
+      const label = this.labels.get(n.id);
       this.prompt
         // 모바일은 공격 버튼이 '조사'로 바뀌므로 키 표시 없이 이름만
         .setText(this.ctx.t(this.ctx.uiMode === 'mobile' ? 'lab.prompt.mobile' : 'lab.prompt', { name: this.ctx.t(`lab.object.${n.kind}`) }))
-        .setPosition(n.x, n.y - n.h / 2 - 2)
+        .setPosition(n.x, label ? label.y : n.y - n.h / 2 - 2)
         .setVisible(true);
     } else {
       this.prompt.setVisible(false);

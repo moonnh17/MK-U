@@ -1893,56 +1893,6 @@ body {
   opacity: 0.6;
 }
 
-/* ---------- 인벤토리 스킬 설명 ---------- */
-.iw-detail {
-  margin-top: 8px;
-  padding: 8px 10px;
-  background: rgba(10, 16, 26, 0.9);
-  border: 1px solid #3a4a62;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 72px;
-}
-.iw-dname {
-  font-weight: bold;
-  font-size: 14px;
-}
-.iw-dmeta {
-  font-size: 11px;
-  opacity: 0.75;
-}
-.iw-dsub {
-  margin-top: 4px;
-  font-size: 11px;
-  color: #ffd23f;
-}
-.iw-dsub.met {
-  color: #7aff9a;
-}
-.iw-detail .iw-desc.dim {
-  opacity: 0.7;
-}
-
-/* 낮은 가로 화면(모바일): 인벤토리가 화면보다 길면 스크롤, 설명 칸은 촘촘하게 */
-#inventory-window {
-  overflow-y: auto;
-  justify-content: safe center;
-}
-#inventory-window.mobile .iw-detail {
-  min-height: 0;
-  padding: 5px 8px;
-  gap: 2px;
-}
-#inventory-window.mobile .iw-detail .iw-desc,
-#inventory-window.mobile .iw-dsub,
-#inventory-window.mobile .iw-dmeta {
-  font-size: 10px;
-}
-#inventory-window.mobile .iw-dname {
-  font-size: 12px;
-}
-
 /* ===== 선택 카드 (스킬·아이템·진화·전직) =====
    --accent: 등급·레벨 색. 띠 → 아이콘 칸 → 이름·레벨 칩 → 태그 → 설명 → 보상 */
 #card-window {
@@ -2297,22 +2247,94 @@ body {
   color: #ffd98a;
 }
 
-/* 캐릭터 정보창 */
+/* ===== 캐릭터 정보창: 실험 기록 단말 =====
+   선택 카드 창과 같은 언어(스캔라인 배경, 표본 유리 아이콘 칸, --accent 등급·레벨 색, 칩).
+   유리 패널 + 모서리 브래킷 + 번호 붙은 머리줄. 설명은 누르면 뜨는 카드(.iw-pop) */
 #inventory-window {
-  /* 화면보다 짧으면 가운데, 길면 위에서부터 스크롤 */
+  --ink: #e9eef5;
+  --muted: #8d9aab;
+  --line: rgba(127, 190, 255, 0.2);
+  --lab: #7fd8ff;
   justify-content: safe center;
-  background: rgba(5, 8, 12, 0.95);
+  gap: 12px;
   overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(40, 70, 110, 0.32), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(60, 40, 100, 0.22), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px),
+    rgba(4, 7, 11, 0.96);
+  color: var(--ink);
 }
+/* 머리줄: 기록 꼬리표 + 제목, 오른쪽 버튼 */
 #inventory-window .iw-head {
   width: min(1180px, 100%);
   flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  animation: iw-in 0.3s ease-out both;
 }
+#inventory-window .iw-titlebox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+}
+#inventory-window .iw-titlebox small {
+  font: bold 10px monospace;
+  letter-spacing: 0.32em;
+  color: var(--lab);
+  opacity: 0.75;
+}
+#inventory-window .iw-titlebox b {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 14px rgba(120, 190, 255, 0.4);
+}
+#inventory-window .iw-head button {
+  font: bold 13px sans-serif;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 216, 255, 0.55);
+  background: rgba(20, 40, 60, 0.65);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+#inventory-window .iw-head button:hover {
+  background: rgba(40, 80, 120, 0.75);
+  box-shadow: 0 0 10px rgba(127, 216, 255, 0.35);
+}
+#inventory-window .iw-head .iw-close {
+  border-color: rgba(255, 210, 63, 0.7);
+}
+#inventory-window .iw-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+}
+#inventory-window .iw-tabs button {
+  border: none;
+  background: transparent;
+  padding: 4px 12px;
+}
+#inventory-window .iw-tabs button.on {
+  background: var(--lab);
+  color: #06121c;
+  box-shadow: 0 0 10px rgba(127, 216, 255, 0.5);
+}
+
+/* 본문 격자 */
 .iw-sheet {
   width: min(1180px, 100%);
   display: grid;
   grid-template-columns: minmax(250px, 1fr) minmax(320px, 1.5fr);
-  gap: 10px;
+  gap: 12px;
   align-items: start;
 }
 #inventory-window.mobile .iw-sheet {
@@ -2321,200 +2343,633 @@ body {
 .iw-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
-.iw-panel {
+@keyframes iw-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 유리 패널 + 네 모서리 브래킷 */
+#inventory-window .iw-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
-  padding: 10px;
-  background: #101722;
-  border: 1px solid #3a4a60;
-  border-radius: 8px;
+  padding: 12px 12px 12px;
+  background:
+    linear-gradient(180deg, rgba(22, 34, 50, 0.82), rgba(10, 15, 22, 0.9)),
+    #0a0f15;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  animation: iw-in 0.34s ease-out both;
 }
-.iw-panel-title {
-  font-size: 15px;
+#inventory-window .iw-col-right .iw-panel:nth-child(1) { animation-delay: 60ms; }
+#inventory-window .iw-col-right .iw-panel:nth-child(2) { animation-delay: 120ms; }
+#inventory-window .iw-panel::before,
+#inventory-window .iw-panel::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--lab);
+  opacity: 0.55;
+  pointer-events: none;
+}
+#inventory-window .iw-panel::before {
+  top: -1px;
+  left: -1px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 10px 0 0 0;
+}
+#inventory-window .iw-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 10px 0;
+}
+#inventory-window .iw-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
   font-weight: bold;
-  color: #ffe6a8;
-  border-bottom: 1px solid #3a4a60;
-  padding-bottom: 5px;
+  letter-spacing: 0.06em;
+  color: #fff;
 }
+#inventory-window .iw-panel-title i {
+  font: bold 11px monospace;
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: #06121c;
+  background: var(--lab);
+  box-shadow: 0 0 8px rgba(127, 216, 255, 0.45);
+}
+#inventory-window .iw-panel-title .iw-count {
+  margin-left: auto;
+  font: bold 11px monospace;
+  font-style: normal;
+  color: var(--muted);
+}
+#inventory-window .iw-sub {
+  margin-top: 2px;
+  font: bold 10px sans-serif;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+#inventory-window .iw-hint {
+  font-size: 11px;
+  color: #6f7c8d;
+}
+#inventory-window .iw-none,
+#inventory-window .iw-empty {
+  font-size: 11px;
+  color: #5c6878;
+  margin: auto;
+}
+
+/* 01 캐릭터: 표본 유리 초상 + 직업·전직 칩 + 마기 입자 */
 .iw-hero {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
 }
-.iw-face {
+#inventory-window .iw-face {
   flex-shrink: 0;
-  width: 84px;
-  height: 84px;
-  background-color: #05080d;
-  border: 2px solid #3a4a60;
-  border-radius: 8px;
+  width: 88px;
+  height: 88px;
+  box-sizing: border-box;
+  border: 1px solid rgba(127, 216, 255, 0.45);
+  border-radius: 12px;
+  background-color: #060a0f;
+  background-image: radial-gradient(circle at 50% 60%, rgba(127, 216, 255, 0.22), transparent 70%);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85), 0 0 12px rgba(127, 216, 255, 0.18);
 }
-.iw-job {
-  font-size: 17px;
+.iw-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+#inventory-window .iw-job {
+  font-size: 19px;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(120, 190, 255, 0.35);
+}
+#inventory-window .iw-adv {
+  --accent: #8d9aab;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  background: color-mix(in srgb, var(--accent) 20%, #000);
+  color: color-mix(in srgb, var(--accent) 50%, #fff);
+  font-size: 12px;
   font-weight: bold;
 }
-.iw-adv {
-  font-size: 13px;
-  color: #c4ccd8;
-}
-.iw-coins {
-  margin-top: 4px;
-  font-size: 13px;
+#inventory-window .iw-coins {
+  font: bold 12px monospace;
   color: #cdb0ff;
 }
-.iw-meter {
-  display: grid;
-  grid-template-columns: 46px 1fr auto;
+#inventory-window .iw-coins::before {
+  content: '◆ ';
+  color: #a47aff;
+}
+/* 체력·정신력·에너지: 눈금 새긴 빛나는 막대 */
+.iw-meters {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+#inventory-window .iw-meter {
+  display: grid;
+  grid-template-columns: 44px 1fr 76px;
+  gap: 8px;
   align-items: center;
   font-size: 12px;
+  color: #c8d2df;
 }
-.iw-meter-track {
-  height: 9px;
-  background: #05080d;
-  border-radius: 4px;
+#inventory-window .iw-meter-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: #04070b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
-.iw-meter-track i {
+#inventory-window .iw-meter-track i {
   display: block;
   height: 100%;
+  border-radius: 3px;
+  box-shadow: 0 0 8px currentColor;
+  filter: saturate(1.15);
+  transition: width 0.3s ease-out;
 }
-.iw-meter b {
-  font-weight: normal;
-  color: #eef2f7;
+#inventory-window .iw-meter-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 9%, rgba(0, 0, 0, 0.45) 9% 10%);
+  pointer-events: none;
 }
+#inventory-window .iw-meter b {
+  font: bold 12px monospace;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* 무기 카드: 등급 색 그라데이션, 사용 중이면 금빛 */
 .iw-weapons {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
-.iw-weaponcard {
+#inventory-window .iw-weaponcard {
+  --accent: #5c6878;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 7px;
-  background: #0a1018;
-  border: 1px solid #3a4a60;
-  border-radius: 6px;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 8px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 16%, #0d141c), #0a0f15 60%);
 }
-.iw-weaponcard.holding {
-  box-shadow: 0 0 0 1px #ffd23f inset;
+#inventory-window .iw-weaponcard.holding {
+  box-shadow: 0 0 0 1px #ffd23f inset, 0 0 12px rgba(255, 210, 63, 0.2);
 }
-.iw-weaponcard small {
-  color: #9aa6b6;
-  font-size: 11px;
+#inventory-window .iw-weaponcard small {
+  font: bold 10px sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+#inventory-window .iw-weaponcard.holding small {
+  color: #ffd86a;
 }
 .iw-weapontop {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
 }
-.iw-weaponicon {
+#inventory-window .iw-weaponicon {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  background-color: #05080d;
-  border-radius: 4px;
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background-color: #060a0f;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%);
 }
-#inventory-window .iw-skills .iw-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+#inventory-window .iw-weaponcard .iw-name {
+  font-size: 15px;
+  color: color-mix(in srgb, var(--accent) 45%, #fff);
 }
-/* 칸마다 같은 폭으로, 카드는 칸 안에 꼭 맞게 */
-#inventory-window .iw-skills .iw-row:not(.stored) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-  align-items: stretch;
-}
-#inventory-window .iw-skills .iw-slot {
-  flex: 1 1 84px;
-  width: auto;
-  min-width: 0;
-  min-height: 92px;
-  padding: 4px;
-  text-align: center;
-}
-#inventory-window .iw-skill {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  padding: 3px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-#inventory-window .iw-skills .stored .iw-skill {
-  flex: 0 1 96px;
-  width: 96px;
-}
-.iw-skillicon {
-  display: block;
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 2px;
-  border-radius: 4px;
-}
-#inventory-window .iw-skills .iw-name {
-  font-size: 12px;
-  line-height: 1.2;
-}
-#inventory-window .iw-lv,
-#inventory-window .iw-req {
+#inventory-window .iw-weaponcard .iw-grade {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, #000);
+  color: color-mix(in srgb, var(--accent) 55%, #fff);
   font-size: 10px;
+  font-weight: bold;
 }
-.iw-itemgrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+#inventory-window .iw-weaponcard .iw-desc {
+  font-size: 12px;
+  color: #b8c3d1;
 }
-.iw-itemcell {
-  width: 48px;
-  height: 48px;
-  padding: 2px;
-  background: #05080d;
-  border: 2px solid #fff;
-  border-radius: 6px;
+#inventory-window .iw-weaponcard .iw-desc.sig {
+  color: #e0b0ff;
+}
+#inventory-window .iw-drop {
+  align-self: flex-end;
+  margin-top: 4px;
+  font: bold 11px sans-serif;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 106, 106, 0.6);
+  background: rgba(70, 20, 24, 0.6);
+  color: #ffd6d6;
   cursor: pointer;
 }
-.iw-itemcell span {
-  display: block;
-  width: 100%;
-  height: 100%;
+#inventory-window .iw-drop:hover {
+  background: rgba(120, 30, 36, 0.8);
 }
-/* 디버프 아이템: 검붉은 칸이 천천히 맥박친다 */
-.iw-itemcell.debuff {
-  background: #1a0508;
-  animation: iw-debuff 1.6s ease-in-out infinite;
-}
-@keyframes iw-debuff {
-  50% { box-shadow: 0 0 6px #c0283c; }
-}
-.iw-detail .iw-drop {
-  align-self: flex-start;
-  margin-top: 6px;
-}
-.iw-drop.armed {
+#inventory-window .iw-drop.armed {
   background: #7a1a22;
   border-color: #ff6a6a;
 }
-#inventory-window .iw-detail {
-  min-height: 92px;
-  padding: 8px;
-  background: #0a1018;
-  border: 1px solid #3a4a60;
-  border-radius: 6px;
+/* 현재 버프: 버프 색 칩 */
+.iw-buffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#inventory-window .iw-buff {
+  --accent: #8d9aab;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, #000);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--accent) 40%, #fff);
+}
+#inventory-window .iw-buffs .iw-none {
+  margin: 0;
+}
+
+/* 02 스킬: 장착 칸(점선 표본 칸) 안에 표본 유리 카드 */
+#inventory-window .iw-skills .iw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#inventory-window .iw-skills .iw-row:not(.stored) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  align-items: stretch;
+}
+#inventory-window .iw-skills .iw-slot {
+  flex: 1 1 92px;
+  width: auto;
+  min-width: 0;
+  min-height: 112px;
+  padding: 4px;
+  gap: 4px;
+  text-align: center;
+  border: 1px dashed rgba(127, 190, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  transition: border-color 0.12s, background 0.12s;
+}
+#inventory-window .iw-skills .iw-slot.fixed {
+  opacity: 1;
+  border-style: solid;
+  border-color: rgba(255, 210, 63, 0.3);
+}
+#inventory-window .iw-slot small {
+  font: bold 9px sans-serif;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+/* 스킬을 고른 동안 장착 칸이 받을 준비가 된 듯 빛난다 */
+#inventory-window:has(.iw-skill.selected) .iw-slot:not(.fixed) {
+  border-color: rgba(255, 210, 63, 0.6);
+  background: rgba(255, 210, 63, 0.05);
+}
+#inventory-window .iw-skill {
+  --accent: #9aa4b0;
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 4px 5px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  border-radius: 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, #0f1620), #0a0f15 70%);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+#inventory-window .iw-skill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+#inventory-window .iw-skill.selected {
+  box-shadow: 0 0 0 2px #ffd23f, 0 0 16px rgba(255, 210, 63, 0.45);
+}
+#inventory-window .iw-skill.awakened {
+  animation: iw-awake 2.4s ease-in-out infinite;
+}
+@keyframes iw-awake {
+  50% {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+#inventory-window .iw-skills .stored .iw-skill {
+  flex: 0 1 100px;
+  width: 100px;
+}
+#inventory-window .iw-skillicon {
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+#inventory-window .iw-skills .iw-name {
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #fff;
+}
+/* 레벨 점 + 각성 별 */
+#inventory-window .iw-lv {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  height: 10px;
+}
+#inventory-window .iw-lv i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background: transparent;
+}
+#inventory-window .iw-lv i.on {
+  background: var(--accent);
+  box-shadow: 0 0 5px var(--accent);
+}
+#inventory-window .iw-lv b {
+  margin-left: 2px;
+  font-size: 11px;
+  color: #ffd86a;
+  text-shadow: 0 0 6px rgba(255, 216, 106, 0.8);
+}
+#inventory-window .iw-req {
+  font-size: 9.5px;
+  color: #b98a8a;
+}
+#inventory-window .iw-req.met {
+  color: #7fe0a0;
+}
+#inventory-window .iw-log {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 03 아이템: 등급 색으로 빛나는 표본 칸 */
+.iw-itemgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+#inventory-window .iw-itemcell {
+  --accent: #fff;
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%), #060a0f;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+#inventory-window .iw-itemcell:hover,
+#inventory-window .iw-itemcell.on {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+#inventory-window .iw-itemcell span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+/* 디버프: 검붉게 맥박 */
+#inventory-window .iw-itemcell.debuff {
+  background: radial-gradient(circle, rgba(192, 40, 60, 0.3), transparent 72%), #14050a;
+  animation: iw-debuff 1.6s ease-in-out infinite;
+}
+/* 꺼진 아이템: 잿빛 */
+#inventory-window .iw-itemcell.spent span,
+#inventory-window .iw-dicon.spent {
+  filter: grayscale(1) brightness(0.55);
+}
+#inventory-window .iw-itemcell.spent {
+  border-color: #3a3f48;
+  background: #07090c;
+}
+@keyframes iw-debuff {
+  50% {
+    box-shadow: 0 0 8px #c0283c;
+  }
+}
+
+/* 설명 카드: 누른 칸 옆에 떠오른다 (모바일은 아래에서 올라오는 시트) */
+#inventory-window .iw-pop {
+  --accent: #7fa8d8;
+  position: fixed;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  width: min(340px, 92vw);
+  max-height: min(70vh, 520px);
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, #0f1620) 0, #0d131b 34%, #0a0f15 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+#inventory-window .iw-pop.open {
+  display: flex;
+  animation: iw-pop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes iw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+#inventory-window .iw-pop-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.4);
+  color: #cfd8e3;
+  font: bold 15px/1 sans-serif;
+  cursor: pointer;
+}
+#inventory-window .iw-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+}
+.iw-dhead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-right: 22px;
+}
+#inventory-window .iw-dicon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 10px;
+  background-color: #060a0f;
+  background-image: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8), 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+#inventory-window .iw-dname {
+  font-size: 17px;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.iw-dchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+#inventory-window .iw-chip {
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, #000);
+  color: color-mix(in srgb, var(--accent) 40%, #fff);
+  font-size: 10.5px;
+}
+#inventory-window .iw-pop .cw-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#inventory-window .iw-pop .cw-badges span {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.iw-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
 }
 #inventory-window .iw-desc {
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.5;
+  color: #d4dce7;
+}
+#inventory-window .iw-desc.dim {
+  opacity: 0.72;
+}
+#inventory-window .iw-dmeta {
+  font-size: 11px;
+  color: #e7a0a8;
+}
+#inventory-window .iw-dsub {
+  margin-top: 2px;
+  font: bold 11px sans-serif;
+  letter-spacing: 0.06em;
+  color: #ffd86a;
+}
+#inventory-window .iw-dsub.met {
+  color: #7fe0a0;
+}
+#inventory-window .iw-flavor {
+  padding-left: 8px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  font-style: italic;
+  color: #9fb0c4;
+}
+#inventory-window .iw-pop .iw-drop {
+  align-self: flex-start;
+}
+#inventory-window.mobile .iw-pop {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  top: auto;
+  width: auto;
+  max-height: 58vh;
+}
+#inventory-window.mobile .iw-pop.open {
+  animation-name: iw-sheet;
+}
+@keyframes iw-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+#inventory-window.mobile .iw-desc {
+  font-size: 12px;
 }
 #inventory-window.mobile {
   padding: 6px 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #inventory-window *,
+  #inventory-window *::before,
+  #inventory-window *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* 결산 */
@@ -4124,17 +4579,17 @@ body {
 #illust-window.show {
   opacity: 1;
 }
-.iw-img {
+.il-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   transform: scale(1.04);
   transition: transform 6s ease-out;
 }
-#illust-window.show .iw-img {
+#illust-window.show .il-img {
   transform: scale(1);
 }
-.iw-hint {
+.il-hint {
   position: absolute;
   right: 18px;
   bottom: max(14px, env(safe-area-inset-bottom));
@@ -4144,9 +4599,9 @@ body {
   color: #e6f6f8;
   opacity: 0;
   text-shadow: 0 1px 3px #000;
-  animation: iw-hint 1.6s ease-in-out 1.2s infinite alternate;
+  animation: il-hint 1.6s ease-in-out 1.2s infinite alternate;
 }
-@keyframes iw-hint {
+@keyframes il-hint {
   from {
     opacity: 0.2;
   }
@@ -4155,8 +4610,32 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .iw-img {
+  .il-img {
     transition: none;
     transform: none;
   }
+}
+/* 아이템·무기 설명: 도감과 같은 글 (수치 줄 → 능력 이름: 설명 → 플레이버) */
+#card-window .cw-desc,
+.ic-desc,
+#inventory-window .iw-desc {
+  white-space: pre-line;
+}
+.cw-flavor,
+.ic-flavor,
+.wt-flavor {
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.45;
+  color: #9fb0c4;
+}
+.ic-flavor {
+  font-size: 13px;
+}
+.wt-flavor {
+  font-size: 11.5px;
+  max-width: 280px;
 }
