@@ -18,7 +18,7 @@ MKU를 **소울나이트식 방 탐색 던전 슈터**로 다시 만드는 2D �
 ## 기술 스택
 
 - TypeScript(strict) + Phaser 3 + Vite, 테스트는 Vitest. 패키지 매니저는 npm.
-- 웹 우선, PC·모바일 브라우저(가로 화면). 서버 없음. 저장은 localStorage(영구 강화 저장은 M5).
+- 웹 우선, PC·모바일 브라우저(가로 화면). 서버는 계정 로그인·저장 동기화용 Cloudflare Worker + D1(`worker/`, `migrations/`)만. 게스트 저장은 localStorage, 로그인하면 계정 저장을 서버에 올린다(docs/DEPLOY.md).
 - 명령어: `npm run dev` / `npm run build` / `npm test` / `npm run typecheck`
 
 ## 폴더 구조
@@ -40,6 +40,8 @@ src/
   data/             *.json (수치·확률·정의)  text/ko.json (UI 문구·대사)
   types/
 tests/
+worker/             계정 API (Cloudflare Worker)
+migrations/         D1 표 정의
 public/assets/
 ```
 

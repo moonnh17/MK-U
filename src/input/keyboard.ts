@@ -42,11 +42,17 @@ export function isBoundKey(code: string, b: KeybindingsData): boolean {
   return BUTTON_ACTIONS.some((a) => b.buttons[a].includes(code));
 }
 
+/** 글 입력 칸(로그인 창 등)에 치는 키는 게임 명령으로 바꾸지 않는다 */
+export function isTyping(e: { target: EventTarget | null }): boolean {
+  const t = e.target as { tagName?: string; isContentEditable?: boolean } | null;
+  return !!t && (t.isContentEditable === true || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+}
+
 /** 브라우저 키 이벤트를 받아 눌린 키 집합을 유지한다. */
 export class KeyboardSource {
   private down = new Set<string>();
   private readonly onKeyDown = (e: KeyboardEvent) => {
-    if (!isBoundKey(e.code, this.bindings)) return;
+    if (isTyping(e) || !isBoundKey(e.code, this.bindings)) return;
     e.preventDefault();
     if (e.repeat) return;
     const debugKey = debugKeyOf(e.code, this.bindings);
@@ -58,7 +64,7 @@ export class KeyboardSource {
     this.onActivity?.();
   };
   private readonly onKeyUp = (e: KeyboardEvent) => {
-    if (!isBoundKey(e.code, this.bindings)) return;
+    if (isTyping(e) || !isBoundKey(e.code, this.bindings)) return;
     e.preventDefault();
     this.down.delete(e.code);
   };

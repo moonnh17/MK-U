@@ -12,7 +12,8 @@ import { gameData } from './data/index';
 import { validateGameData } from './data/validate';
 import { refundRemovedUpgrades } from './systems/upgrades';
 import { InputManager } from './input/inputManager';
-import { KeyboardSource } from './input/keyboard';
+import { isTyping, KeyboardSource } from './input/keyboard';
+import { AccountSync } from './core/account';
 import { TouchSource } from './input/touch';
 import { initialUiMode, nextUiMode, type UiMode } from './input/uiMode';
 import { BootScene } from './scenes/BootScene';
@@ -32,6 +33,7 @@ import { CodexWindow } from './ui/codexWindow';
 import { GeminiMini } from './ui/geminiMini';
 import { PauseWindow } from './ui/pauseWindow';
 import { TitleWindow } from './ui/titleWindow';
+import { AccountWindow } from './ui/accountWindow';
 import { Music } from './audio/music';
 import { Sfx } from './audio/sfx';
 import { WeaponTip } from './ui/weaponTip';
@@ -49,7 +51,10 @@ if (import.meta.env.DEV) {
 }
 
 // --- 모바일 브라우저 기본 동작 막기 (스크롤·확대·길게 누르기) ---
-const stop = (e: Event) => e.preventDefault();
+// 글 입력 칸(로그인 창)에서는 선택·붙여넣기 메뉴를 막지 않는다
+const stop = (e: Event) => {
+  if (!isTyping(e)) e.preventDefault();
+};
 document.addEventListener('touchmove', stop, { passive: false });
 document.addEventListener('gesturestart', stop);
 document.addEventListener('contextmenu', stop);
@@ -79,6 +84,8 @@ input.add(keyboard);
 input.add(touch);
 
 const coarse = window.matchMedia('(pointer: coarse)').matches;
+const save = new SaveStore(browserStore());
+const account = new AccountSync(save, browserStore());
 const ctx = setContext({
   config,
   data,
@@ -87,10 +94,27 @@ const ctx = setContext({
   uiMode: initialUiMode(config.ui, coarse),
   renderScale: renderScale(window.screen.width, window.screen.height, window.devicePixelRatio || 1, data.ui.baseWidth, data.ui.baseHeight, data.ui.renderScaleMin, coarse ? data.ui.renderScaleMaxMobile : data.ui.renderScaleMax),
   debug: config.debug,
-  save: new SaveStore(browserStore()),
+  save,
+  account,
 });
 
-if (refundRemovedUpgrades(ctx.save.data, data.meta.removedUpgrades) > 0) ctx.save.write();
+// 남아 있는 로그인이 있으면 계정 저장을 열고 서버와 맞춘다 (시작창은 끝날 때까지 게임 시작을 막는다)
+account.onChange = () => bus.emit('accountChanged', {});
+account.ready = account.start().then(() => {
+  if (refundRemovedUpgrades(ctx.save.data, data.meta.removedUpgrades) > 0) ctx.save.write();
+});
+// 저장 칸이 바뀌면(로그인·로그아웃) 소리 설정·결정 표시도 그 저장으로
+let lastSaveKey = save.currentKey;
+bus.on('accountChanged', () => {
+  if (save.currentKey === lastSaveKey) return;
+  lastSaveKey = save.currentKey;
+  bus.emit('muteChanged', { muted: save.data.muted });
+  bus.emit('volumeChanged', {});
+  bus.emit('saveChanged', {});
+});
+// 못 올린 진행은 연결이 돌아오거나 페이지를 닫을 때 올린다
+window.addEventListener('online', () => void account.flush());
+window.addEventListener('pagehide', () => void account.flush(true));
 
 // --- Phaser ---
 // 캔버스는 기준 해상도의 renderScale배로 그리고, 창에 맞춘 배율의 나머지만 CSS로 줄이거나 늘린다
@@ -182,6 +206,7 @@ new StoryWindow(ctx);
 new GeminiMini(ctx);
 new PauseWindow(ctx);
 new TitleWindow(ctx);
+new AccountWindow(ctx);
 new Sfx(ctx);
 new WeaponTip(ctx);
 new Music(ctx);

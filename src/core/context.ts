@@ -4,6 +4,7 @@ import type { TouchSource } from '../input/touch';
 import type { UiMode } from '../input/uiMode';
 import type { LaunchConfig } from './config';
 import type { SaveStore } from './save';
+import type { AccountSync } from './account';
 import type { DebugFlags, RunSession } from './session';
 import { formatText } from './text';
 
@@ -20,6 +21,8 @@ export interface GameContext {
   session: RunSession | null;
   /** 영구 저장 (결정·강화·기억) */
   save: SaveStore;
+  /** 계정 로그인·저장 동기화 */
+  account: AccountSync;
   /** 실제로 불러온 그림의 spriteKey (Boot가 채운다. 화면 아이콘이 그림을 쓸지 정할 때) */
   artLoaded: Set<string>;
   /** 게임 1px을 캔버스 몇 px로 그리는지 (카메라 확대에 곱한다) */

@@ -13,6 +13,7 @@ export class TitleWindow {
   private readonly hint: HTMLElement;
   /** 새로 시작하면 진행 중인 런이 사라진다는 확인창 */
   private readonly confirm: HTMLDivElement;
+  private readonly foot: HTMLDivElement;
 
   constructor(private readonly ctx: GameContext) {
     const t = ctx.t;
@@ -24,12 +25,16 @@ export class TitleWindow {
     this.menu = el('div', 'tt-menu');
     this.hint = el('small', 'tt-hint', t('title.hint'));
     this.confirm = el('div', 'tt-confirm');
-    this.root.append(logo, this.menu, this.confirm, el('div', 'tt-foot', t('title.guest')), this.hint);
+    this.foot = el('div', 'tt-foot');
+    this.root.append(logo, this.menu, this.confirm, this.foot, this.hint);
     document.body.appendChild(this.root);
     bus.on('modal', ({ kind }) => {
       this.root.style.display = kind === 'title' ? 'flex' : 'none';
     });
-    bus.on('titleShow', ({ items, focus, confirm }) => this.render(items, focus, confirm));
+    bus.on('titleShow', ({ items, focus, confirm, foot }) => {
+      this.foot.textContent = foot;
+      this.render(items, focus, confirm);
+    });
   }
 
   private render(items: readonly TitleItem[], focus: number, confirm: boolean): void {
@@ -50,10 +55,10 @@ export class TitleWindow {
     }
     this.menu.replaceChildren(
       ...items.map((it, i) => {
-        const b = el('button', `tt-item${i === focus ? ' focus' : ''}`, t(`title.${it.id}`));
+        const b = el('button', `tt-item${i === focus ? ' focus' : ''}`, t(it.id === 'account' && it.name ? 'title.logout' : `title.${it.id}`));
         b.disabled = !it.enabled;
-        // 아직 없는 기능은 흐리게 + '준비 중', 이어하기는 이어할 스테이지
-        if (it.soon) b.append(el('small', '', t('title.soon')));
+        // 이어하기는 이어할 스테이지, 로그아웃은 계정 이름
+        if (it.name) b.append(el('small', '', it.name));
         if (it.stage) b.append(el('small', '', `${it.stage.chapter}-${it.stage.stage}`));
         b.addEventListener('click', () => {
           bus.emit('sfx', { id: 'uiClick' });

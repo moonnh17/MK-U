@@ -14,7 +14,7 @@ import type { LabObjectDef } from '../types/data';
 import type { TouchControlId } from '../ui/mobileLayout';
 
 /** 실험장에서 숨기는 런 전용 터치 버튼 */
-const RUN_ONLY_BUTTONS: TouchControlId[] = ['dodge', 'weaponSpecial', 'skill1', 'skill2', 'skill3', 'ultimate', 'swapWeapon', 'inventory', 'map', 'pause'];
+const RUN_ONLY_BUTTONS: TouchControlId[] = ['dodge', 'weaponSpecial', 'skill1', 'skill2', 'skill3', 'ultimate', 'swapWeapon', 'inventory', 'map'];
 const JOB_KEYS = ['skill1', 'skill2', 'skill3'] as const;
 
 /**
@@ -249,6 +249,11 @@ export class LabScene extends Phaser.Scene {
     }
     if (this.waking || this.storyOpen) {
       this.player.setVelocity(0, 0);
+      return;
+    }
+    // Esc·일시정지 버튼: 시작창으로 (로그인·로그아웃은 시작창에서)
+    if (frame.pressed.has('pause')) {
+      this.scene.start('Title');
       return;
     }
     const speed = this.ctx.data.player.moveSpeed;

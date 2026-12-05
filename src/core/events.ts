@@ -30,9 +30,13 @@ export interface GameEvents {
   restartRequested: Record<string, never>;
 
   /** 게임을 멈추는 창(카드 선택·인벤토리)이 열리거나 닫힘 */
-  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | 'title' | 'settings' | null };
+  modal: { kind: 'cards' | 'inventory' | 'cutscene' | 'job' | 'archive' | 'codex' | 'story' | 'intro' | 'pause' | 'portal' | 'itemGet' | 'combiner' | 'overflowLog' | 'title' | 'settings' | 'account' | null };
   /** 시작창: 메뉴 항목과 고른 칸 (창을 다시 그린다) */
-  titleShow: { items: TitleItem[]; focus: number; confirm: boolean };
+  titleShow: { items: TitleItem[]; focus: number; confirm: boolean; foot: string };
+  /** 계정 로그인 창을 닫았다 (로그인했든 안 했든) */
+  accountClose: Record<string, never>;
+  /** 로그인·로그아웃·동기화 상태가 바뀌었다 */
+  accountChanged: Record<string, never>;
   /** 시작창: 진행 중인 런을 지우고 새로 시작할지 확인창의 답 */
   titleConfirm: { yes: boolean };
   /** 시작창: 메뉴 항목을 눌렀다 */

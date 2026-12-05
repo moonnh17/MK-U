@@ -155,23 +155,52 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
-/** 저장 데이터 + 쓰기. 저장소를 못 쓰면(사생활 보호 모드 등) 메모리에만 둔다 */
+/** 계정별 저장 칸 (게스트는 SAVE_KEY) */
+export function accountSaveKey(nameKey: string): string {
+  return `${SAVE_KEY}@${nameKey}`;
+}
+
+/** 저장 데이터 + 쓰기. 저장소를 못 쓰면(사생활 보호 모드 등) 메모리에만 둔다. 로그인하면 계정 칸으로 바꿔 쓴다 */
 export class SaveStore {
   data: SaveData;
+  /** 쓸 때마다 (계정 동기화가 서버에 올린다) */
+  onWrite: (() => void) | null = null;
 
-  constructor(private readonly store: KeyValueStore | null) {
-    let raw: string | null = null;
+  constructor(
+    private readonly store: KeyValueStore | null,
+    private key = SAVE_KEY,
+  ) {
+    this.data = parseSave(this.read(key));
+  }
+
+  get currentKey(): string {
+    return this.key;
+  }
+
+  /** 다른 저장 칸의 내용 (없으면 null) */
+  read(key: string): string | null {
     try {
-      raw = store?.getItem(SAVE_KEY) ?? null;
+      return this.store?.getItem(key) ?? null;
     } catch {
-      raw = null;
+      return null;
     }
-    this.data = parseSave(raw);
+  }
+
+  /** 저장 칸을 바꾼다. raw를 주면 그 내용으로 (서버에서 받은 저장), 없으면 그 칸에 있던 것으로 */
+  use(key: string, raw?: string | null): void {
+    this.key = key;
+    this.data = parseSave(raw === undefined ? this.read(key) : raw);
+    if (raw !== undefined) this.writeLocal();
   }
 
   write(): void {
+    this.writeLocal();
+    this.onWrite?.();
+  }
+
+  private writeLocal(): void {
     try {
-      this.store?.setItem(SAVE_KEY, JSON.stringify(this.data));
+      this.store?.setItem(this.key, JSON.stringify(this.data));
     } catch {
       // 저장 실패는 무시 (다음 쓰기에서 다시 시도)
     }
@@ -181,7 +210,7 @@ export class SaveStore {
   reset(): void {
     this.data = defaultSave();
     try {
-      this.store?.removeItem(SAVE_KEY);
+      this.store?.removeItem(this.key);
     } catch {
       // 무시
     }

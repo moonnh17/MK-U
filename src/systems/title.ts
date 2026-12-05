@@ -5,20 +5,24 @@ export type TitleItemId = 'start' | 'continue' | 'codex' | 'settings' | 'account
 export interface TitleItem {
   id: TitleItemId;
   enabled: boolean;
-  /** 아직 없는 기능 ('준비 중' 표시) */
-  soon?: boolean;
   /** 이어하기: 이어할 스테이지 */
   stage?: { chapter: number; stage: number };
+  /** 계정: 로그인한 이름 (있으면 '로그아웃') */
+  name?: string;
 }
 
-/** run: 이어할 런의 스테이지(없으면 null) / accounts: 로그인을 쓸 수 있다 */
-export function titleMenu(opts: { run: { chapter: number; stage: number } | null; accounts: boolean }): TitleItem[] {
+/**
+ * run: 이어할 런의 스테이지(없으면 null) / account: 로그인한 이름(게스트 null)
+ * ready: 시작 때 서버와 맞추기가 끝났다 (그 전에는 게임 시작·이어하기·로그인을 막는다)
+ */
+export function titleMenu(opts: { run: { chapter: number; stage: number } | null; account: string | null; ready: boolean }): TitleItem[] {
+  const { ready } = opts;
   return [
-    { id: 'start', enabled: true },
-    opts.run ? { id: 'continue', enabled: true, stage: { chapter: opts.run.chapter, stage: opts.run.stage } } : { id: 'continue', enabled: false },
+    { id: 'start', enabled: ready },
+    opts.run ? { id: 'continue', enabled: ready, stage: { chapter: opts.run.chapter, stage: opts.run.stage } } : { id: 'continue', enabled: false },
     { id: 'codex', enabled: true },
     { id: 'settings', enabled: true },
-    { id: 'account', enabled: opts.accounts, soon: !opts.accounts },
+    opts.account !== null ? { id: 'account', enabled: ready, name: opts.account } : { id: 'account', enabled: ready },
   ];
 }
 

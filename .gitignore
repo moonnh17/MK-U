@@ -16,3 +16,5 @@ dist/
 /Gemini_Generated_Image_ibfmocibfmocibfm.png
 /Gemini_Generated_Image_oqh7mgoqh7mgoqh7.png
 /Gemini_Generated_Image_wvqa6swvqa6swvqa.png
+# wrangler dev 로컬 상태(로컬 D1 등)
+.wrangler/
