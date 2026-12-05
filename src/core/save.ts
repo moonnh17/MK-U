@@ -50,6 +50,8 @@ export interface SaveData {
   reduceFx: boolean;
   /** 본편(3-5)을 한 번이라도 클리어했다: 실험장 오버플로우 포털이 열린다 */
   storyCleared: boolean;
+  /** 오버플로우 7-5 아크로 미모사를 한 번이라도 처치했다: 시작창 로고가 아크로판으로 */
+  acroCleared: boolean;
   /** 오버플로우 최고 도달 스테이지 (본편 기록과 따로) */
   overflowBest: { chapter: number; stage: number } | null;
   /** 첫 판 안내(1-1 연습 더미·제미니 안내·완화)를 마쳤는지: 1-1을 넘기거나 런이 끝나면 */
@@ -59,7 +61,7 @@ export interface SaveData {
 }
 
 export function defaultSave(): SaveData {
-  return { version: SAVE_VERSION, crystals: 0, upgrades: {}, cutscenes: {}, pastShards: 0, firstRunDone: false, gemini: {}, codex: { enemies: [], items: [], weapons: [] }, muted: false, musicVolume: 1, sfxVolume: 1, tutorialDone: false, reduceFx: false, storyCleared: false, overflowBest: null, guideDone: false, run: null };
+  return { version: SAVE_VERSION, crystals: 0, upgrades: {}, cutscenes: {}, pastShards: 0, firstRunDone: false, gemini: {}, codex: { enemies: [], items: [], weapons: [] }, muted: false, musicVolume: 1, sfxVolume: 1, tutorialDone: false, reduceFx: false, storyCleared: false, acroCleared: false, overflowBest: null, guideDone: false, run: null };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -113,6 +115,7 @@ export function parseSave(raw: string | null): SaveData {
     tutorialDone: o.tutorialDone === true,
     reduceFx: o.reduceFx === true,
     storyCleared: o.storyCleared === true,
+    acroCleared: o.acroCleared === true,
     guideDone: o.guideDone === true,
     run: parseRun(o.run),
     overflowBest: isObj(o.overflowBest) && nonNeg(o.overflowBest.chapter, 0) > 0 && nonNeg(o.overflowBest.stage, 0) > 0 ? { chapter: nonNeg(o.overflowBest.chapter, 0), stage: nonNeg(o.overflowBest.stage, 0) } : null,

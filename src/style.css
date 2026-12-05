@@ -3911,6 +3911,9 @@ body {
   user-select: none;
   -webkit-user-drag: none;
 }
+.tt-logo.acro {
+  filter: drop-shadow(0 0 14px rgba(255, 60, 70, 0.4)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
 .tt-menu {
   display: flex;
   flex-wrap: wrap;

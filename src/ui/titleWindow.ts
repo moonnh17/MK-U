@@ -22,7 +22,12 @@ export class TitleWindow {
     this.root.addEventListener('pointerdown', (e) => e.stopPropagation());
     // 로고 그림 (헥타르판). 글자 이름은 읽기 도구용
     const logo = el('img', 'tt-logo');
-    logo.src = 'assets/logo_hectar.webp';
+    const setLogo = () => {
+      const acro = ctx.save.data.acroCleared;
+      logo.src = acro ? 'assets/logo_acro.webp' : 'assets/logo_hectar.webp';
+      logo.classList.toggle('acro', acro);
+    };
+    setLogo();
     logo.alt = `${t('title.logo')} ${t('title.sub')}`;
     this.menu = el('div', 'tt-menu');
     this.hint = el('small', 'tt-hint', t('title.hint'));
@@ -37,6 +42,8 @@ export class TitleWindow {
       this.root.style.display = kind === 'title' ? 'flex' : 'none';
     });
     bus.on('titleShow', ({ items, focus, confirm, foot }) => {
+      // 계정을 바꾸면 저장도 바뀐다: 그릴 때마다 로고를 맞춘다
+      setLogo();
       this.foot.textContent = foot;
       this.render(items, focus, confirm);
     });

@@ -97,6 +97,10 @@ export class RoomRuntime {
             );
           // 아크로 미모사 처치(오버플로우 최종전): 처치 대화 뒤 클리어 일러스트
           const acro = bossId === this.run.ctx.data.overflow.acro.enemyId;
+          if (acro && !this.run.ctx.save.data.acroCleared) {
+            this.run.ctx.save.data.acroCleared = true;
+            this.run.ctx.save.write();
+          }
           story('bossKill', bossId, acro ? () => this.run.progression.showIllust('acroClear', offers) : offers);
         }
       }

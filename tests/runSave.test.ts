@@ -35,3 +35,11 @@ describe('런 이어하기 저장', () => {
     }
   });
 });
+
+describe('아크로 미모사 처치 기록 (시작창 로고)', () => {
+  it('없던 옛 저장은 false, 저장한 값은 그대로 되읽는다', () => {
+    const { acroCleared: _, ...old } = defaultSave();
+    expect(parseSave(JSON.stringify(old)).acroCleared).toBe(false);
+    expect(parseSave(JSON.stringify({ ...defaultSave(), acroCleared: true })).acroCleared).toBe(true);
+  });
+});
