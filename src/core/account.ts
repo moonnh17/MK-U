@@ -146,7 +146,8 @@ export class AccountSync {
     const info = this.pendingLogin;
     if (!info) return;
     this.pendingLogin = null;
-    this.adopt(info, importGuest ? JSON.stringify(this.save.data) : JSON.stringify(defaultSave()));
+    // 옮겨 와도 새 계정은 캡슐에서 깨어나는 첫 대화부터 본다
+    this.adopt(info, JSON.stringify(importGuest ? { ...this.save.data, firstRunDone: false } : defaultSave()));
     this.markDirty();
     void this.flush();
   }

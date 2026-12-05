@@ -24,6 +24,7 @@ describe('계정 저장 동기화', () => {
     const server = memoryDb();
     const a = device(server);
     a.save.data.crystals = 120;
+    a.save.data.firstRunDone = true;
     a.save.write();
     expect(hasProgress(a.save.data)).toBe(true);
     const r = await a.sync.login('Hectar', 'secret-pass', true);
@@ -32,9 +33,12 @@ describe('계정 저장 동기화', () => {
     await a.sync.flush();
     expect(a.save.currentKey).toBe(saveKeyFor('Hectar'));
     expect(a.save.data.crystals).toBe(120);
+    // 새 계정은 첫 대화부터 (게스트 칸은 그대로)
+    expect(a.save.data.firstRunDone).toBe(false);
     expect(a.sync.status).toBe('synced');
     // 게스트 칸은 그대로 남는다
     expect(JSON.parse(a.m.get(SAVE_KEY)!).crystals).toBe(120);
+    expect(JSON.parse(a.m.get(SAVE_KEY)!).firstRunDone).toBe(true);
   });
 
   it('옮기지 않으면 계정은 처음부터', async () => {
