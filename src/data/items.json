@@ -1,6 +1,6 @@
 {
   "codexLore": {
-    "commoner": ["slimeStew", "magicasol", "steelCastleFigure", "afroBelt", "chainRing", "magiStone", "grayDumbbell"],
+    "commoner": ["slimeStew", "magicasol", "steelCastleFigure", "afroBelt", "chainRing", "magiStone", "grayDumbbell", "makeshiftBattery"],
     "elite": ["leeSeal", "hanwooSteak"],
     "books": ["elegantMagi", "combatTheory", "magowikiCodex", "atrosCodex", "gisupStone", "warDiary", "snellLaw"],
     "warRelic": ["namelessSword", "namelessHelm", "brokenHilt", "warriorMemory", "wonhonLump", "bloodRider"],
@@ -195,6 +195,9 @@
     { "id": "grayDumbbell", "codexNo": 50, "nameKey": "item.grayDumbbell", "descKey": "item.grayDumbbell.desc", "flavor": "codex.itemFlavor.grayDumbbell", "grade": "common", "pool": "normal", "tags": ["physical"],
       "effects": [{ "kind": "damage", "scope": "physical", "value": 0.1, "group": "damagePct" }],
       "spriteKey": "item_gray_dumbbell", "color": "#8a8a96", "size": 8 },
+    { "id": "makeshiftBattery", "codexNo": 81, "nameKey": "item.makeshiftBattery", "descKey": "item.makeshiftBattery.desc", "flavor": "codex.itemFlavor.makeshiftBattery", "grade": "common", "pool": "normal", "tags": [],
+      "effects": [{ "kind": "energyGain", "value": 0.2, "group": "damagePct" }],
+      "spriteKey": "item_makeshift_battery", "color": "#c8a060", "size": 8 },
     { "id": "goldenEmberFruit", "codexNo": 51, "nameKey": "item.goldenEmberFruit", "descKey": "item.goldenEmberFruit.desc", "flavor": "codex.itemFlavor.goldenEmberFruit", "abilityNameKey": "item.goldenEmberFruit.ability", "abilityDescKey": "item.goldenEmberFruit.abilityDesc", "grade": "rare", "pool": "normal", "tags": [],
       "effects": [{"kind": "elementDamage", "element": "fire", "value": 0.15, "group": "damagePct"}, {"kind": "burnDamage", "value": 0.25, "group": "damagePct"}, {"kind": "energyGain", "value": 0.1, "group": "damagePct"}],
       "spriteKey": "item_golden_ember_fruit", "color": "#ffb04a", "size": 8 },
@@ -208,7 +211,7 @@
       "effects": [{"kind": "elementDamage", "element": "ice", "value": 0.15, "group": "damagePct"}, {"kind": "slowPower", "value": 0.25, "group": "damagePct"}],
       "spriteKey": "item_cold_of_cold", "color": "#5ad0f0", "size": 8 },
     { "id": "astrape", "codexNo": 55, "nameKey": "item.astrape", "descKey": "item.astrape.desc", "flavor": "codex.itemFlavor.astrape", "abilityNameKey": "item.astrape.ability", "abilityDescKey": "item.astrape.abilityDesc", "grade": "legendary", "pool": "normal", "tags": [],
-      "effects": [{"kind": "elementDamage", "element": "lightning", "value": 0.3, "group": "damagePct"}, {"kind": "chainRange", "value": 0.3, "group": "damagePct"}, {"kind": "energyGain", "value": 0.1, "group": "damagePct"}],
+      "effects": [{"kind": "dodgeDistance", "value": 0.1}, {"kind": "chainRange", "value": 0.3, "group": "damagePct"}, {"kind": "energyGain", "value": 0.1, "group": "damagePct"}, {"kind": "ultimateCooldown", "value": 0.1, "ultimate": "thunderbolt"}],
       "spriteKey": "item_astrape", "color": "#ffd83a", "size": 8 },
     { "id": "elementCompass", "codexNo": 56, "nameKey": "item.elementCompass", "descKey": "item.elementCompass.desc", "flavor": "codex.itemFlavor.elementCompass", "abilityNameKey": "item.elementCompass.ability", "abilityDescKey": "item.elementCompass.abilityDesc", "grade": "rare", "pool": "normal", "tags": [],
       "effects": [{"kind": "elementDamage", "element": "all", "value": 0.1, "group": "damagePct"}, {"kind": "cycleWindow", "value": 1}, {"kind": "energyGain", "value": 0.05, "group": "damagePct"}],

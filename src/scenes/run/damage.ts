@@ -210,7 +210,9 @@ export class DamageRuntime {
   /** 태그별 피해 증가: 아이템 + 들고 있는 무기 */
   tagBonus(): TagBonus {
     const it = this.run.itemRt.sums.damage;
-    return { physical: it.physical + (this.run.weaponDef().equipBonus?.physicalDamage ?? 0), magic: it.magic, tech: it.tech };
+    // 실험체의 기억 태그 피해 강화도 같은 종류라 더한다
+    const m = this.run.session.player.meta;
+    return { physical: it.physical + (this.run.weaponDef().equipBonus?.physicalDamage ?? 0) + (m.physicalDamage ?? 0), magic: it.magic + (m.magicDamage ?? 0), tech: it.tech + (m.techDamage ?? 0) };
   }
 
   /** 근접·원거리 피해 증가: 들고 있는 무기 + 아이템 + 무기 숙련 + 전장의 함성 (같은 종류라 더한다) */

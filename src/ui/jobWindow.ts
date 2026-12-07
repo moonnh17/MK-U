@@ -1,10 +1,13 @@
 /**
- * 직업 선택 장치 창 (DOM). 3직업을 보여 주고 마기학자만 고를 수 있다(마기법사·전사는 잠김).
+ * 직업 선택 장치 창 (DOM). 직업마다 큰 스프라이트(일러스트 카드)·스탯·전직 갈래를 보여 준다. 잠긴 직업은 흐리게.
  * PC: 클릭 또는 1/2/3, Esc로 닫기. 모바일: 탭.
  */
 import type { GameContext } from '../core/context';
 import { bus } from '../core/events';
 import { jobChoices } from '../systems/lab';
+import { playerArtKey } from '../systems/art';
+import { applyArtIcon } from './artIcon';
+import { el } from './dom';
 
 export class JobWindow {
   private readonly root: HTMLDivElement;
@@ -32,25 +35,48 @@ export class JobWindow {
     head.querySelector('b')!.textContent = t('job.title');
     head.querySelector('small')!.textContent = t(mobile ? 'job.hint.mobile' : 'job.hint.pc');
 
-    const list = document.createElement('div');
-    list.className = 'cw-list';
-    jobChoices(this.ctx.data.jobs.jobs).forEach((j, i) => {
-      const el = document.createElement('div');
-      el.className = 'cw-card';
-      if (!j.enabled) el.classList.add('locked');
-      if (j.id === selected) el.classList.add('selected');
-      const top = document.createElement('div');
-      top.className = 'cw-top';
-      top.textContent = `${mobile ? '' : `${i + 1}  `}${j.enabled ? (j.id === selected ? t('job.selected') : '') : t('job.locked')}`;
-      const name = document.createElement('div');
-      name.className = 'cw-name';
-      name.textContent = t(j.nameKey);
-      const desc = document.createElement('div');
-      desc.className = 'cw-desc';
-      desc.textContent = t('job.advancements', { list: j.advancementKeys.map((k) => t(k)).join(' / ') });
-      el.append(top, name, desc);
-      if (j.enabled) el.addEventListener('click', () => bus.emit('labJobPicked', { jobId: j.id }));
-      list.appendChild(el);
+    // 직업마다 일러스트처럼: 빛 기둥 위에 선 큰 스프라이트, 스탯 막대, 전직 두 갈래
+    const d = this.ctx.data;
+    const list = el('div', 'jw-list');
+    const statMax = Math.max(...d.jobs.jobs.flatMap((j) => [d.player.maxHp + j.stats.maxHp, d.player.sanity.base + j.stats.sanity, d.player.energy.max + j.stats.energy]));
+    jobChoices(d.jobs.jobs).forEach((j, i) => {
+      const def = d.jobs.jobs.find((x) => x.id === j.id)!;
+      const [a, b] = def.advancements;
+      const card = el('div', `jw-card${j.enabled ? '' : ' locked'}${j.id === selected ? ' selected' : ''}`);
+      card.style.setProperty('--c1', a?.color ?? '#7ae0e0');
+      card.style.setProperty('--c2', b?.color ?? a?.color ?? '#7ae0e0');
+      card.style.setProperty('--i', String(i));
+      const hero = el('div', 'jw-hero');
+      const art = el('span', 'jw-art');
+      applyArtIcon(art, this.ctx, playerArtKey(this.ctx.artLoaded, d.player.spriteKey, j.id, null), d.player.color);
+      hero.append(el('i', 'jw-rays'), el('i', 'jw-ring'), art);
+      if (!mobile) hero.append(el('span', 'jw-key', String(i + 1)));
+      if (j.id === selected) hero.append(el('span', 'jw-tag', t('job.selected')));
+      else if (!j.enabled) hero.append(el('span', 'jw-tag', t('job.locked')));
+      const stats = el('div', 'jw-stats');
+      for (const [k, v] of [
+        ['codex.stat.hp', d.player.maxHp + def.stats.maxHp],
+        ['codex.stat.sanity', d.player.sanity.base + def.stats.sanity],
+        ['codex.stat.energy', d.player.energy.max + def.stats.energy],
+      ] as const) {
+        const row = el('div', `jw-stat ${k.split('.').pop()}`);
+        const bar = el('i', '');
+        bar.style.setProperty('--p', `${(v / statMax) * 100}%`);
+        row.append(el('span', '', t(k)), bar, el('b', '', String(v)));
+        stats.appendChild(row);
+      }
+      const advs = el('div', 'jw-advs');
+      for (const ad of def.advancements) {
+        const chip = el('div', 'jw-adv');
+        chip.style.setProperty('--c', ad.color);
+        const face = el('span', 'jw-adv-face');
+        applyArtIcon(face, this.ctx, playerArtKey(this.ctx.artLoaded, d.player.spriteKey, j.id, ad.id), ad.color);
+        chip.append(face, el('span', '', t(ad.nameKey)));
+        advs.appendChild(chip);
+      }
+      card.append(hero, el('div', 'jw-name', t(j.nameKey)), stats, el('small', 'jw-advlabel', t('job.advLabel')), advs);
+      if (j.enabled) card.addEventListener('click', () => bus.emit('labJobPicked', { jobId: j.id }));
+      list.appendChild(card);
     });
 
     const close = document.createElement('button');

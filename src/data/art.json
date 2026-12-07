@@ -800,6 +800,12 @@
       "frameHeight": 892,
       "frames": 1
     },
+    "item_makeshift_battery": {
+      "file": "mku/item_makeshift_battery.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
     "item_slime_stew": {
       "file": "mku/item_slime_stew.png",
       "frameWidth": 64,

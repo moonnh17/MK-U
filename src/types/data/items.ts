@@ -129,8 +129,10 @@ export type ItemEffect =
   | { kind: 'dodgeCdReduce'; value: number }
   /** 구르는 동안 적 공격(탄·근접·장판)을 피하면 durationSec 동안 무기 공격 속도 +value (투르비용: 원심 가속) */
   | { kind: 'dodgeHaste'; durationSec: number; value: number }
-  /** 궁극기 쿨타임 감소 비율 (스킬 쿨타임 감소와 따로) */
-  | { kind: 'ultimateCooldown'; value: number }
+  /** 궁극기 쿨타임 감소 비율 (스킬 쿨타임 감소와 따로). ultimate가 있으면 그 궁극기만 (아스트라페: 벼락) */
+  | { kind: 'ultimateCooldown'; value: number; ultimate?: string }
+  /** 회피 이동 거리 +value 비율 (구르기 속도·점멸·도약 거리, 아스트라페) */
+  | { kind: 'dodgeDistance'; value: number }
   /** 무기 치명타 확률 + (크레퓌스퀼) */
   | { kind: 'critChance'; value: number }
   /** 무기 치명타 피해 배율 + (크레퓌스퀼) */

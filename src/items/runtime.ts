@@ -436,7 +436,12 @@ export class ItemRuntime {
   }
 
   /** 값만 있는 효과의 합 (치명타 확률·치명타 피해·회피 재사용 감소) */
-  total(kind: 'critChance' | 'critDamage' | 'dodgeCdReduce' | 'ultimateCooldown' | 'roarBoost' | 'burnDamage' | 'slowDuration' | 'slowPower' | 'chainRange' | 'cycleWindow'): number {
+  /** 이 궁극기의 쿨타임 감소 합 (모든 궁극기 + 이 궁극기 전용) */
+  ultimateCooldownFor(ultimateId: string): number {
+    return this.each('ultimateCooldown').reduce((s, { e }) => s + (!e.ultimate || e.ultimate === ultimateId ? e.value : 0), 0);
+  }
+
+  total(kind: 'critChance' | 'critDamage' | 'dodgeCdReduce' | 'dodgeDistance' | 'roarBoost' | 'burnDamage' | 'slowDuration' | 'slowPower' | 'chainRange' | 'cycleWindow'): number {
     return this.each(kind).reduce((s, { e }) => s + e.value, 0);
   }
 

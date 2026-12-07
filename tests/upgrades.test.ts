@@ -9,8 +9,9 @@ const up = (id: string) => U.find((u) => u.id === id)!;
 const JOB = 'magiScholar';
 
 describe('강화 표 (기획서)', () => {
-  it('스탯 강화는 없고 체력·보호막만 남는다', () => {
-    expect(U.map((u) => u.id)).toEqual(['maxHp', 'sanity']);
+  it('생존·전투·보급 강화, 시작 상자 강화는 2000 한 번', () => {
+    expect(U.map((u) => u.id)).toEqual(['maxHp', 'sanity', 'energy', 'techDamage', 'magicDamage', 'physicalDamage', 'startChest', 'awakenItemChance']);
+    expect(up('startChest').costs).toEqual([2000]);
   });
   it('최대 체력: 기본 체력 +5, 최대 5, 40·80·150·250·400', () => {
     expect(up('maxHp')).toMatchObject({ perLevel: 5, costs: [40, 80, 150, 250, 400] });
@@ -62,18 +63,29 @@ describe('강화·초기화', () => {
 });
 
 describe('런 시작 적용', () => {
-  it('기본 체력·보호막', () => {
-    expect(upgradeBonus({ maxHp: 3, sanity: 1 }, U)).toEqual({ maxHp: 15, sanity: 10 });
+  it('종류별 합', () => {
+    const b = upgradeBonus({ maxHp: 3, sanity: 1, techDamage: 2, startChest: 1 }, U);
+    expect(b).toMatchObject({ maxHp: 15, sanity: 10, energy: 0, startChest: 1 });
+    expect(b.techDamage).toBeCloseTo(0.06);
   });
-  it('강화 없으면 그대로', () => {
-    expect(newPlayerState(gameData, JOB).meta).toEqual({ maxHp: 0, sanity: 0 });
+  it('강화 없으면 직업 차이만', () => {
+    const st = gameData.jobs.jobs.find((j) => j.id === JOB)!.stats;
+    expect(newPlayerState(gameData, JOB).meta).toMatchObject({ maxHp: st.maxHp, sanity: st.sanity, energy: st.energy, techDamage: 0 });
   });
-  it('기본 체력·보호막 강화가 시작 값에 들어간다', () => {
-    const p = newPlayerState(gameData, JOB, { maxHp: 2, sanity: 1 });
-    expect(p.meta).toEqual({ maxHp: 10, sanity: 10 });
-    expect(p.maxHp).toBe(gameData.player.maxHp + 10);
+  it('직업 차이 + 강화가 시작 값에 들어간다', () => {
+    const st = gameData.jobs.jobs.find((j) => j.id === JOB)!.stats;
+    const p = newPlayerState(gameData, JOB, { maxHp: 2, sanity: 1, energy: 1 });
+    expect(p.maxHp).toBe(gameData.player.maxHp + st.maxHp + 10);
     expect(p.hp).toBe(p.maxHp);
-    expect(p.sanityMax).toBe(gameData.player.sanity.base + 10);
+    expect(p.sanityMax).toBe(gameData.player.sanity.base + st.sanity + 10);
+    expect(p.energyMax).toBe(gameData.player.energy.max + st.energy + 10);
+  });
+  it('직업 특색: 마기학자 정신력, 마기법사 에너지, 전사 체력이 가장 높다', () => {
+    const ps = Object.fromEntries(['magiScholar', 'magiMage', 'warrior'].map((j) => [j, newPlayerState(gameData, j)]));
+    const top = (k: 'sanityMax' | 'energyMax' | 'maxHp') => Object.entries(ps).sort((a, b) => b[1][k] - a[1][k])[0]![0];
+    expect(top('sanityMax')).toBe('magiScholar');
+    expect(top('energyMax')).toBe('magiMage');
+    expect(top('maxHp')).toBe('warrior');
   });
 });
 

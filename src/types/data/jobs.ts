@@ -21,6 +21,8 @@ export interface JobDef {
   startUltimate: string;
   /** 시작 무기 (1번 칸) */
   startWeapon: string;
+  /** 기본 스탯(player.json)에 더하는 직업 차이: 체력·정신력·최대 에너지 */
+  stats: { maxHp: number; sanity: number; energy: number };
   /** 전직 전 카드로 나오는 계열 */
   preSchools: SchoolId[];
   /**

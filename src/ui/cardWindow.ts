@@ -106,6 +106,10 @@ export class CardWindow {
       desc.append(im);
     }
     if (v.flavor) desc.append(el('div', 'cw-flavor', v.flavor));
+    if (v.awaken) {
+      c.classList.add('awaken');
+      desc.prepend(el('div', 'cw-awaken', v.awaken));
+    }
     const reward = v.reward ? el('div', 'cw-reward', v.reward) : null;
 
     if (mobile) {

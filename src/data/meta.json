@@ -20,28 +20,14 @@
     "countSec": 0.35
   },
   "upgrades": [
-    {
-      "id": "maxHp",
-      "kind": "maxHp",
-      "perLevel": 5,
-      "costs": [
-        40,
-        80,
-        150,
-        250,
-        400
-      ]
-    },
-    {
-      "id": "sanity",
-      "kind": "sanity",
-      "perLevel": 10,
-      "costs": [
-        100,
-        250,
-        500
-      ]
-    }
+    {"id": "maxHp", "kind": "maxHp", "category": "survival", "perLevel": 5, "costs": [40, 80, 150, 250, 400]},
+    {"id": "sanity", "kind": "sanity", "category": "survival", "perLevel": 10, "costs": [100, 250, 500]},
+    {"id": "energy", "kind": "energy", "category": "survival", "perLevel": 10, "costs": [60, 120, 200, 320, 480]},
+    {"id": "techDamage", "kind": "techDamage", "category": "combat", "perLevel": 0.03, "costs": [80, 160, 300, 500, 800]},
+    {"id": "magicDamage", "kind": "magicDamage", "category": "combat", "perLevel": 0.03, "costs": [80, 160, 300, 500, 800]},
+    {"id": "physicalDamage", "kind": "physicalDamage", "category": "combat", "perLevel": 0.03, "costs": [80, 160, 300, 500, 800]},
+    {"id": "startChest", "kind": "startChest", "category": "supply", "perLevel": 1, "costs": [2000]},
+    {"id": "awakenItemChance", "kind": "awakenItemChance", "category": "supply", "perLevel": 0.04, "costs": [200, 450, 800]}
   ],
   "removedUpgrades": {
     "ids": [

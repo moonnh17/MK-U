@@ -12,6 +12,8 @@ import { cutsceneSlots, pastSlots } from '../systems/memories';
 import { buyUpgrade, nextCost, resetUpgrades, spentOn, upgradeLevel } from '../systems/upgrades';
 import type { UpgradeDef } from '../types/data';
 import { el } from './dom';
+import { applyArtIcon } from './artIcon';
+import { playerArtKey } from '../systems/art';
 
 type Tab = 'past' | 'present' | 'subject';
 
@@ -49,82 +51,100 @@ export class ArchiveWindow {
 
   private render(): void {
     const t = this.ctx.t;
+    // 다시 그려도 같은 탭이면 스크롤 위치를 지킨다
+    const keep = this.root.dataset.tab === this.tab ? (this.root.querySelector('.ax-body')?.scrollTop ?? 0) : 0;
+    this.root.dataset.tab = this.tab;
     this.root.className = this.ctx.uiMode;
     this.root.replaceChildren();
-
-    const head = el('div', 'iw-head');
-    const tabs = el('div', 'iw-tabs');
+    // 창 크기는 탭과 상관없이 고정, 안쪽만 스크롤한다 (도감과 같은 틀)
+    const frame = el('div', 'ax-frame');
+    const head = el('div', 'ax-head');
+    const tabs = el('div', 'ax-tabs');
     for (const id of ['past', 'present', 'subject'] as const) {
-      const b = el('button', this.tab === id ? 'on' : '', t(`archive.tab.${id}`));
+      const b = el('button', `ax-btn${this.tab === id ? ' on' : ''}`, t(`archive.tab.${id}`));
       b.addEventListener('click', () => {
         this.tab = id;
         this.render();
       });
       tabs.appendChild(b);
     }
-    const close = el('button', '', t('archive.close'));
+    const close = el('button', 'ax-btn', t('archive.close'));
     close.addEventListener('click', () => bus.emit('archiveClose', {}));
-    head.append(el('b', '', t('archive.title')), tabs, close);
+    head.append(el('b', 'ax-title', t('archive.title')), tabs, el('span', 'ax-crystals', t('archive.crystals', { n: this.ctx.save.data.crystals })), close);
 
-    const body = this.tab === 'past' ? this.pastTab() : this.tab === 'present' ? this.presentTab() : this.subjectTab();
-    this.root.append(head, body, el('div', 'iw-hint', t(this.ctx.uiMode === 'mobile' ? 'archive.hint.mobile' : 'archive.hint.pc')));
+    const body = el('div', 'ax-body');
+    body.appendChild(this.tab === 'past' ? this.pastTab() : this.tab === 'present' ? this.presentTab() : this.subjectTab());
+    frame.append(head, body, el('div', 'ax-hint', t(this.ctx.uiMode === 'mobile' ? 'archive.hint.mobile' : 'archive.hint.pc')));
+    this.root.appendChild(frame);
     this.root.style.display = 'flex';
+    body.scrollTop = keep;
+  }
+
+  /** 묶음 하나: 머리말 + 칸 격자 */
+  private section(title: string, cells: HTMLElement[], note?: string): HTMLElement {
+    const sec = el('section', 'ax-sec');
+    const h = el('h3', '', title);
+    if (note) h.appendChild(el('small', '', note));
+    const grid = el('div', 'ax-grid');
+    grid.append(...cells);
+    sec.append(h, grid);
+    return sec;
+  }
+
+  private cell(open: boolean, top: string, name: string, onClick?: () => void): HTMLElement {
+    const c = el('div', `ax-cell${open ? ' open' : ''}`);
+    c.append(el('small', '', top), el('b', '', name));
+    if (onClick) c.addEventListener('click', onClick);
+    return c;
   }
 
   private pastTab(): HTMLElement {
     const t = this.ctx.t;
     const mem = this.ctx.data.meta.memory;
     const have = this.ctx.save.data.pastShards;
-    const wrap = el('div', 'ar-body');
-    wrap.appendChild(el('div', 'iw-sub', t('archive.past.count', { have: Math.min(have, mem.pastSlots), slots: mem.pastSlots })));
-    const grid = el('div', 'ar-grid');
-    for (const s of pastSlots(mem.pastSlots, have)) {
-      const cell = el('div', s.open ? 'ar-cell open' : 'ar-cell');
-      cell.append(el('b', '', s.open ? t('archive.past.open', { n: s.index + 1 }) : t('archive.past.locked')));
-      // 과거의 기억 내용은 미공개 설정이라 비워 둔다
-      if (s.open) cell.append(el('small', '', t('archive.past.sealed')));
-      grid.appendChild(cell);
-    }
-    wrap.appendChild(grid);
-    return wrap;
+    // 과거의 기억 내용은 미공개 설정이라 비워 둔다
+    const cells = pastSlots(mem.pastSlots, have).map((s) => this.cell(s.open, s.open ? t('archive.past.sealed') : '', s.open ? t('archive.past.open', { n: s.index + 1 }) : t('archive.past.locked')));
+    return this.section(t('archive.tab.past'), cells, t('archive.past.count', { have: Math.min(have, mem.pastSlots), slots: mem.pastSlots }));
   }
 
   private presentTab(): HTMLElement {
     const t = this.ctx.t;
     const seen = this.ctx.save.data.cutscenes;
-    const wrap = el('div', 'ar-body');
-    wrap.appendChild(el('div', 'iw-sub', t('archive.present.hint')));
-    const grid = el('div', 'ar-grid');
+    const wrap = el('div', 'ax-col');
+    const groups = new Map<string, HTMLElement[]>();
+    const add = (g: string, c: HTMLElement) => (groups.get(g) ?? groups.set(g, []).get(g)!).push(c);
     for (const s of cutsceneSlots(this.ctx.data, { skill: isSkillImplemented, ultimate: isUltimateImplemented })) {
       const saved = s.id ? seen[s.id] : undefined;
-      const cell = el('div', saved ? 'ar-cell open' : 'ar-cell');
-      cell.append(el('small', '', t(`archive.group.${s.group}`)));
-      cell.append(el('b', '', !s.id ? t('archive.present.notReady') : saved ? t(s.nameKey) : t('archive.present.unseen')));
-      if (saved) {
-        cell.addEventListener('click', () => {
-          // 저장해 둔 컷인·설명창 그대로 다시 본다 (보관대는 잠깐 숨김)
-          this.root.style.display = 'none';
-          bus.emit('cutsceneShow', { cut: saved.cut, pages: saved.pages });
-        });
-      }
-      grid.appendChild(cell);
+      add(
+        s.group,
+        this.cell(!!saved, t(`archive.group.${s.group}`), !s.id ? t('archive.present.notReady') : saved ? t(s.nameKey) : t('archive.present.unseen'), saved
+          ? () => {
+              // 저장해 둔 컷인·설명창 그대로 다시 본다 (보관대는 잠깐 숨김)
+              this.root.style.display = 'none';
+              bus.emit('cutsceneShow', { cut: saved.cut, pages: saved.pages });
+            }
+          : undefined),
+      );
     }
     // 미모사 제미니: 스토리 대화·복선 미니 대사 (본 문장 그대로 다시 본다)
     const said = this.ctx.save.data.gemini;
     for (const s of geminiSlots(this.ctx.data.gemini, this.ctx.data.text)) {
       const saved = said[s.id];
-      const cell = el('div', saved ? 'ar-cell open' : 'ar-cell');
-      cell.append(el('small', '', t('archive.group.gemini')));
-      cell.append(el('b', '', !s.ready ? t('archive.present.notReady') : saved ? t(s.nameKey) : t('archive.present.unseen')));
-      if (saved) {
-        cell.addEventListener('click', () => {
-          this.root.style.display = 'none';
-          bus.emit('storyShow', { lines: storyLines(saved.lines, this.ctx.data.text, t('gemini.speaker')) });
-        });
-      }
-      grid.appendChild(cell);
+      add(
+        'gemini',
+        this.cell(!!saved, t('archive.group.gemini'), !s.ready ? t('archive.present.notReady') : saved ? t(s.nameKey) : t('archive.present.unseen'), saved
+          ? () => {
+              this.root.style.display = 'none';
+              bus.emit('storyShow', { lines: storyLines(saved.lines, this.ctx.data.text, t('gemini.speaker')) });
+            }
+          : undefined),
+      );
     }
-    wrap.appendChild(grid);
+    wrap.appendChild(el('div', 'ax-note', t('archive.present.hint')));
+    for (const [g, cells] of groups) {
+      const open = cells.filter((c) => c.classList.contains('open')).length;
+      wrap.appendChild(this.section(t(`archive.group.${g}`), cells, `${open}/${cells.length}`));
+    }
     return wrap;
   }
 
@@ -132,23 +152,31 @@ export class ArchiveWindow {
     const t = this.ctx.t;
     const d = this.ctx.data;
     const save = this.ctx.save.data;
-    const wrap = el('div', 'ar-body');
-    // 직업 탭: 고를 수 있는 직업만 열림
-    const jobs = el('div', 'iw-tabs');
+    const wrap = el('div', 'ax-subject');
+    // 왼쪽: 직업 목록 (그림 + 이름, 고를 수 있는 직업만 열림)
+    const jobs = el('div', 'ax-jobs');
     for (const j of d.jobs.jobs) {
-      const b = el('button', j.id === this.job ? 'on' : '', j.enabled ? t(j.nameKey) : `${t(j.nameKey)} · ${t('archive.subject.locked')}`) as HTMLButtonElement;
+      const b = el('button', `ax-job${j.id === this.job ? ' on' : ''}`) as HTMLButtonElement;
       b.disabled = !j.enabled;
+      const face = el('span', 'ax-face');
+      applyArtIcon(face, this.ctx, playerArtKey(this.ctx.artLoaded, d.player.spriteKey, j.id, null), d.player.color);
+      b.append(face, el('b', '', t(j.nameKey)), el('small', '', j.enabled ? t('upgrade.spent', { n: spentOn(save.upgrades[j.id], d.meta.upgrades) }) : t('archive.subject.locked')));
       b.addEventListener('click', () => {
         this.job = j.id;
         this.render();
       });
       jobs.appendChild(b);
     }
+    // 오른쪽: 분류별 강화
+    const right = el('div', 'ax-col');
+    right.appendChild(el('div', 'ax-note', t('archive.subject.hint')));
     const levels = save.upgrades[this.job];
-    const list = el('div', 'ar-upgrades');
-    for (const u of d.meta.upgrades) list.appendChild(this.upgradeRow(u, upgradeLevel(levels, u.id)));
+    for (const cat of ['survival', 'combat', 'supply'] as const) {
+      const list = d.meta.upgrades.filter((u) => u.category === cat);
+      if (list.length) right.appendChild(this.section(t(`upgrade.category.${cat}`), list.map((u) => this.upgradeRow(u, upgradeLevel(levels, u.id)))));
+    }
     const spent = spentOn(levels, d.meta.upgrades);
-    const reset = el('button', 'iw-drop', t('upgrade.reset', { n: spent })) as HTMLButtonElement;
+    const reset = el('button', 'ax-btn ax-reset', t('upgrade.reset', { n: spent })) as HTMLButtonElement;
     reset.disabled = spent === 0;
     reset.addEventListener('click', () => {
       const n = resetUpgrades(save, this.job, d.meta.upgrades);
@@ -157,9 +185,8 @@ export class ArchiveWindow {
       bus.emit('saveChanged', {});
       this.render();
     });
-    const foot = el('div', 'ar-foot');
-    foot.append(el('b', 'ar-crystals', t('archive.crystals', { n: save.crystals })), reset);
-    wrap.append(jobs, el('div', 'iw-sub', t('archive.subject.hint')), list, foot);
+    right.appendChild(reset);
+    wrap.append(jobs, right);
     return wrap;
   }
 
@@ -167,14 +194,17 @@ export class ArchiveWindow {
     const t = this.ctx.t;
     const save = this.ctx.save.data;
     const max = u.costs.length;
-    const name = t(`upgrade.${u.kind}`);
-    const row = el('div', 'ar-row');
-    const effect = t(`upgrade.effect.${u.kind}`, { v: u.perLevel });
-    const info = el('div', 'ar-info');
-    info.append(el('b', '', name), el('small', '', `${effect} · ${t('upgrade.level', { lv, max })}`));
-    const dots = el('span', 'ar-dots', '●'.repeat(lv) + '○'.repeat(max - lv));
+    // 비율 강화는 %로
+    const pct = u.kind === 'techDamage' || u.kind === 'magicDamage' || u.kind === 'physicalDamage' || u.kind === 'awakenItemChance';
+    const v = (n: number) => String(Math.round(n * (pct ? 100 : 1) * 10) / 10);
+    const row = el('div', `ax-up${lv >= max ? ' max' : ''}`);
+    const info = el('div', 'ax-up-info');
+    info.append(el('b', '', t(`upgrade.${u.kind}`)), el('small', '', t(`upgrade.effect.${u.kind}`, { v: v(u.perLevel) })));
+    if (max > 1 && lv > 0) info.append(el('small', 'ax-up-now', t('upgrade.now', { v: v(u.perLevel * lv) })));
+    const dots = el('span', 'ax-dots');
+    for (let i = 0; i < max; i++) dots.appendChild(el('i', i < lv ? 'on' : ''));
     const cost = nextCost(u, lv);
-    const buy = el('button', 'ar-buy', cost === null ? t('upgrade.max') : t('upgrade.buy', { cost })) as HTMLButtonElement;
+    const buy = el('button', 'ax-buy', cost === null ? t('upgrade.max') : t('upgrade.buy', { cost })) as HTMLButtonElement;
     buy.disabled = cost === null || save.crystals < cost;
     buy.addEventListener('click', () => {
       if (!buyUpgrade(save, this.job, u)) return;

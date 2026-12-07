@@ -75,11 +75,13 @@ export function itemChoices(
   data: ItemsData,
   obtained: ReadonlySet<string>,
   count: number,
+  /** 각성 아이템 탐지: 장마다 이 확률로 wanted 중 하나 */
+  awaken: { chance: number; wanted: readonly string[] } = { chance: 0, wanted: [] },
 ): string[] {
   const taken = new Set(obtained);
   const out: string[] = [];
   for (let i = 0; i < count; i++) {
-    const id = rollItem(rng, weights, mythicChance, data, taken);
+    const id = rollWanted(rng, awaken.chance, awaken.wanted.filter((x) => !taken.has(x))) ?? rollItem(rng, weights, mythicChance, data, taken);
     if (!id) break;
     out.push(id);
     taken.add(id);
@@ -229,6 +231,22 @@ export function pickItem(rng: Rng, grade: GradeId, data: ItemsData, obtained: Re
     if (list.length > 0) return rng.pick(list).id;
   }
   return null;
+}
+
+/** 각성 아이템 탐지 (실험체의 기억): 가진 스킬·궁극기의 각성 요구 아이템 중 아직 없는 normal 풀 아이템 */
+export function wantedAwakenItems(ownedSkills: Iterable<string>, ultimateId: string, skills: readonly { id: string; awakening?: { requiredItem: string } }[], ultimates: readonly { id: string; awakening?: { requiredItem: string } }[], data: ItemsData, obtained: ReadonlySet<string>): string[] {
+  const owned = new Set(ownedSkills);
+  const need = new Set<string>();
+  for (const s of skills) if (owned.has(s.id) && s.awakening) need.add(s.awakening.requiredItem);
+  const u = ultimates.find((x) => x.id === ultimateId);
+  if (u?.awakening) need.add(u.awakening.requiredItem);
+  return [...need].filter((id) => !obtained.has(id) && data.items.some((x) => x.id === id && x.pool === 'normal'));
+}
+
+/** chance 확률로 wanted 중 하나 (chance가 0이거나 후보가 없으면 난수를 쓰지 않고 null) */
+export function rollWanted(rng: Rng, chance: number, wanted: readonly string[]): string | null {
+  if (chance <= 0 || wanted.length === 0) return null;
+  return rng.chance(chance) ? rng.pick(wanted) : null;
 }
 
 /** 상자에서 아이템 하나: 가중치로 등급 → 고정 확률 신화 → 그 등급 아이템 */

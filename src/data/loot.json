@@ -3,6 +3,7 @@
   "uniqueWeaponFallback": "legendary",
   "bossWeaponChance": 0.2,
   "startChest": { "common": 60, "rare": 34, "legendary": 6 },
+  "startChestUpgraded": { "rare": 60, "legendary": 32, "unique": 8 },
   "startChestExclude": ["brokenBlade"],
   "bossWeaponChest": { "rare": 47, "legendary": 44, "unique": 9 },
   "bossItemChest": { "rare": 45, "legendary": 40, "unique": 15 },

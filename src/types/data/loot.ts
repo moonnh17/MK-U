@@ -27,6 +27,8 @@ export interface LootData {
   merchant: { count: number; weights: Partial<Record<GradeId, number>>; prices: Record<GradeId, number> };
   /** 런 시작 방의 무기 상자 등급 가중치 */
   startChest: Partial<Record<GradeId, number>>;
+  /** 실험체의 기억 '시작 무기 상자 강화'를 산 직업의 시작 상자 */
+  startChestUpgraded: Partial<Record<GradeId, number>>;
   /** 시작 무기 상자에서 나오지 않는 무기 id */
   startChestExclude: string[];
   /** 스테이지 보스 처치 시 그 보스의 유니크 무기가 나올 확률 (아니면 무기 상자 가중치대로) */

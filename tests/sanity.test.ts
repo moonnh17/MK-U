@@ -46,8 +46,8 @@ describe('극복', () => {
     expect(r.sanity).toBe(50 + c.regenPerSec * o.regenMul);
     expect(r.overcomeLeft).toBe(2);
   });
-  it('극복 중 받는 정신 피해 절반', () => {
-    expect(applyMental({ sanity: 50, sanityMax: max, panic: false }, 20, o.mentalMul).sanity).toBe(40);
+  it('극복 중 받는 정신 피해 25% 감소', () => {
+    expect(applyMental({ sanity: 50, sanityMax: max, panic: false }, 20, o.mentalMul).sanity).toBe(35);
   });
   it('패닉 중에는 극복이 아니다, 늘 극복(케플러)은 패닉 전까지', () => {
     expect(overcoming({ sanity: 0, sanityMax: max, panic: true, overcomeLeft: 3 }, true)).toBe(false);

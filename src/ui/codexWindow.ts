@@ -57,7 +57,8 @@ function itemStatRows(def: ItemDef, d: GameData, t: GameContext['t']): [string, 
     else if (e.kind === 'skillDamage') rows.push([t('codex.istat.skillDamage', { skill: t(findSkill(d.skills, e.skillId).nameKey) }), pc(e.value)]);
     else if (e.kind === 'lifesteal' || e.kind === 'critChance' || e.kind === 'critDamage') rows.push([t(`codex.istat.${e.kind}`), pc(e.value)]);
     else if (e.kind === 'dodgeCdReduce') rows.push([t('codex.istat.dodgeCdReduce'), pc(-e.value)]);
-    else if (e.kind === 'ultimateCooldown') rows.push([t('codex.istat.ultimateCooldown'), pc(-e.value)]);
+    else if (e.kind === 'ultimateCooldown') rows.push([e.ultimate ? t('codex.istat.ultimateCooldownOf', { name: t(d.ultimates.ultimates.find((u) => u.id === e.ultimate)?.nameKey ?? e.ultimate) }) : t('codex.istat.ultimateCooldown'), pc(-e.value)]);
+    else if (e.kind === 'dodgeDistance') rows.push([t('codex.istat.dodgeDistance'), pc(e.value)]);
   }
   return rows;
 }
@@ -606,9 +607,9 @@ export class CodexWindow {
       return;
     }
     this.stats([
-      [t('codex.stat.hp'), String(d.player.maxHp)],
-      [t('codex.stat.energy'), String(d.player.energy.max)],
-      [t('codex.stat.sanity'), String(d.player.sanity.base)],
+      [t('codex.stat.hp'), String(d.player.maxHp + job.stats.maxHp)],
+      [t('codex.stat.energy'), String(d.player.energy.max + job.stats.energy)],
+      [t('codex.stat.sanity'), String(d.player.sanity.base + job.stats.sanity)],
     ]);
     const sc = d.player.sanity;
     this.block(box, 'codex.sub.sanity', [

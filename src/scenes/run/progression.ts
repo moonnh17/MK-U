@@ -11,7 +11,7 @@ import { advancementCut, skillAwakeningCut, ultimateAwakeningCut, type Cutscene 
 import { type RoomNode } from '../../systems/mapgen';
 import { registerCutscene, registerGemini } from '../../core/save';
 import { hasLines, MiniQueue, pickMini, saidKeys, storyFor, storyLines } from '../../systems/gemini';
-import { chapterWeights, effectiveWeights, itemChoices } from '../../systems/items';
+import { chapterWeights, effectiveWeights, itemChoices, wantedAwakenItems } from '../../systems/items';
 import { awakenSkill, awakeningReady, equipSkill, findSkill, skillValues } from '../../systems/skills';
 import { roomCenter } from '../../systems/worldLayout';
 import type { GeminiEventId, IllustId, SchoolId } from '../../types/data';
@@ -132,7 +132,14 @@ export class Progression {
     const d = this.run.ctx.data;
     const p = this.run.session.player;
     const weights = effectiveWeights(chapterWeights(d.items.treasureWeights, contentChapter(this.run.session.stage)), p.lootShift);
-    return itemChoices(rng, weights, d.loot.mythicChance, d.items, new Set(p.itemsObtained), d.cards.cardCount).map((itemId) => ({ kind: 'item', itemId }));
+    return itemChoices(rng, weights, d.loot.mythicChance, d.items, new Set(p.itemsObtained), d.cards.cardCount, { chance: p.meta.awakenItemChance ?? 0, wanted: this.wantedAwakenItems() }).map((itemId) => ({ kind: 'item', itemId }));
+  }
+
+  /** 가진 스킬·궁극기의 각성 요구 아이템 중 아직 없는 것 (카드 표시·각성 아이템 탐지) */
+  wantedAwakenItems(): string[] {
+    const d = this.run.ctx.data;
+    const p = this.run.session.player;
+    return wantedAwakenItems(Object.keys(p.loadout.owned), p.ultimate.id, d.skills.skills, d.ultimates.ultimates, d.items, new Set(p.itemsObtained));
   }
 
   /** 상점 진열: 카드 보상과 같은 규칙으로 뽑는다 */

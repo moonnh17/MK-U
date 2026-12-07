@@ -35,9 +35,21 @@ export interface MetaData {
   removedUpgrades: { ids: string[]; costs: number[] };
 }
 
-/** stat: 시작 스탯 +perLevel / maxHp: 기본 체력 +perLevel / sanity: 최대 정신력 +perLevel */
-export type UpgradeDef =
-  | { id: string; kind: 'maxHp' | 'sanity'; perLevel: number; costs: number[] };
+/**
+ * 실험체의 기억 강화. 레벨마다 perLevel씩:
+ * maxHp 기본 체력 / sanity 최대 정신력 / energy 최대 에너지 / tech·magic·physicalDamage 그 태그 피해 비율 /
+ * startChest 시작 무기 상자 등급표가 loot.startChestUpgraded로 / awakenItemChance 아이템을 뽑을 때 이 확률로 보유 스킬·궁극기의 각성 요구 아이템
+ */
+export type UpgradeKind = 'maxHp' | 'sanity' | 'energy' | 'techDamage' | 'magicDamage' | 'physicalDamage' | 'startChest' | 'awakenItemChance';
+export type UpgradeCategory = 'survival' | 'combat' | 'supply';
+export interface UpgradeDef {
+  id: string;
+  kind: UpgradeKind;
+  /** 보관대에서 묶어 보여 줄 분류 */
+  category: UpgradeCategory;
+  perLevel: number;
+  costs: number[];
+}
 
 // ---------- 실험장 (시작 방) ----------
 

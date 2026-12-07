@@ -289,7 +289,7 @@ export class RunScene extends Phaser.Scene {
     }
     if (stage.chapter === 1 && stage.stage === 1 && this.ctx.config.testWeapons) this.world.placeTestWeapons();
     // 런 시작: 무기 대신 무기 상자
-    if (newRun) this.loot.addChest('weapon', start.x, start.y + d.mapgen.startChestOffsetPx, d.loot.startChest);
+    if (newRun) this.loot.addChest('weapon', start.x, start.y + d.mapgen.startChestOffsetPx, (this.session.player.meta.startChest ?? 0) > 0 ? d.loot.startChestUpgraded : d.loot.startChest);
     // 오버플로우: 지난 스테이지 진화 카드 보상 상자
     this.evo.dropPending(start);
     // 첫 판 안내: 시작방 옆에 연습 더미
@@ -795,7 +795,7 @@ export class RunScene extends Phaser.Scene {
   /** 최대 에너지 = 기본 + 아이템 + 회복할 때마다 늘어난 양. 늘면 그만큼 현재 에너지도 채운다 */
   syncMaxEnergy(): void {
     const p = this.session.player;
-    const target = this.ctx.data.player.energy.max + this.itemRt.sums.maxEnergy + this.itemRt.healMaxEnergy();
+    const target = this.ctx.data.player.energy.max + (p.meta.energy ?? 0) + this.itemRt.sums.maxEnergy + this.itemRt.healMaxEnergy();
     if (target === p.energyMax) return;
     if (target > p.energyMax) p.energy += target - p.energyMax;
     p.energyMax = target;

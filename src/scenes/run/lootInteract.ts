@@ -9,7 +9,7 @@ import { describeCard } from '../../ui/cardView';
 import { itemDescText } from '../../ui/itemCard';
 import { artKeys } from '../../systems/art';
 import { cardStillValid, type Card } from '../../systems/cards';
-import { chapterWeights, combinableItems, combineCandidates, combineGrade, discardItem, effectiveWeights, pickDebuff, readySet, readyWeaponSet, rollItem, stripDebuffs, transferWeight } from '../../systems/items';
+import { chapterWeights, combinableItems, combineCandidates, combineGrade, discardItem, effectiveWeights, pickDebuff, readySet, readyWeaponSet, rollItem, rollWanted, stripDebuffs, transferWeight } from '../../systems/items';
 import { canBuy, cardStock, rollChestTier, rollGrade, rollWeapon } from '../../systems/loot';
 import { heal } from '../../systems/vitals';
 import { dropWeaponAt, pickUpWeapon, plainWeapon, type WeaponItem } from '../../systems/weapons';
@@ -331,7 +331,7 @@ export class LootInteract {
     chest.open();
     if (chest.kind === 'weapon') {
       // 히든보스 전용 무기는 정해진 유니크 (무작위 옵션 없음)
-      const item = chest.fixedItem ? plainWeapon(this.run.weaponDefOf(chest.fixedItem)) : this.rollWeaponItem(chest.weights, 'chest', chest.weights === this.run.ctx.data.loot.startChest ? this.run.ctx.data.loot.startChestExclude : [], chest.noMythic);
+      const item = chest.fixedItem ? plainWeapon(this.run.weaponDefOf(chest.fixedItem)) : this.rollWeaponItem(chest.weights, 'chest', chest.weights === this.run.ctx.data.loot.startChest || chest.weights === this.run.ctx.data.loot.startChestUpgraded ? this.run.ctx.data.loot.startChestExclude : [], chest.noMythic);
       this.dropWeapon(item, chest.x, chest.y + 14);
       return;
     }
@@ -342,7 +342,7 @@ export class LootInteract {
       const { stage } = this.run.session;
       const rng = Rng.derive(this.run.ctx.config.seed, `item-${stage.chapter}-${stage.stage}-${this.lootSeq++}`);
       const weights = effectiveWeights(chest.weights, p.lootShift);
-      id = rollItem(rng, weights, chest.noMythic ? 0 : d.loot.mythicChance, d.items, new Set(p.itemsObtained)) ?? undefined;
+      id = (rollWanted(rng, p.meta.awakenItemChance ?? 0, this.run.progression.wantedAwakenItems()) ?? rollItem(rng, weights, chest.noMythic ? 0 : d.loot.mythicChance, d.items, new Set(p.itemsObtained))) ?? undefined;
     }
     if (id) {
       this.giveItem(id);

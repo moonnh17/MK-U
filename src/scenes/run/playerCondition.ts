@@ -46,13 +46,15 @@ export class PlayerCondition {
     // 구르기·도약 체공·돌격이 끝나야 재사용 대기가 돈다
     this.dodge = stepDodge(this.dodge, dt, this.dodge.left > 0 || this.run.dashLeft > 0);
     if (frame.pressed.has('dodge') && this.run.dashLeft <= 0) {
-      const started = startDodge(this.dodge.cooldown, frame.move, this.run.aimDir, { ...c, cooldownSec: this.dodgeCooldownSec() });
+      // 아스트라페: 회피 거리 + (구르기는 속도로, 점멸·도약은 거리로)
+      const far = 1 + this.run.itemRt.total('dodgeDistance');
+      const started = startDodge(this.dodge.cooldown, frame.move, this.run.aimDir, { ...c, speed: c.speed * far, cooldownSec: this.dodgeCooldownSec() });
       if (started) {
         this.dodge = started;
         this.dodgeGhostIn = 0;
         const school = dodgeConfig(c, this.run.session.player.advancement).school;
-        if (school?.kind === 'blink') this.blink(school, started.vel);
-        else if (school?.kind === 'leap') this.leap(school, started.vel);
+        if (school?.kind === 'blink') this.blink({ ...school, distancePx: school.distancePx * far }, started.vel);
+        else if (school?.kind === 'leap') this.leap({ ...school, distancePx: school.distancePx * far }, started.vel);
         else if (school?.kind === 'charge') this.startCharge(school, started.vel);
         else {
           sfx('dash');

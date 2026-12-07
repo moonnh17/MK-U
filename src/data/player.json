@@ -100,7 +100,7 @@
     },
     "overcome": {
       "durationSec": 5,
-      "mentalMul": 0.5,
+      "mentalMul": 0.75,
       "regenMul": 2,
       "color": "#ffd86a",
       "flashMs": 260,

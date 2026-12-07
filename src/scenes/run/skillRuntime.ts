@@ -417,7 +417,7 @@ export class SkillRuntime {
 
   /** 지금 아이템으로 줄어든 궁극기 재사용 대기(초) */
   ultimateCooldown(): number {
-    return ultimateCooldownSec(this.run.ctx.data.ultimates.cooldownSec, this.run.itemRt.total('ultimateCooldown'));
+    return ultimateCooldownSec(this.run.ctx.data.ultimates.cooldownSec, this.run.itemRt.ultimateCooldownFor(this.run.session.player.ultimate.id));
   }
 
   ultimateDef(): UltimateDef {

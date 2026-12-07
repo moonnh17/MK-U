@@ -4,7 +4,7 @@
  * 초기화하면 그 직업에 쓴 결정을 전부 돌려준다.
  */
 import type { SaveData } from '../core/save';
-import type { UpgradeDef } from '../types/data';
+import type { UpgradeDef, UpgradeKind } from '../types/data';
 
 export type UpgradeLevels = Readonly<Record<string, number>>;
 
@@ -59,16 +59,12 @@ export function refundRemovedUpgrades(save: SaveData, removed: { ids: readonly s
   return refund;
 }
 
-export interface UpgradeBonus {
-  /** 기본 체력 증가 */
-  maxHp: number;
-  /** 최대 정신력 증가 */
-  sanity: number;
-}
+/** 강화 종류별 합 (체력·정신력·에너지는 더하는 양, 피해·확률은 비율, 시작 상자는 0/1) */
+export type UpgradeBonus = Record<UpgradeKind, number>;
 
 /** 런 시작에 더할 값 */
 export function upgradeBonus(levels: UpgradeLevels | undefined, defs: readonly UpgradeDef[]): UpgradeBonus {
-  const out: UpgradeBonus = { maxHp: 0, sanity: 0 };
+  const out: UpgradeBonus = { maxHp: 0, sanity: 0, energy: 0, techDamage: 0, magicDamage: 0, physicalDamage: 0, startChest: 0, awakenItemChance: 0 };
   for (const d of defs) {
     const v = Math.min(upgradeLevel(levels, d.id), d.costs.length) * d.perLevel;
     out[d.kind] += v;

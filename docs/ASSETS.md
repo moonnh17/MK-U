@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 937개 · 그림 있음 926개
+전체 938개 · 그림 있음 927개
 
 ## player (9)
 
@@ -590,7 +590,7 @@
 | `lab_window` | 관측창 | 100×14 | feet | #06090c | mku/lab_window.png (1프레임) |
 | `lab_room` | 미모사 제미니의 실험장 | 432×228 | feet | #16242a | mku/lab_room.png (1프레임) |
 
-## item (80)
+## item (81)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
@@ -632,6 +632,7 @@
 | `item_sarvis_shield` | 사르비스의 방패 | 8×8 | center | #8a6a3a | mku/item_sarvis_shield.png (1프레임) |
 | `item_magi_stone` | 마력이 담긴 돌 | 8×8 | center | #8a5ad9 | mku/item_magi_stone.png (1프레임) |
 | `item_gray_dumbbell` | 회색 아령 | 8×8 | center | #8a8a96 | mku/item_gray_dumbbell.png (1프레임) |
+| `item_makeshift_battery` | 급조된 배터리 | 8×8 | center | #c8a060 | mku/item_makeshift_battery.png (1프레임) |
 | `item_golden_ember_fruit` | 금빛 불씨나무 열매 | 8×8 | center | #ffb04a | mku/item_golden_ember_fruit.png (1프레임) |
 | `item_volcano_furnace_ember` | 화산 용광로의 잔불 | 8×8 | center | #ff5a2a | mku/item_volcano_furnace_ember.png (1프레임) |
 | `item_great_wall_icicle` | 그레이트 월 고드름 | 8×8 | center | #9ae6ff | mku/item_great_wall_icicle.png (1프레임) |

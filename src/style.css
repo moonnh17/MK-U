@@ -1347,107 +1347,8 @@ body {
   width: 46vw;
 }
 
-/* 직업 선택 장치 (카드창 모양을 그대로 쓴다) */
-#job-window .cw-list {
-  display: flex;
-  gap: 10px;
-}
 
-#job-window .cw-card.locked {
-  opacity: 0.4;
-  cursor: default;
-}
 
-#job-window .cw-card.selected {
-  box-shadow: 0 0 0 3px #ffd23f;
-}
-
-/* 기억조각 보관대 */
-.ar-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  max-width: 96vw;
-  max-height: 72vh;
-  overflow-y: auto;
-}
-
-.ar-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 104px);
-  gap: 6px;
-}
-
-.ar-cell {
-  min-height: 52px;
-  padding: 5px;
-  border: 1px dashed #3a4a5a;
-  border-radius: 5px;
-  background: #0b1016;
-  color: #556;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 11px;
-}
-
-.ar-cell small {
-  font-size: 10px;
-}
-
-.ar-cell.open {
-  border: 1px solid #b07ae0;
-  color: #e8dcff;
-  background: #1a1426;
-  cursor: pointer;
-}
-
-.ar-upgrades {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px 12px;
-}
-
-.ar-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border: 1px solid #2a3a4a;
-  border-radius: 5px;
-  background: #0e151d;
-  min-width: 250px;
-}
-
-.ar-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  font-size: 12px;
-}
-
-.ar-info small {
-  font-size: 10px;
-  color: #aab;
-}
-
-.ar-dots {
-  font-size: 10px;
-  color: #ffd23f;
-}
-
-.ar-buy {
-  font: bold 11px sans-serif;
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid #7ae0ff;
-  background: #12303a;
-  color: #fff;
-  min-width: 64px;
-}
-
-.ar-buy:disabled,
 .iw-drop:disabled {
   opacity: 0.35;
 }
@@ -1456,29 +1357,6 @@ body {
 .iw-tabs button:disabled {
   opacity: 0.55;
   border-color: #556;
-}
-
-.ar-foot {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-.ar-crystals {
-  color: #7ae0ff;
-  font-size: 13px;
-}
-
-#archive-window.mobile .ar-grid {
-  grid-template-columns: repeat(5, 18vw);
-}
-
-#archive-window.mobile .ar-upgrades {
-  grid-template-columns: 1fr 1fr;
-}
-
-#archive-window.mobile .ar-row {
-  min-width: 0;
 }
 
 /* ---------- 미모사 제미니 ---------- */
@@ -4780,4 +4658,466 @@ body {
 #history-window.mobile .hw-when,
 #history-window.mobile .hw-mode {
   grid-column: 2 / -1;
+}
+
+/* 각성 아이템 카드: 가진 스킬·궁극기를 각성시키는 아이템 */
+#card-window .cw-card.awaken {
+  box-shadow: 0 0 0 1px #ffe27a, 0 0 16px rgba(255, 214, 90, 0.55);
+}
+.cw-awaken {
+  margin-bottom: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(255, 214, 90, 0.28), rgba(255, 214, 90, 0.06));
+  border-left: 3px solid #ffd65a;
+  color: #ffe9a8;
+  font-size: 12px;
+  font-weight: bold;
+  animation: cw-awaken-pulse 1.4s ease-in-out infinite;
+}
+@keyframes cw-awaken-pulse {
+  50% { background: linear-gradient(90deg, rgba(255, 214, 90, 0.45), rgba(255, 214, 90, 0.1)); }
+}
+
+/* ---------- 기억조각 보관대 (도감과 같은 고정 틀) ---------- */
+#archive-window {
+  --ax-line: rgba(176, 122, 224, 0.45);
+  --ax-hi: #d9b8ff;
+}
+.ax-frame {
+  width: min(1060px, 100%);
+  height: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #1c1630 0%, #110d1e 100%);
+  border: 1px solid #b07ae0;
+  border-radius: 14px;
+  outline: 1px solid rgba(176, 122, 224, 0.25);
+  outline-offset: -6px;
+  box-shadow: 0 0 0 3px #0a0812, 0 18px 50px rgba(0, 0, 0, 0.65);
+}
+.ax-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 6px 10px;
+  border-bottom: 1px solid var(--ax-line);
+  flex-shrink: 0;
+}
+.ax-title {
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--ax-hi);
+  text-shadow: 0 0 10px rgba(176, 122, 224, 0.6);
+}
+.ax-tabs {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+.ax-btn {
+  font: 13px sans-serif;
+  color: #eee;
+  background: rgba(176, 122, 224, 0.1);
+  border: 1px solid var(--ax-line);
+  border-radius: 6px;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+.ax-btn:hover {
+  background: rgba(176, 122, 224, 0.25);
+}
+.ax-btn.on {
+  background: #b07ae0;
+  color: #140c20;
+  font-weight: bold;
+}
+.ax-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ax-crystals {
+  color: #7ae0ff;
+  font-size: 14px;
+  font-weight: bold;
+}
+.ax-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 4px;
+}
+.ax-hint {
+  text-align: center;
+  font-size: 11px;
+  color: #8a7aa0;
+  flex-shrink: 0;
+}
+.ax-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.ax-note {
+  font-size: 12px;
+  color: #a898c0;
+}
+.ax-sec h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ax-hi);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border-left: 3px solid #b07ae0;
+  padding-left: 8px;
+}
+.ax-sec h3 small {
+  font-size: 11px;
+  color: #8a7aa0;
+  font-weight: normal;
+}
+.ax-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.ax-cell {
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px dashed #3a3150;
+  border-radius: 6px;
+  background: #0c0a14;
+  color: #5a5270;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.ax-cell small {
+  font-size: 10px;
+}
+.ax-cell.open {
+  border: 1px solid #b07ae0;
+  color: #f0e6ff;
+  background: linear-gradient(180deg, #241a38, #18122a);
+  cursor: pointer;
+}
+.ax-cell.open:hover {
+  box-shadow: 0 0 10px rgba(176, 122, 224, 0.45);
+}
+.ax-subject {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 14px;
+  min-height: 100%;
+}
+.ax-jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ax-job {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #3a3150;
+  border-radius: 8px;
+  background: #0f0c18;
+  color: #ddd;
+  cursor: pointer;
+  font: 13px sans-serif;
+}
+.ax-job .ax-face {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+.ax-job small {
+  font-size: 10px;
+  color: #8a7aa0;
+}
+.ax-job.on {
+  border-color: #b07ae0;
+  background: linear-gradient(90deg, rgba(176, 122, 224, 0.3), rgba(176, 122, 224, 0.06));
+}
+.ax-job:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ax-sec .ax-grid:has(.ax-up) {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.ax-up {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #2e2840;
+  border-radius: 8px;
+  background: #100d1a;
+}
+.ax-up.max {
+  border-color: #c9a45c;
+}
+.ax-up-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 13px;
+}
+.ax-up-info small {
+  font-size: 10px;
+  color: #a898c0;
+}
+.ax-up-info .ax-up-now {
+  color: #9af0a0;
+}
+.ax-dots {
+  display: flex;
+  gap: 3px;
+}
+.ax-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #ffd23f;
+}
+.ax-dots i.on {
+  background: #ffd23f;
+}
+.ax-buy {
+  font: bold 11px sans-serif;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid #7ae0ff;
+  background: #12303a;
+  color: #fff;
+  min-width: 70px;
+  cursor: pointer;
+}
+.ax-buy:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ax-reset {
+  align-self: flex-end;
+}
+#archive-window.mobile .ax-frame {
+  padding: 8px;
+}
+#archive-window.mobile .ax-title,
+#archive-window.mobile .ax-hint {
+  display: none;
+}
+#archive-window.mobile .ax-subject {
+  grid-template-columns: 120px 1fr;
+}
+#archive-window.mobile .ax-grid {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+#archive-window.mobile .ax-sec .ax-grid:has(.ax-up) {
+  grid-template-columns: 1fr;
+}
+
+/* ---------- 직업 선택 장치: 일러스트 카드 ---------- */
+.jw-list {
+  display: flex;
+  gap: 14px;
+}
+.jw-card {
+  --c1: #7ae0e0;
+  --c2: #7ae0e0;
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--c1) 60%, transparent);
+  background: linear-gradient(180deg, #121a26, #0b1018);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  animation: jw-in 0.35s ease-out both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes jw-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.jw-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c1) 45%, transparent), 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+.jw-card.selected {
+  border-color: #ffd23f;
+  box-shadow: 0 0 0 2px #ffd23f, 0 0 22px rgba(255, 210, 63, 0.35);
+}
+.jw-card.locked {
+  filter: grayscale(0.9) brightness(0.55);
+  cursor: default;
+}
+.jw-hero {
+  position: relative;
+  height: 190px;
+  border-radius: 8px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--c1) 45%, transparent), transparent 60%),
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--c2) 25%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.03) 3px 4px),
+    linear-gradient(180deg, #0a121c, #05080d);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.jw-rays {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent 0 10deg, color-mix(in srgb, var(--c1) 18%, transparent) 14deg, transparent 20deg 70deg, color-mix(in srgb, var(--c2) 16%, transparent) 76deg, transparent 84deg 150deg, color-mix(in srgb, var(--c1) 14%, transparent) 156deg, transparent 162deg);
+  animation: jw-spin 18s linear infinite;
+  opacity: 0.8;
+}
+@keyframes jw-spin {
+  to { transform: rotate(360deg); }
+}
+.jw-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 120px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--c1) 70%, transparent);
+  box-shadow: 0 0 14px var(--c1), inset 0 0 10px var(--c1);
+  opacity: 0.7;
+}
+.jw-art {
+  position: relative;
+  width: 150px;
+  height: 170px;
+  margin-bottom: 18px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c1) 60%, transparent));
+  animation: jw-bob 2.4s ease-in-out infinite;
+}
+@keyframes jw-bob {
+  50% { transform: translateY(-4px); }
+}
+.jw-key {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font: bold 13px sans-serif;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.jw-tag {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font: bold 11px sans-serif;
+  color: #1a1400;
+  background: #ffd23f;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.jw-card.locked .jw-tag {
+  background: #556;
+  color: #ddd;
+}
+.jw-name {
+  text-align: center;
+  font: bold 20px sans-serif;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--c1) 70%, transparent);
+}
+.jw-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.jw-stat {
+  display: grid;
+  grid-template-columns: 44px 1fr 32px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #aab;
+}
+.jw-stat i {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--bar) var(--p), rgba(255, 255, 255, 0.08) var(--p));
+}
+.jw-stat b {
+  text-align: right;
+  color: #fff;
+}
+.jw-stat.hp { --bar: #ff6a6a; }
+.jw-stat.sanity { --bar: #b48cff; }
+.jw-stat.energy { --bar: #5ad0ff; }
+.jw-advlabel {
+  font-size: 10px;
+  color: #889;
+}
+.jw-advs {
+  display: flex;
+  gap: 6px;
+}
+.jw-adv {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  font-size: 12px;
+  color: #eee;
+}
+.jw-adv-face {
+  width: 22px;
+  height: 22px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+#job-window.mobile .jw-card {
+  width: 30vw;
+  padding: 6px;
+  gap: 4px;
+}
+#job-window.mobile .jw-hero {
+  height: 34vh;
+}
+#job-window.mobile .jw-art {
+  height: 28vh;
+}
+#job-window.mobile .jw-name {
+  font-size: 15px;
 }

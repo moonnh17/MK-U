@@ -20,6 +20,8 @@ export interface CardView {
   imprint?: string;
   /** 오버플로우 진화 카드의 플레이어 보상 */
   reward?: string;
+  /** 각성 아이템 알림: 가진 스킬·궁극기를 각성시키는 아이템이면 '○○ 각성' */
+  awaken?: string;
   /** 플레이버 문구 (아이템, 도감과 같은 글) */
   flavor?: string;
   badges: TagBadge[];
@@ -91,7 +93,13 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
   if (card.kind === 'item') {
     const def = d.items.items.find((x) => x.id === card.itemId)!;
     const grade = d.groupMultipliers.grades.find((g) => g.id === def.grade);
+    // 가진 스킬·지금 궁극기의 각성 요구 아이템이면 알린다
+    const awakens = [
+      ...d.skills.skills.filter((s) => s.awakening?.requiredItem === def.id && player.loadout.owned[s.id]),
+      ...d.ultimates.ultimates.filter((u) => u.awakening?.requiredItem === def.id && u.id === player.ultimate.id),
+    ];
     return {
+      awaken: awakens.length ? t('card.awakenItem', { names: awakens.map((s) => t(s.nameKey)).join(', ') }) : undefined,
       kindLabel: t('card.item'),
       name: t(def.nameKey),
       subName: '',

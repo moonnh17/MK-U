@@ -30,7 +30,7 @@ const totals = (ids: string[], school: 'hectar' | 'acro' | null = null) =>
 describe('아이템 목록 (기획서 표)', () => {
   it('일반 7·레어 25·전설 15·유니크 10·신화 1 + 세트 1 + 보스 전용', () => {
     const by = (g: string) => I.items.filter((x) => x.pool === 'normal' && x.grade === g).length;
-    expect([by('common'), by('rare'), by('legendary'), by('unique'), by('mythic')]).toEqual([7, 25, 15, 10, 1]);
+    expect([by('common'), by('rare'), by('legendary'), by('unique'), by('mythic')]).toEqual([8, 25, 15, 10, 1]);
     expect(I.items.filter((x) => x.pool === 'set').map((x) => x.id)).toEqual(['warriorMemory']);
     expect(I.items.filter((x) => x.pool === 'boss').map((x) => [x.id, x.bossId])).toEqual([
       ['wonhonLump', 'fusionAkgwi'],
@@ -226,5 +226,24 @@ describe('브이로드 신규 아이템', () => {
     expect(itemDescParams(t('crepuscule'), gameData.groupMultipliers)).toMatchObject({ v0: '20', v1: '50' });
     expect([t('tourbillon').grade, t('crepuscule').grade]).toEqual(['rare', 'legendary']);
     expect(gameData.items.codexLore.vroad).toEqual(expect.arrayContaining(['tourbillon', 'crepuscule']));
+  });
+});
+
+describe('각성 아이템 탐지 (실험체의 기억)', () => {
+  it('가진 스킬·지금 궁극기의 각성 요구 아이템 중 아직 없는 것만', async () => {
+    const { wantedAwakenItems } = await import('../src/systems/items');
+    const sk = gameData.skills.skills.find((s) => s.awakening)!;
+    const ult = gameData.ultimates.ultimates.find((u) => u.awakening)!;
+    const got = wantedAwakenItems([sk.id], ult.id, gameData.skills.skills, gameData.ultimates.ultimates, I, new Set());
+    expect(got).toContain(sk.awakening!.requiredItem);
+    expect(got).toContain(ult.awakening!.requiredItem);
+    expect(wantedAwakenItems([sk.id], 'none', gameData.skills.skills, gameData.ultimates.ultimates, I, new Set([sk.awakening!.requiredItem]))).toEqual([]);
+  });
+  it('확률 0이면 난수를 쓰지 않고, 1이면 늘 후보에서', async () => {
+    const { rollWanted } = await import('../src/systems/items');
+    const r = new Rng(3);
+    expect(rollWanted(r, 0, ['a'])).toBeNull();
+    expect(r.next()).toBe(new Rng(3).next());
+    expect(rollWanted(new Rng(3), 1, ['a', 'b'])).toMatch(/^[ab]$/);
   });
 });

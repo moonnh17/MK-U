@@ -62,8 +62,11 @@ export interface PlayerState {
   record: RunRecord;
   /** 오버플로우 런이면 그 상태 (본편 런은 null) */
   overflow: OverflowState | null;
-  /** 영구 강화로 더한 기본 체력·보호막 최대치 (스탯은 시작 스탯에 이미 들어 있다) */
-  meta: { maxHp: number; sanity: number };
+  /**
+   * 직업 차이 + 영구 강화로 기본값에 더한 것: 체력·정신력·최대 에너지, 태그 피해 비율, 시작 상자 강화(0/1), 각성 아이템 확률.
+   * 예전 런 저장에는 maxHp·sanity만 있을 수 있어 나머지는 읽을 때 ?? 0
+   */
+  meta: { maxHp: number; sanity: number; energy: number; techDamage: number; magicDamage: number; physicalDamage: number; startChest: number; awakenItemChance: number };
 }
 
 export type RunOutcome = { type: 'dead' } | { type: 'chapterClear'; chapter: number };
@@ -169,7 +172,8 @@ export interface Settlement {
  */
 export function newPlayerState(data: GameData, jobId: string = data.jobs.startJob, upgrades?: UpgradeLevels, overflow = false): PlayerState {
   const job = data.jobs.jobs.find((j) => j.id === jobId) ?? data.jobs.jobs.find((j) => j.id === data.jobs.startJob)!;
-  const bonus = upgradeBonus(upgrades, data.meta.upgrades);
+  const up = upgradeBonus(upgrades, data.meta.upgrades);
+  const bonus = { ...up, maxHp: up.maxHp + job.stats.maxHp, sanity: up.sanity + job.stats.sanity, energy: up.energy + job.stats.energy };
   return {
     hp: data.player.maxHp + bonus.maxHp,
     maxHp: data.player.maxHp + bonus.maxHp,
@@ -177,9 +181,9 @@ export function newPlayerState(data: GameData, jobId: string = data.jobs.startJo
     sanityMax: sanityMaxFor(bonus.sanity, data.player.sanity),
     panic: false,
     overcomeLeft: 0,
-    meta: { maxHp: bonus.maxHp, sanity: bonus.sanity },
-    energy: data.player.energy.start,
-    energyMax: data.player.energy.max,
+    meta: bonus,
+    energy: data.player.energy.start + bonus.energy,
+    energyMax: data.player.energy.max + bonus.energy,
     coins: 0,
     coinCarry: 0,
     // 직업 시작 무기를 들고, 시작방의 무기 상자로 두 번째 무기를 얻는다
