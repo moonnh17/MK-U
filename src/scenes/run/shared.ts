@@ -32,7 +32,7 @@ export interface Prop {
 }
 
 export interface Offer {
-  kind: CardOfferKind | 'school' | 'evolution';
+  kind: CardOfferKind | 'school' | 'evolution' | 'path';
   boss: boolean;
   /** 마기수집첨탑 보상 */
   spire?: boolean;
@@ -58,4 +58,4 @@ export interface Vending {
   sprite: Phaser.GameObjects.Image;
 }
 
-export const SKILL_ACTIONS: ButtonAction[] = ['skill1', 'skill2', 'skill3'];
+export const SKILL_ACTIONS: ButtonAction[] = ['skill1', 'skill2', 'skill3', 'skill4'];

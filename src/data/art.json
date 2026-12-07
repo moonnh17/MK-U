@@ -806,6 +806,36 @@
       "frameHeight": 64,
       "frames": 1
     },
+    "path_rasalgethi": {
+      "file": "mku/path_rasalgethi.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "path_sirius": {
+      "file": "mku/path_sirius.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "path_regulus": {
+      "file": "mku/path_regulus.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "path_betelgeuse": {
+      "file": "mku/path_betelgeuse.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
+    "path_atria": {
+      "file": "mku/path_atria.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1
+    },
     "item_slime_stew": {
       "file": "mku/item_slime_stew.png",
       "frameWidth": 64,

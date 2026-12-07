@@ -2,6 +2,7 @@
  * 오버플로우 모드 (순수 함수): 무한 스테이지 진행, 4장부터 랜덤 장, 보스 칸, 장 배율.
  * 1~3장은 본편과 같은 고정 순서이고, 4장부터 장마다 테마(장 풀)를 시드로 뽑는다.
  */
+import type { PathState } from './paths';
 import { Rng } from '../core/rng';
 import type { GameData } from '../data/index';
 import type { OverflowData } from '../types/data';
@@ -24,6 +25,8 @@ export interface OverflowState {
   tagUse?: Partial<Record<string, number>>;
   /** 고른 진화 카드 기록 (화면 오른쪽 위 목록): 진화 id·보상 id */
   picks?: { evo: string; reward: string }[];
+  /** 각성자의 길 (없으면 아직 해금 전) */
+  path?: PathState;
 }
 
 export type PendingDrop = { kind: 'weapon'; tier: string } | { kind: 'item'; weights: Partial<Record<string, number>> };

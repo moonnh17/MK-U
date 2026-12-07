@@ -11,14 +11,17 @@ import { activeWeapon, otherWeapon, weaponStats } from '../systems/weapons';
 import { Minimap } from './minimap';
 import { OverflowHud } from './overflowHud';
 
-/** 스킬바 칸 순서는 RunSession.skillView와 같다 (액티브 3 + 궁극기 + 패시브) */
+/** 스킬바 칸 순서는 RunSession.skillView와 같다 (액티브 3 + 궁극기 + 패시브 + 액티브 4). 화면에는 액티브 4를 궁극기 앞에 놓는다 */
 const SKILLBAR: { action: ButtonAction | 'passive'; keyLabel: string }[] = [
   { action: 'skill1', keyLabel: '1' },
   { action: 'skill2', keyLabel: '2' },
   { action: 'skill3', keyLabel: '3' },
   { action: 'ultimate', keyLabel: '4' },
   { action: 'passive', keyLabel: 'P' },
+  { action: 'skill4', keyLabel: '5' },
 ];
+/** 화면에 놓는 순서 (SKILLBAR 번호). 마지막 칸(패시브) 앞에 간격이 더 벌어진다 */
+const BAR_ORDER = { three: [0, 1, 2, 3, 4], four: [0, 1, 2, 5, 3, 4] };
 
 interface Bar {
   fill: Phaser.GameObjects.Rectangle;
@@ -70,6 +73,8 @@ export class Hud {
   private readonly dodgeCd: Phaser.GameObjects.Graphics;
   private readonly dodgeCdText: Phaser.GameObjects.Text;
   private readonly storedBadge: Phaser.GameObjects.Text;
+  private readonly dodgeBox: Phaser.GameObjects.Container;
+  private barFour: boolean | null = null;
   private readonly mainWeaponText: Phaser.GameObjects.Text;
   private readonly mainCostText: Phaser.GameObjects.Text;
   private readonly subWeaponText: Phaser.GameObjects.Text;
@@ -121,13 +126,11 @@ export class Hud {
     // --- PC 전용: 스킬바 + 무기 슬롯 ---
     this.pcOnly = scene.add.container(0, 0);
     const sb = h.skillbar;
-    const totalW = SKILLBAR.length * sb.slotSize + (SKILLBAR.length - 2) * sb.gap + sb.groupGap;
-    let x = (W - totalW) / 2;
+    const x = 0;
     const y = H - h.margin - sb.slotSize;
     const size = sb.slotSize;
     const small = h.fontSize - 3;
-    SKILLBAR.forEach((slot, i) => {
-      if (i === 4) x += sb.groupGap - sb.gap;
+    SKILLBAR.forEach((slot) => {
       const bg = scene.add.rectangle(0, 0, size, size, 0x000000, 0.5).setOrigin(0).setStrokeStyle(1, hexColor(sb.emptyColor));
       const label = text(size / 2, size / 2 - 1, '', h.fontSize - 2).setOrigin(0.5);
       const icon = scene.add.image(size / 2, size / 2, '__DEFAULT').setVisible(false);
@@ -142,18 +145,18 @@ export class Hud {
       if (DISABLED_ACTIONS.has(slot.action as ButtonAction)) container.setAlpha(sb.disabledAlpha);
       this.slots.push({ x, y, bg, label, cd, cdText, dots, star, container, icon, frame });
       this.pcOnly.add(container);
-      x += size + sb.gap;
     });
     // 회피 칸: 스킬바 왼쪽. 이름 + 재사용 대기
-    const dodgeX = (W - totalW) / 2 - size - sb.groupGap;
     const dodgeBg = scene.add.rectangle(0, 0, size, size, 0x000000, 0.5).setOrigin(0).setStrokeStyle(1, hexColor(sb.emptyColor));
     this.dodgeLabel = text(size / 2, size / 2, '', h.fontSize - 3).setOrigin(0.5);
     this.dodgeCd = scene.add.graphics();
     this.dodgeCdText = text(size / 2, size / 2 - 1, '', h.fontSize).setOrigin(0.5).setStroke('#000000', 2);
     const dodgeKey = text(1, 0, 'Shift', small - 1).setAlpha(0.7);
-    this.pcOnly.add(scene.add.container(dodgeX, y, [dodgeBg, this.dodgeLabel, this.dodgeCd, this.dodgeCdText, dodgeKey]));
-    this.storedBadge = text(x + 2, y + size / 2, '', h.fontSize - 2).setOrigin(0, 0.5).setColor(sb.awakenedColor);
+    this.dodgeBox = scene.add.container(0, y, [dodgeBg, this.dodgeLabel, this.dodgeCd, this.dodgeCdText, dodgeKey]);
+    this.pcOnly.add(this.dodgeBox);
+    this.storedBadge = text(0, y + size / 2, '', h.fontSize - 2).setOrigin(0, 0.5).setColor(sb.awakenedColor);
     this.pcOnly.add(this.storedBadge);
+    this.layoutSkillbar(false);
 
     const wp = h.weapons;
     const mainX = W - h.margin - wp.mainWidth;
@@ -311,7 +314,30 @@ export class Hud {
     return row;
   }
 
+  /** 스킬바 칸 자리: 액티브가 4칸(아트리아의 길)이면 한 칸 늘린다. 회피 칸·보관 표시도 따라 옮긴다 */
+  private layoutSkillbar(four: boolean): void {
+    if (four === this.barFour) return;
+    this.barFour = four;
+    const { ui } = this.ctx.data;
+    const sb = ui.hud.skillbar;
+    const size = sb.slotSize;
+    const order = four ? BAR_ORDER.four : BAR_ORDER.three;
+    const totalW = order.length * size + (order.length - 2) * sb.gap + sb.groupGap;
+    let x = (ui.baseWidth - totalW) / 2;
+    this.dodgeBox.setX(x - size - sb.groupGap);
+    order.forEach((idx, k) => {
+      if (k === order.length - 1) x += sb.groupGap - sb.gap;
+      const s = this.slots[idx]!;
+      s.x = x;
+      s.container.setX(x);
+      x += size + sb.gap;
+    });
+    this.slots[5]!.container.setVisible(four);
+    this.storedBadge.setX(x + 2);
+  }
+
   private updateSkillbar(s: RunSession, now: number): void {
+    this.layoutSkillbar(s.skillView.length > 5);
     const sb = this.ctx.data.ui.hud.skillbar;
     const size = sb.slotSize;
     const ultIndex = SKILLBAR.findIndex((x) => x.action === 'ultimate');

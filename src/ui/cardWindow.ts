@@ -12,6 +12,7 @@ import type { AnyCard } from '../systems/cards';
 import { describeCard, type CardView } from './cardView';
 
 const SPARKS = 9;
+const PATH_MOTES = 18;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -55,6 +56,22 @@ function gradeFx(card: HTMLElement, fx: CardView['fx']): void {
   card.appendChild(box);
 }
 
+/** 각성자의 길 카드: 흰 번쩍임 + 위로 흩날리는 빛 가루 */
+function pathFx(card: HTMLElement): void {
+  card.classList.add('path');
+  card.appendChild(el('span', 'cw-path-flash'));
+  const box = el('span', 'cw-fx');
+  for (let k = 0; k < PATH_MOTES; k++) {
+    const m = el('i', 'cw-mote');
+    m.style.left = `${(k * 41 + 7) % 100}%`;
+    m.style.top = `${(k * 23 + 30) % 100}%`;
+    m.style.animationDelay = `${((k * 0.29) % 2.2).toFixed(2)}s`;
+    m.style.setProperty('--drift', `${((k * 13) % 21) - 10}px`);
+    box.appendChild(m);
+  }
+  card.appendChild(box);
+}
+
 export class CardWindow {
   private readonly root: HTMLDivElement;
   private selected = -1;
@@ -76,6 +93,7 @@ export class CardWindow {
     c.style.setProperty('--accent', v.accent);
     c.style.setProperty('--i', String(i));
     gradeFx(c, v.fx);
+    if (v.path) pathFx(c);
 
     // 띠: [1] 종류 · 계열 ········ 등급
     const band = el('div', 'cw-band');
@@ -143,6 +161,7 @@ export class CardWindow {
     this.root.appendChild(head);
 
     const list = el('div', 'cw-list');
+    list.classList.toggle('four', cards.length >= 4);
     const confirm = el('button', 'cw-confirm', t('card.confirm'));
     confirm.disabled = true;
     confirm.addEventListener('click', () => {

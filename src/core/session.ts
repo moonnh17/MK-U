@@ -138,6 +138,8 @@ export interface RunSession {
   encounters: Map<number, EncounterKindId>;
   /** HUD '현재 버프' (RunScene이 매 프레임 채운다) */
   buffs: BuffView[];
+  /** 인벤토리 캐릭터 칸의 늘어난 스탯 (인벤토리를 열 때 채운다) */
+  statView: StatLine[];
   /** 실제로 쓰는 스탯 (무기·아이템 보정 포함, 인벤토리 표시용. RunScene이 매 프레임 채운다) */
   /** 런이 끝났을 때의 결산 (결정은 이미 저장에 더해져 있다) */
   settlement: Settlement | null;
@@ -145,6 +147,14 @@ export interface RunSession {
   boss: BossView | null;
   /** HUD 스테이지 표시를 바꿔 쓴다 (아크로 미모사 전환 연출: 7-50 → 7-∞). null이면 평소대로 */
   stageLabel: string | null;
+}
+
+/** 보스 체력바 한 줄 */
+/** 늘어난 스탯 한 줄: 텍스트 키, 표시 값(+12%), 플레이어에게 좋은 쪽인지 */
+export interface StatLine {
+  key: string;
+  value: string;
+  good: boolean;
 }
 
 /** 보스 체력바 한 줄 */

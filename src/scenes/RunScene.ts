@@ -1,4 +1,5 @@
 import { recordCodex, type CodexKind } from '../systems/codex';
+import { PathRuntime } from './run/pathRuntime';
 import { type PathField } from '../systems/pathField';
 import { IDLE_DODGE } from '../systems/dodge';
 import Phaser from 'phaser';
@@ -78,6 +79,7 @@ export class RunScene extends Phaser.Scene {
   roomRt!: RoomRuntime;
   enemyLife!: EnemyLife;
   evo!: EvolutionRuntime;
+  paths!: PathRuntime;
   tamper!: TamperRuntime;
   acro!: AcroRuntime;
   kaiserLearn!: KaiserLearn;
@@ -201,6 +203,7 @@ export class RunScene extends Phaser.Scene {
     this.roomRt = new RoomRuntime(this);
     this.enemyLife = new EnemyLife(this);
     this.evo = new EvolutionRuntime(this);
+    this.paths = new PathRuntime(this);
     this.tamper = new TamperRuntime(this);
     this.acro = new AcroRuntime(this);
     this.kaiserLearn = new KaiserLearn(this);
@@ -222,6 +225,7 @@ export class RunScene extends Phaser.Scene {
       energyEmptyAt: -Infinity,
       skillView: [],
       dodgeView: { nameKey: d.player.dodge.nameKey, left: 0, total: d.player.dodge.cooldownSec },
+      statView: [],
       buffs: [],
       encounters: new Map(),
       settlement: null,
@@ -758,7 +762,7 @@ export class RunScene extends Phaser.Scene {
     const d = this.ctx.data;
     const p = this.session.player;
     const orb = d.player.energy.orbValue * (1 + this.itemRt.sums.energyGain);
-    const coin = d.pickups.coin.value * (1 + this.itemRt.sums.coinGain);
+    const coin = d.pickups.coin.value * (1 + this.itemRt.sums.coinGain + this.paths.coinGain());
     for (const pk of this.pickups) {
       if (!pk.update(dt, this.player, d.pickups)) continue;
       sfx(pk.kind === 'energy' ? 'energy' : 'coin');

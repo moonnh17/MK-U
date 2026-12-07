@@ -174,6 +174,7 @@ export class RoomRuntime {
     if (def.id === stageBossId(stage, d) && this.bossNameKey(def.id)) enemy.nameKey = this.bossNameKey(def.id)!;
     // 오버플로우 적 진화 (보스는 보스 진화, 피해는 보스 컨트롤러로)
     const evoDamage = this.run.evo.onSpawn(enemy);
+    this.run.paths.onSpawn(enemy);
     enemy.jitterFirstAttack(rng);
     this.run.enemyGroup.add(enemy.sprite);
     if (def.ai === 'idle') (enemy.sprite.body as Phaser.Physics.Arcade.Body).setImmovable(true);
@@ -275,6 +276,7 @@ export class RoomRuntime {
     if (ovf.hp !== 1 || ovf.damage !== 1) enemy.applyOverflowScale(ovf.hp, ovf.damage);
     this.chapterBuff(enemy);
     this.run.evo.onSpawn(enemy);
+    this.run.paths.onSpawn(enemy);
     this.run.enemyGroup.add(enemy.sprite);
     if (def.ai === 'idle') (enemy.sprite.body as Phaser.Physics.Arcade.Body).setImmovable(true);
     this.run.enemies.push(enemy);

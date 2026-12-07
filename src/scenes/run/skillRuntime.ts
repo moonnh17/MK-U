@@ -299,7 +299,7 @@ export class SkillRuntime {
 
   /** 아이템의 스킬 쿨타임 감소를 반영한 쿨타임 */
   cooldownOf(sec: number): number {
-    return sec * (1 - this.run.itemRt.sums.skillCooldown);
+    return sec * (1 - this.run.itemRt.sums.skillCooldown) * (1 - this.run.paths.skillCooldown());
   }
 
   /** 근접 스킬은 사거리 안에 적이 있어야 발동한다 */
@@ -398,8 +398,10 @@ export class SkillRuntime {
       const v = slot(id, true);
       return im && im.skillId === id ? { ...v, imprint: im.resonance ? ('resonance' as const) : ('on' as const) } : v;
     });
+    // 칸 순서: 액티브 1~3, 궁극기, 패시브, (아트리아의 길) 액티브 4
+    const shown = actives.map((_, j) => actives[this.run.tamper.slot(j)] ?? actives[j]!);
     this.run.session.skillView = [
-      ...actives.map((_, j) => actives[this.run.tamper.slot(j)] ?? actives[j]!),
+      ...shown.slice(0, 3),
       {
         ...empty,
         skillId: ult.id,
@@ -412,6 +414,7 @@ export class SkillRuntime {
         iconKey: p.ultimate.awakened ? artKeys.awakenedIcon(artKeys.ultimateIcon(ult.id), (k) => this.run.textures.exists(k)) : artKeys.ultimateIcon(ult.id),
       },
       slot(p.loadout.passive, false),
+      ...shown.slice(3),
     ];
   }
 

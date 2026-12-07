@@ -5121,3 +5121,131 @@ body {
 #job-window.mobile .jw-name {
   font-size: 15px;
 }
+
+/* 인벤토리: 늘어난 중요 스탯 */
+.iw-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+}
+.iw-stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #c8d0dc;
+}
+.iw-stat .iw-stat-v {
+  font-weight: bold;
+  color: #8ef0a0;
+}
+.iw-stat.bad .iw-stat-v {
+  color: #ff8a8a;
+}
+
+/* ---------- 각성자의 길 카드: 흰빛이 번쩍이고 빛 가루가 흩날린다 ---------- */
+#card-window.pc .cw-list.four .cw-card {
+  width: min(230px, 23vw);
+}
+#card-window .cw-card.path {
+  border-color: #fff;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent) 30%, #ffffff 30%) 0, #1a1f2a 45%, #0c1018 100%);
+  box-shadow: 0 0 0 1px #fff, 0 0 22px rgba(255, 255, 255, 0.55), 0 0 40px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: cw-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, cw-path-glow 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 70ms), 0s;
+}
+#card-window .cw-card.path .cw-name {
+  color: #fff;
+  text-shadow: 0 0 6px #fff, 0 0 14px var(--accent);
+}
+#card-window .cw-card.path .cw-hero span {
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--accent));
+}
+#card-window .cw-path-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.75) 48%, transparent 66%);
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: cw-path-sweep 2.6s ease-in-out infinite;
+}
+#card-window .cw-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px #fff, 0 0 10px 2px var(--accent);
+  opacity: 0;
+  animation: cw-mote 2.2s ease-out infinite;
+}
+@keyframes cw-path-glow {
+  50% {
+    box-shadow: 0 0 0 1px #fff, 0 0 34px rgba(255, 255, 255, 0.85), 0 0 60px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+}
+@keyframes cw-path-sweep {
+  0% { background-position: 130% 0; opacity: 0; }
+  20% { opacity: 1; }
+  60%, 100% { background-position: -30% 0; opacity: 0; }
+}
+@keyframes cw-mote {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 0), -46px) scale(0.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #card-window .cw-path-flash,
+  #card-window .cw-mote {
+    display: none;
+  }
+}
+
+/* 해킹 상점 (레굴루스의 길) */
+.iw-hacks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.iw-hack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 214, 90, 0.35);
+  border-radius: 5px;
+  background: linear-gradient(90deg, rgba(255, 214, 90, 0.1), rgba(10, 16, 22, 0.6));
+  font-family: monospace;
+}
+.iw-hack > div {
+  flex: 1;
+}
+.iw-hack-name {
+  color: #ffe08a;
+  font-size: 12px;
+  font-weight: bold;
+}
+.iw-hack-desc {
+  color: #c9d4de;
+  font-size: 11px;
+}
+.iw-hack-buy {
+  min-width: 64px;
+  padding: 3px 8px;
+  border: 1px solid #ffd65a;
+  border-radius: 4px;
+  background: rgba(255, 214, 90, 0.15);
+  color: #ffe9a8;
+  cursor: pointer;
+}
+.iw-hack-buy:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

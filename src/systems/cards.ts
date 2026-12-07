@@ -1,6 +1,7 @@
 /**
  * 카드 보상 (순수 함수): 스케줄, 카드 풀, 뽑기, 적용, 전직 판정용 계열 집계.
  */
+import type { PathCard } from './paths';
 import type { EvolutionCard } from './evolution';
 import type { Rng } from '../core/rng';
 import type { CardOfferKind, CardsData, MapgenData, SchoolId, SkillsData } from '../types/data';
@@ -21,7 +22,7 @@ export type ItemChoiceCard = { kind: 'item'; itemId: string };
 /** 학파 선택 카드(전직 동점) */
 export type SchoolChoiceCard = { kind: 'school'; school: SchoolId };
 /** 오버플로우 적 진화 카드 */
-export type AnyCard = Card | ItemChoiceCard | SchoolChoiceCard | EvolutionCard;
+export type AnyCard = Card | ItemChoiceCard | SchoolChoiceCard | EvolutionCard | PathCard;
 
 // ---------- 스케줄 ----------
 

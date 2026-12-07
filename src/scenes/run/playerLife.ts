@@ -44,7 +44,7 @@ export class PlayerLife {
     }
     const p = this.run.session.player;
     const stance = this.run.itemRt.first('hpStance');
-    const taken = pierce ? amount : this.run.itemRt.absorbOverheal(this.run.skillRt.absorb(amount * (1 - this.run.skillRt.playerMods().damageReduction) * (1 + (this.run.skillRt.playerMods().damageTaken ?? 0)) * (1 - this.run.condition.chargeGuard()) * (1 - this.run.itemRt.sums.damageTaken - this.run.itemRt.guard()) * (stance ? 1 - hpStance(p.hp, p.maxHp, stance).taken : 1)));
+    const taken = pierce ? amount : this.run.itemRt.absorbOverheal(this.run.skillRt.absorb(amount * (1 - this.run.skillRt.playerMods().damageReduction) * (1 + (this.run.skillRt.playerMods().damageTaken ?? 0)) * (1 - this.run.condition.chargeGuard()) * (1 - this.run.itemRt.sums.damageTaken - this.run.itemRt.guard()) * (stance ? 1 - hpStance(p.hp, p.maxHp, stance).taken : 1) * this.run.paths.takenMul()));
     // 정신 피해: 패닉 중이면 체력 피해로 바뀐다, 극복 중이면 줄어든다
     const mental = mentalRaw ?? amount * (attacker?.def.mentalRatio ?? 0);
     const m = applyMental(p, mental, this.run.condition.overcome() ? this.run.ctx.data.player.sanity.overcome.mentalMul : 1);
@@ -115,7 +115,7 @@ export class PlayerLife {
     const d = this.run.ctx.data;
     const save = this.run.ctx.save;
     const runClear = outcome.type === 'chapterClear' && outcome.chapter >= d.mapgen.chapters;
-    const crystals = crystalBreakdown(this.run.session.player.record, runClear, d.meta.crystals);
+    const crystals = crystalBreakdown(this.run.session.player.record, runClear, d.meta.crystals, this.run.paths.v('regulus', 'crystalGain'));
     save.data.crystals += crystals.total;
     // 본편 클리어 → 오버플로우 포털 개방, 오버플로우는 최고 도달 스테이지만 따로
     // 끝난 런은 이어할 수 없다

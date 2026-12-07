@@ -102,7 +102,11 @@ export class DamageRuntime {
     // 아이템: 피해 %(더한 뒤 한 번), 보스·적이 받는 피해·스킬 피해, 적중 효과(신검 공간격·참마검)
     const boss = enemy.rank === 'boss' || enemy.rank === 'hiddenBoss';
     const hm = this.run.itemRt.hitMods(this.run.rng, (c) => skillChance(c, 'success', ['chance'], d.tags));
-    dmg *= itemDamageMultiplier(this.run.itemRt.sums, this.run.itemRt.extraDamageAll(), boss, source) * hm.mult;
+    // 라스알게티: 모든 피해 증가는 근접 피해 증가로 옮겨 갔다 (rangeBonus)
+    const ras = this.run.paths.on('rasalgethi');
+    dmg *= itemDamageMultiplier(this.run.itemRt.sums, ras ? -this.run.itemRt.sums.damage.all : this.run.itemRt.extraDamageAll(), boss, source) * hm.mult;
+    // 각성자의 길: 스킬 피해(베텔기우스·아트리아), 마기 입자 비례(레굴루스), 해킹
+    dmg *= this.run.paths.damageMul(source, this.rawTagBonus().magic ?? 0);
     // 무기 고유 피해 (무기 공격만)
     const eb = source === null ? this.run.weaponDef().equipBonus : undefined;
     if (eb?.bossDamage && boss) dmg *= 1 + eb.bossDamage;
@@ -165,7 +169,7 @@ export class DamageRuntime {
     }
     for (const o of [...this.run.skillRt.skillObjects]) o.onDamageDealt?.(this.run.host, dealt, enemy);
     // 아이템 피해 흡혈 (과기전쟁의 일기) + 스킬 흡혈 (전장의 함성)
-    const steal = this.run.itemRt.sums.lifesteal + (this.run.skillRt.playerMods().lifesteal ?? 0);
+    const steal = this.run.itemRt.sums.lifesteal + (this.run.skillRt.playerMods().lifesteal ?? 0) + this.run.paths.lifesteal();
     if (steal > 0 && dealt > 0) this.run.host.heal(dealt * steal, false);
     if (killed) {
       this.run.mage.onKill(enemy);
@@ -209,6 +213,11 @@ export class DamageRuntime {
 
   /** 태그별 피해 증가: 아이템 + 들고 있는 무기 */
   tagBonus(): TagBonus {
+    // 라스알게티: 태그 피해 증가는 근접 피해 증가로 옮겨 간다
+    return this.run.paths.on('rasalgethi') ? {} : this.rawTagBonus();
+  }
+
+  rawTagBonus(): TagBonus {
     const it = this.run.itemRt.sums.damage;
     // 실험체의 기억 태그 피해 강화도 같은 종류라 더한다
     const m = this.run.session.player.meta;
@@ -221,7 +230,12 @@ export class DamageRuntime {
     const it = this.run.itemRt.sums.damage;
     const mastery = masteryTotals(this.run.session.player.loadout, this.run.ctx.data.skills).meleeDamage ?? 0;
     const skill = this.run.skillRt.playerMods().meleeDamage ?? 0;
-    return { melee: (b?.meleeDamage ?? 0) + it.melee + mastery + skill, ranged: (b?.rangedDamage ?? 0) + it.ranged };
+    const melee = (b?.meleeDamage ?? 0) + it.melee + mastery + skill;
+    const ranged = (b?.rangedDamage ?? 0) + it.ranged;
+    if (!this.run.paths.on('rasalgethi')) return { melee, ranged };
+    const tb = this.rawTagBonus();
+    const tagSum = (tb.physical ?? 0) + (tb.magic ?? 0) + (tb.tech ?? 0);
+    return { melee: melee + this.run.paths.convert(tagSum, ranged, it.all + this.run.itemRt.extraDamageAll()), ranged: 0 };
   }
 
   /** 피해를 준 스킬·궁극기의 계열 (무기·아이템이면 null) */

@@ -9,6 +9,8 @@ export const BUTTON_ACTIONS = [
   'skill1',
   'skill2',
   'skill3',
+  /** 4번째 액티브 칸 (아트리아의 길) */
+  'skill4',
   'ultimate',
   'swapWeapon',
   'interact',

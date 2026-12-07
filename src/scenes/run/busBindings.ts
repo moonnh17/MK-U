@@ -4,7 +4,7 @@ import { Rng } from '../../core/rng';
 import { rollOptions } from '../../systems/loot';
 import { overflowStageAt } from '../../systems/overflow';
 import type { RunScene } from '../RunScene';
-import type { RunSceneData } from './shared';
+import { sfx, type RunSceneData } from './shared';
 
 export function bindRunEvents(run: RunScene): (() => void)[] {
   return [
@@ -15,6 +15,9 @@ export function bindRunEvents(run: RunScene): (() => void)[] {
     bus.on('combinerClose', () => run.loot.closeCombiner()),
     bus.on('inventoryEquip', ({ skillId, target }) => run.progression.equip(skillId, target)),
     bus.on('inventoryDropWeapon', ({ slot }) => run.loot.dropFromSlot(slot)),
+    bus.on('hackBuy', ({ id }) => {
+      if (run.paths.buy(id)) sfx('uiClick');
+    }),
     bus.on('inventoryDiscardItem', ({ id }) => run.loot.discardItem(id)),
     bus.on('inventoryOpenRequest', () => run.progression.openInventory()),
     bus.on('inventoryCloseRequest', () => run.progression.closeInventory()),

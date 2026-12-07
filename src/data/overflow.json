@@ -1476,5 +1476,22 @@
       { "id": "shock", "tags": ["melee"], "nameKey": "kaiser.learn.shock", "takenMul": { "melee": 0.75 }, "shock": { "cooldownSec": 1.4, "radius": 46, "thickness": 10, "damage": 24, "pushPx": 140 } },
       { "id": "absorb", "tags": ["magic", "tech"], "nameKey": "kaiser.learn.absorb", "takenMul": { "magic": 0.78, "tech": 0.78 }, "absorb": { "hits": 14, "count": 16, "speed": 110, "range": 240, "damage": 20 } }
     ]
+  },
+  "paths": {
+    "offerCount": 3,
+    "displayMaxLevel": 99,
+    "paths": [
+      { "id": "rasalgethi", "nameKey": "path.rasalgethi", "descKey": "path.rasalgethi.desc", "color": "#ff8a4a", "iconKey": "path_rasalgethi", "values": { "meleeDamage": 0.04, "lifesteal": 0.004 }, "caps": { "lifesteal": 0.3 }, "convertRatio": 1 },
+      { "id": "sirius", "nameKey": "path.sirius", "descKey": "path.sirius.desc", "color": "#9ad8ff", "iconKey": "path_sirius", "values": { "uniqueWeight": 1.5, "mythicChance": 0.002 }, "caps": { "mythicChance": 0.25 } },
+      { "id": "regulus", "nameKey": "path.regulus", "descKey": "path.regulus.desc", "color": "#ffd65a", "iconKey": "path_regulus", "values": { "coinGain": 0.05, "crystalGain": 0.05, "damagePerCoin": 0.0001 }, "caps": { "damagePerCoin": 0.01 } },
+      { "id": "betelgeuse", "nameKey": "path.betelgeuse", "descKey": "path.betelgeuse.desc", "color": "#ff5a6a", "iconKey": "path_betelgeuse", "values": { "skillDamage": 0.03, "skillCooldown": 0.01, "magicEcho": 0.02 }, "caps": { "skillCooldown": 0.5 } },
+      { "id": "atria", "nameKey": "path.atria", "descKey": "path.atria.desc", "color": "#c8a0ff", "iconKey": "path_atria", "values": { "perSkillDamage": 0.005 }, "activeSlots": 4, "cardCount": 4 }
+    ],
+    "hacks": [
+      { "id": "overclock", "kind": "damage", "value": 0.05, "baseCost": 40, "growth": 1.3 },
+      { "id": "hpCorrupt", "kind": "enemyHp", "value": 0.03, "baseCost": 60, "growth": 1.4, "max": 15 },
+      { "id": "atkCorrupt", "kind": "enemyDamage", "value": 0.03, "baseCost": 60, "growth": 1.4, "max": 15 },
+      { "id": "skim", "kind": "coinGain", "value": 0.05, "baseCost": 30, "growth": 1.35, "max": 10 }
+    ]
   }
 }

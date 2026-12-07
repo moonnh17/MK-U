@@ -5,8 +5,9 @@ import type { TouchSource } from '../input/touch';
 import type { UiData } from '../types/data';
 import type { TouchControlId } from './mobileLayout';
 
-/** skillView 순서(액티브 3 + 궁극기 + 패시브)와 같은 순서의 버튼. 패시브는 버튼이 없다 */
-const BUTTONS: (TouchControlId | null)[] = ['skill1', 'skill2', 'skill3', 'ultimate', null];
+/** skillView 순서(액티브 3 + 궁극기 + 패시브 + 액티브 4)와 같은 순서의 버튼. 패시브는 버튼이 없다 */
+const BUTTONS: (TouchControlId | null)[] = ['skill1', 'skill2', 'skill3', 'ultimate', null, 'skill4'];
+const SKILL4 = BUTTONS.indexOf('skill4');
 const ULT = BUTTONS.indexOf('ultimate');
 
 interface Parts {
@@ -29,7 +30,7 @@ export class TouchSkills {
   private readonly parts: (Parts | null)[];
 
   constructor(
-    touch: TouchSource,
+    private readonly touch: TouchSource,
     private readonly ui: UiData,
     emptyLabels: string[],
   ) {
@@ -60,6 +61,8 @@ export class TouchSkills {
 
   update(views: readonly SkillSlotView[], emptyLabels: string[]): void {
     const sb = this.ui.hud.skillbar;
+    // 4번째 스킬 버튼은 칸이 4개일 때만 (실험장을 나서며 다시 보이게 된 것도 여기서 숨긴다)
+    this.touch.setHidden('skill4', views.length <= SKILL4);
     views.forEach((v, i) => {
       const p = this.parts[i];
       if (!p) return;

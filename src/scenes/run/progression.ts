@@ -1,5 +1,6 @@
 import type { GuideStep } from '../../systems/guide';
 /** 진행 창: 카드 보상, 컷씬, 미모사 제미니 대화, 전직, 인벤토리. */
+import { statSummary } from './statSummary';
 import type { ActionFrame } from '../../core/actions';
 import { bus } from '../../core/events';
 import { Rng } from '../../core/rng';
@@ -17,8 +18,9 @@ import { roomCenter } from '../../systems/worldLayout';
 import type { GeminiEventId, IllustId, SchoolId } from '../../types/data';
 import { contentChapter, stageBossId } from '../../systems/overflow';
 import { rollEvolutionCards } from '../../systems/evolution';
+import { newPathState, pathCards, schoolMastered } from '../../systems/paths';
 import type { RunScene } from '../RunScene';
-import { SKILL_ACTIONS, sfx, type Offer } from './shared';
+import { sfx, type Offer } from './shared';
 
 export class Progression {
   /** 이번 카드창에서 리롤을 썼는지 */
@@ -43,7 +45,8 @@ export class Progression {
   updateModal(frame: ActionFrame): void {
     if (this.run.modal === 'cards') {
       // PC: 1/2/3 키로 바로 고른다 (숫자키는 skill1~3 명령으로 들어온다)
-      SKILL_ACTIONS.forEach((action, i) => {
+      // 카드가 4장(아트리아의 길)이면 4번째는 4키(궁극기 명령)
+      (['skill1', 'skill2', 'skill3', 'ultimate'] as const).forEach((action, i) => {
         if (frame.pressed.has(action) && this.run.ctx.uiMode === 'pc') this.pickCard(i);
       });
     } else if (this.run.modal === 'inventory') {
@@ -104,7 +107,26 @@ export class Progression {
       bus.emit('cardsShow', { titleKey: 'card.title.evolution', cards, reroll: null });
       return;
     }
+    if (next.kind === 'path') {
+      // 각성자의 길: 첫 선택은 길 3장(리롤 가능), 그 뒤로는 고른 길 한 장
+      const st = p.overflow?.path;
+      if (!st) return this.openNextCards();
+      const cards = pathCards(rng, st, d.overflow.paths);
+      this.currentCards = cards;
+      this.run.setModal('cards');
+      const cost = d.cards.rerollCost;
+      bus.emit('cardsShow', { titleKey: st.id ? 'card.title.pathLevel' : 'card.title.path', cards, reroll: st.id ? null : { cost, enabled: !this.rerolled && p.coins >= cost, used: this.rerolled } });
+      return;
+    }
     const cards: AnyCard[] = next.kind === 'skill' ? this.drawSkills(rng) : this.drawItems(rng);
+    // 오버플로우: 각성자의 길 해금·길 카드 (스킬 카드가 있으면 그다음 창, 없으면 이 창이 길 카드)
+    if (next.kind === 'skill' && this.pathOpen(cards.length === 0)) {
+      if (cards.length === 0) {
+        this.currentOffer = { kind: 'path', boss: next.boss };
+        return this.showCards();
+      }
+      if (this.offerQueue[0]?.kind !== 'path') this.offerQueue.unshift({ kind: 'path', boss: next.boss });
+    }
     // 고를 것이 없으면(스킬 만렙·아이템 소진) 건너뛴다
     if (cards.length === 0) {
       this.openNextCards();
@@ -124,15 +146,38 @@ export class Progression {
     const d = this.run.ctx.data;
     const p = this.run.session.player;
     const job = d.jobs.jobs.find((j) => j.id === p.job)!;
-    return drawSkillCards(rng, p.loadout, d.skills, d.cards, (id) => isSkillImplemented(id) && skillAllowed(findSkill(d.skills, id), job, p.advancement));
+    // 아트리아의 길: 모든 직업의 스킬
+    const any = this.run.paths.on('atria');
+    return drawSkillCards(rng, p.loadout, d.skills, { ...d.cards, cardCount: this.cardCount() }, (id) => isSkillImplemented(id) && (any || skillAllowed(findSkill(d.skills, id), job, p.advancement)));
+  }
+
+  /** 카드 수 (아트리아의 길이면 늘어난다) */
+  private cardCount(): number {
+    const atria = this.run.ctx.data.overflow.paths.paths.find((x) => x.id === 'atria');
+    return this.run.paths.on('atria') ? atria?.cardCount ?? this.run.ctx.data.cards.cardCount : this.run.ctx.data.cards.cardCount;
+  }
+
+  /** 각성자의 길이 열려 있는가. 오버플로우에서 고를 스킬이 없거나(noSkills), 마기법사가 한 학파 스킬을 모두 최대로 올리면 이때 연다 */
+  private pathOpen(noSkills: boolean): boolean {
+    const d = this.run.ctx.data;
+    const p = this.run.session.player;
+    const ovf = p.overflow;
+    if (!ovf) return false;
+    if (ovf.path?.unlocked) return true;
+    const job = d.jobs.jobs.find((j) => j.id === p.job)!;
+    const mastered = p.job === 'magiMage' && schoolMastered(p.loadout, d.skills.skills, job.id, job.advancements.map((a) => a.id), d.skills.maxLevel, isSkillImplemented);
+    if (!noSkills && !mastered) return false;
+    ovf.path = { ...newPathState(), unlocked: true };
+    bus.emit('toast', { text: this.run.ctx.t('path.unlocked') });
+    return true;
   }
 
   /** 아이템 카드: 아이템 상자와 같은 가중치 */
   private drawItems(rng: Rng): AnyCard[] {
     const d = this.run.ctx.data;
     const p = this.run.session.player;
-    const weights = effectiveWeights(chapterWeights(d.items.treasureWeights, contentChapter(this.run.session.stage)), p.lootShift);
-    return itemChoices(rng, weights, d.loot.mythicChance, d.items, new Set(p.itemsObtained), d.cards.cardCount, { chance: p.meta.awakenItemChance ?? 0, wanted: this.wantedAwakenItems() }).map((itemId) => ({ kind: 'item', itemId }));
+    const weights = this.run.paths.lootWeights(effectiveWeights(chapterWeights(d.items.treasureWeights, contentChapter(this.run.session.stage)), p.lootShift));
+    return itemChoices(rng, weights, this.run.paths.mythic(d.loot.mythicChance), d.items, new Set(p.itemsObtained), this.cardCount(), { chance: p.meta.awakenItemChance ?? 0, wanted: this.wantedAwakenItems() }).map((itemId) => ({ kind: 'item', itemId }));
   }
 
   /** 가진 스킬·궁극기의 각성 요구 아이템 중 아직 없는 것 (카드 표시·각성 아이템 탐지) */
@@ -192,7 +237,7 @@ export class Progression {
   rerollCards(): void {
     const p = this.run.session.player;
     const cost = this.run.ctx.data.cards.rerollCost;
-    if (this.run.modal !== 'cards' || this.rerolled || !this.currentOffer || this.currentOffer.kind === 'school' || this.currentOffer.kind === 'evolution' || p.coins < cost) return;
+    if (this.run.modal !== 'cards' || this.rerolled || !this.currentOffer || this.currentOffer.kind === 'school' || this.currentOffer.kind === 'evolution' || (this.currentOffer.kind === 'path' && p.overflow?.path?.id) || p.coins < cost) return;
     p.coins -= cost;
     this.rerolled = true;
     this.showCards();
@@ -205,6 +250,11 @@ export class Progression {
     if (card.kind === 'item') {
       this.run.loot.giveItem(card.itemId);
       this.checkAwakenings(() => this.openNextCards());
+      return;
+    }
+    if (card.kind === 'path') {
+      this.run.paths.pick(card.pathId);
+      this.openNextCards();
       return;
     }
     if (card.kind === 'evolution') {
@@ -414,6 +464,7 @@ export class Progression {
 
   openInventory(): void {
     if (this.run.modal || this.run.session.outcome) return;
+    this.run.session.statView = statSummary(this.run);
     this.run.setModal('inventory');
   }
 

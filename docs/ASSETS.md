@@ -8,7 +8,7 @@
 - 애니메이션(플레이어·적): `"anims": { "idle": { "from", "to", "fps" }, "move": { ... } }`(프레임 번호 0부터). 그림은 오른쪽을 보게 그리고(왼쪽이면 `"facing": "left"`), 움직이는 방향에 따라 좌우로 뒤집는다.
 - item·icon은 게임 화면이 아니라 카드·인벤토리·HUD 아이콘이다. tile은 한 장을 반복해서 깐다(문은 잠겼을 때만 보인다).
 
-전체 938개 · 그림 있음 927개
+전체 943개 · 그림 있음 932개
 
 ## player (9)
 
@@ -676,7 +676,7 @@
 | `item_debuff_acro_crimson_eye` | 붉은 눈 | 8×8 | center | #ff1a30 | mku/item_debuff_acro_crimson_eye.png (1프레임) |
 | `item_debuff_acro_broken_mirror` | 깨진 거울 | 8×8 | center | #ff7a86 | mku/item_debuff_acro_broken_mirror.png (1프레임) |
 
-## icon (123)
+## icon (128)
 
 | 키 | 이름 | 권장 크기 | 기준점 | 지금 색 | 그림 |
 | --- | --- | --- | --- | --- | --- |
@@ -797,6 +797,11 @@
 | `icon_evo_bossRegen` | 보스 재생 코어 | 16×16 | center | #ff3a4a | mku/icon_evo_bossRegen.png (1프레임) |
 | `icon_evo_bossOverdrive` | 보스 초월 출력 | 16×16 | center | #ff3a4a | mku/icon_evo_bossOverdrive.png (1프레임) |
 | `icon_evo_overloadAccum` | 과부하 누적 | 16×16 | center | #ff3a4a | mku/icon_evo_overloadAccum.png (1프레임) |
+| `path_rasalgethi` | 라스알게티의 길 | 16×16 | center | #ff8a4a | mku/path_rasalgethi.png (1프레임) |
+| `path_sirius` | 시리우스의 길 | 16×16 | center | #9ad8ff | mku/path_sirius.png (1프레임) |
+| `path_regulus` | 레굴루스의 길 | 16×16 | center | #ffd65a | mku/path_regulus.png (1프레임) |
+| `path_betelgeuse` | 베텔기우스의 길 | 16×16 | center | #ff5a6a | mku/path_betelgeuse.png (1프레임) |
+| `path_atria` | 아트리아의 길 | 16×16 | center | #c8a0ff | mku/path_atria.png (1프레임) |
 | `hud_imprint_frame` | 개전 각인 칸 틀 | 31×31 | center | #7fd8ff | mku/hud_imprint_frame.png (1프레임) |
 | `hud_imprint_frame_gold` | 개전 각인 칸 틀(공명) | 31×31 | center | #ffe27a | mku/hud_imprint_frame_gold.png (1프레임) |
 | `icon_gemini` | 미모사 제미니 (icon) | 16×16 | center | #4ab0ff | mku/icon_gemini.png (1프레임) |

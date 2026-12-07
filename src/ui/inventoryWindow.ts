@@ -4,6 +4,7 @@
  * 설명: 스킬·궁극기·아이템을 누르면 그 옆에 설명 카드가 뜬다(다시 누르거나 바깥을 누르면 닫힘, 모바일은 아래에서).
  * 스킬 교체: 끌어다 놓기(PC) 또는 스킬 탭 → 칸 탭. 모바일은 화면이 낮아 세 칸을 탭으로 나눈다.
  */
+import { hackCost, hackMaxed, pathLevelText, type PathState } from '../systems/paths';
 import { applyArtIcon } from './artIcon';
 import { imprintText, skillTextValues } from './skillText';
 import { activeImprint } from '../systems/magiMage';
@@ -191,12 +192,32 @@ export class InventoryWindow {
     const advChip = this.line('iw-adv', adv ? t(adv.nameKey) : t('settlement.noAdv'));
     if (adv?.color) advChip.style.setProperty('--accent', adv.color);
     who.append(this.line('iw-job', job ? t(job.nameKey) : p.job), advChip, this.line('iw-coins', t('inventory.coins', { coins: p.coins })));
+    // 각성자의 길 (오버플로우)
+    const path = p.overflow?.path;
+    const pathDef = path?.id ? d.overflow.paths.paths.find((x) => x.id === path.id) : undefined;
+    if (path && pathDef) {
+      const chip = this.line('iw-adv iw-path', `${t(pathDef.nameKey)} Lv${pathLevelText(path.level, d.overflow.paths.displayMaxLevel)}`);
+      chip.style.setProperty('--accent', pathDef.color);
+      who.append(chip);
+    }
     hero.append(face, who);
     const bars = d.ui.hud.bars;
     const meters = document.createElement('div');
     meters.className = 'iw-meters';
     meters.append(this.meter(t('inventory.hp'), p.hp, p.maxHp, bars.hpColor), this.meter(t('inventory.sanity'), p.sanity, p.sanityMax, bars.sanityColor), this.meter(t('inventory.energy'), p.energy, p.energyMax, bars.energyColor));
     el.append(hero, meters);
+    // 늘어난 중요 스탯: 체력·피해·에너지 등 바뀐 것만 칩으로
+    if (s.statView.length) {
+      const stats = document.createElement('div');
+      stats.className = 'iw-stats';
+      for (const l of s.statView) {
+        const chip = document.createElement('div');
+        chip.className = `iw-stat${l.good ? '' : ' bad'}`;
+        chip.append(this.line('', t(l.key)), this.line('iw-stat-v', l.value));
+        stats.appendChild(chip);
+      }
+      el.append(stats);
+    }
 
     const weapons = document.createElement('div');
     weapons.className = 'iw-weapons';
@@ -216,7 +237,33 @@ export class InventoryWindow {
       buffs.appendChild(chip);
     }
     el.append(this.line('iw-sub', t('inventory.buffs')), buffs);
+    if (path?.id === 'regulus') el.append(this.line('iw-sub', t('hack.title')), this.hackShop(path, p.coins));
     return el;
+  }
+
+  /** 해킹 상점 (레굴루스의 길): 마기 입자로 산다 */
+  private hackShop(path: PathState, coins: number): HTMLDivElement {
+    const t = this.ctx.t;
+    const box = document.createElement('div');
+    box.className = 'iw-hacks';
+    box.append(this.line('iw-hint', t('hack.hint')));
+    for (const h of this.ctx.data.overflow.paths.hacks) {
+      const n = path.hacks[h.id] ?? 0;
+      const cost = hackCost(h, n);
+      const maxed = hackMaxed(h, n);
+      const row = document.createElement('div');
+      row.className = 'iw-hack';
+      const info = document.createElement('div');
+      info.append(this.line('iw-hack-name', `${t(`hack.${h.id}`)} ${t('hack.level', { n })}`), this.line('iw-hack-desc', t(`hack.${h.id}.desc`, { v: Number((h.value * Math.max(1, n) * 100).toFixed(1)) })));
+      const btn = document.createElement('button');
+      btn.className = 'iw-hack-buy';
+      btn.textContent = maxed ? t('hack.max') : `◆ ${cost}`;
+      btn.disabled = maxed || coins < cost;
+      btn.addEventListener('click', () => bus.emit('hackBuy', { id: h.id }));
+      row.append(info, btn);
+      box.appendChild(row);
+    }
+    return box;
   }
 
   /** 오른쪽 위: 스킬 칸과 보관 목록 */

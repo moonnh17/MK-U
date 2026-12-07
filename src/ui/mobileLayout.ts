@@ -3,7 +3,7 @@ import type { MobileLayoutData } from '../types/data';
 
 export type TouchControlId = Extract<
   ButtonAction,
-  'attack' | 'dodge' | 'weaponSpecial' | 'skill1' | 'skill2' | 'skill3' | 'ultimate' | 'swapWeapon' | 'inventory' | 'pause' | 'map'
+  'attack' | 'dodge' | 'weaponSpecial' | 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'ultimate' | 'swapWeapon' | 'inventory' | 'pause' | 'map'
 >;
 
 export interface ControlRect {
@@ -56,6 +56,8 @@ export function layoutMobileControls(viewW: number, viewH: number, c: MobileLayo
     skill2: skill(d2),
     skill3: skill(d3),
     ultimate: circle(cx + ultR * Math.cos(ultRad), cy + ultR * Math.sin(ultRad), c.ultimateDp),
+    // 4번째 스킬 (아트리아의 길): 궁극기와 같은 바깥 고리
+    skill4: circle(cx + ultR * Math.cos((c.skill4Deg * Math.PI) / 180), cy + ultR * Math.sin((c.skill4Deg * Math.PI) / 180), c.skillDp),
     swapWeapon: circle(swapCx, swapCy, c.swapDp),
     dodge: circle(swapCx, swapCy - c.swapDp / 2 - c.gapDp - c.dodgeDp / 2, c.dodgeDp),
     weaponSpecial: circle(swapCx - c.swapDp / 2 - c.gapDp - c.specialDp / 2, viewH - m - c.specialDp / 2, c.specialDp),

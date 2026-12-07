@@ -29,7 +29,7 @@ export function newRunRecord(): RunRecord {
   return { kills: 0, eliteKills: 0, bossKills: [], hiddenBossKills: [], spires: 0, stagesCleared: 0, playSec: 0, shards: 0, newCutscenes: [], bonusCrystals: 0 };
 }
 
-export type CrystalKey = 'stages' | 'midBoss' | 'chapterBoss' | 'elites' | 'spires' | 'hiddenBosses' | 'evolution';
+export type CrystalKey = 'stages' | 'midBoss' | 'chapterBoss' | 'elites' | 'spires' | 'hiddenBosses' | 'evolution' | 'path';
 
 export interface CrystalLine {
   key: CrystalKey;
@@ -49,7 +49,8 @@ export interface CrystalResult {
  * 결정 계산. runClear: 3-5 보스까지 잡은 런 클리어일 때만 합계 × clearMultiplier.
  * 보스는 스테이지 번호로 X-2(중간보스)·X-5(챕터보스)를 나눈다.
  */
-export function crystalBreakdown(r: RunRecord, runClear: boolean, rules: CrystalRules): CrystalResult {
+/** pathBonus: 레굴루스의 길 결정 추가 비율 (줄 합에 곱해 한 줄로 더한다) */
+export function crystalBreakdown(r: RunRecord, runClear: boolean, rules: CrystalRules, pathBonus = 0): CrystalResult {
   const stages = Object.keys(rules.bossByStage)
     .map(Number)
     .sort((a, b) => a - b);
@@ -68,6 +69,7 @@ export function crystalBreakdown(r: RunRecord, runClear: boolean, rules: Crystal
   ];
   // 오버플로우 진화 카드 보상 (있을 때만 한 줄)
   if (r.bonusCrystals > 0) lines.push({ key: 'evolution', count: 1, amount: r.bonusCrystals });
+  if (pathBonus > 0) lines.push({ key: 'path', count: Math.round(pathBonus * 100), amount: Math.round(lines.reduce((s, l) => s + l.amount, 0) * pathBonus) });
   const subtotal = lines.reduce((s, l) => s + l.amount, 0);
   const total = runClear ? Math.round(subtotal * rules.clearMultiplier) : subtotal;
   return { lines, subtotal, bonus: total - subtotal, total };

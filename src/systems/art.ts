@@ -180,6 +180,7 @@ export function collectAssets(d: GameData): AssetRef[] {
   const evoColor = d.ui.hud.overflow.color;
   for (const e of d.overflow.evolution.evolutions) add('icon', { spriteKey: artKeys.evoIcon(e.id), color: evoColor, size: ICON_SIZE }, `evo.${e.id}.name`);
   add('icon', { spriteKey: artKeys.evoIcon(d.overflow.evolution.overloadCard.id), color: evoColor, size: ICON_SIZE }, `evo.${d.overflow.evolution.overloadCard.id}.name`);
+  for (const p of d.overflow.paths.paths) add('icon', { spriteKey: p.iconKey, color: p.color, size: ICON_SIZE }, p.nameKey);
   add('icon', d.ui.hud.skillbar.imprintFrame, 'asset.imprintFrame');
   add('icon', d.ui.hud.skillbar.imprintFrameResonance, 'asset.imprintFrameResonance');
   add('icon', { spriteKey: artKeys.geminiIcon, color: d.gemini.color, size: ICON_SIZE }, 'gemini.name', '#icon');

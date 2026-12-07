@@ -61,6 +61,50 @@ export interface OverflowData {
   mimosa: MimosaData;
   acro: AcroData;
   kaiserLearning: KaiserLearningData;
+  paths: AwakenedPathsData;
+}
+
+// ---------- 각성자의 길 (오버플로우 전용) ----------
+
+export type PathId = 'rasalgethi' | 'sirius' | 'regulus' | 'betelgeuse' | 'atria';
+
+/**
+ * 길 하나. values: 레벨마다 더하는 값 (레벨 × 값, caps가 있으면 그 위로 못 감).
+ * rasalgethi: meleeDamage·lifesteal, convertRatio(다른 피해 증가 → 근접 피해 비율) / sirius: uniqueWeight(아이템·무기 유니크 가중치), mythicChance /
+ * regulus: coinGain·crystalGain·damagePerCoin(마기 입자 1개당 주는 피해) / betelgeuse: skillDamage·skillCooldown·magicEcho(스킬 적중 피해 × (1+마기 피해) 비율 추가) /
+ * atria: perSkillDamage(보유 스킬 하나당 스킬 피해), activeSlots·cardCount
+ */
+export interface PathDef {
+  id: PathId;
+  nameKey: string;
+  descKey: string;
+  color: string;
+  iconKey: string;
+  values: Record<string, number>;
+  caps?: Record<string, number>;
+  convertRatio?: number;
+  activeSlots?: number;
+  cardCount?: number;
+}
+
+/** 해킹 상점 (레굴루스): 살 때마다 value씩, 값은 baseCost × growth^산 횟수 (반올림) */
+export interface HackDef {
+  id: string;
+  kind: 'damage' | 'enemyHp' | 'enemyDamage' | 'coinGain';
+  value: number;
+  baseCost: number;
+  growth: number;
+  /** 최대 구매 횟수 (없으면 무한) */
+  max?: number;
+}
+
+export interface AwakenedPathsData {
+  /** 첫 선택에 보이는 길 수 */
+  offerCount: number;
+  /** 레벨 표시 상한 (넘으면 99+, 효과는 계속 오른다) */
+  displayMaxLevel: number;
+  paths: PathDef[];
+  hacks: HackDef[];
 }
 
 /** 재현 실험이 스킬을 보스 규모로 따라 하는 모양 */

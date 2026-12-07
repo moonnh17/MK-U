@@ -72,7 +72,7 @@ export class UIScene extends Phaser.Scene {
     );
     for (const tab of buildDebugTabs(this.ctx)) this.debugPanel.addTab(tab);
     this.debugPanel.setVisible(this.ctx.debug);
-    this.touchSkillLabels = ['1', '2', '3', this.ctx.t('mobile.ultimate')];
+    this.touchSkillLabels = ['1', '2', '3', this.ctx.t('mobile.ultimate'), '', '4'];
     this.touchSkills = new TouchSkills(this.ctx.touch, ui, this.touchSkillLabels);
 
     this.unsubs.push(

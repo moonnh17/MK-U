@@ -7,6 +7,7 @@ import { findSkill, skillValues } from '../systems/skills';
 import { skillTags, tagBadges, type TagBadge } from '../systems/tags';
 import { itemDescText } from './itemCard';
 import { artKeys } from '../systems/art';
+import { pathLevelText } from '../systems/paths';
 
 export interface CardView {
   /** 신규 · 액티브 / Lv1 → Lv2 / 각성 / 스탯 */
@@ -29,6 +30,8 @@ export interface CardView {
   accent: string;
   /** 등급 꾸밈(도감과 같다): legendary·unique는 불꽃, mythic은 빛줄기. 없으면 꾸밈 없음 */
   fx?: 'legendary' | 'unique' | 'mythic';
+  /** 각성자의 길 카드: 흰 번쩍임·흩날리는 빛 */
+  path?: boolean;
   /** 띠 오른쪽에 붙는 등급 이름 (아이템·진화) */
   gradeLabel?: string;
   /** 계열 (스탯 카드는 빈 문자열) */
@@ -64,6 +67,30 @@ export function describeCard(card: AnyCard, player: PlayerState, ctx: GameContex
       fx: 'unique',
       school: '',
       icon: ult ? { color: adv.color, key: artKeys.ultimateIcon(ult.id), artOnly: true } : undefined,
+    };
+  }
+  if (card.kind === 'path') {
+    // 각성자의 길: 이 레벨에서의 수치 (상한 적용)를 %로
+    const P = d.overflow.paths;
+    const def = P.paths.find((x) => x.id === card.pathId)!;
+    const vals: Record<string, string> = {};
+    for (const [k, v] of Object.entries(def.values)) {
+      const cap = def.caps?.[k];
+      const n = cap === undefined ? v * card.level : Math.min(cap, v * card.level);
+      vals[k] = String(Number((n * 100).toFixed(2)));
+    }
+    const first = !player.overflow?.path?.id;
+    return {
+      kindLabel: t('card.path'),
+      name: t(def.nameKey),
+      subName: '',
+      levelText: first ? t('card.path.choose') : `Lv${pathLevelText(card.level - 1, P.displayMaxLevel)} → Lv${pathLevelText(card.level, P.displayMaxLevel)}`,
+      desc: t(def.descKey, vals),
+      badges: [],
+      accent: def.color,
+      path: true,
+      school: '',
+      icon: { color: def.color, key: def.iconKey },
     };
   }
   if (card.kind === 'evolution') {

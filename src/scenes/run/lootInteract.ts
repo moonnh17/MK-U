@@ -217,14 +217,24 @@ export class LootInteract {
   rollWeaponItem(weights: Partial<Record<GradeId, number>>, label: string, exclude: readonly string[] = [], noMythic = false): WeaponItem {
     const d = this.run.ctx.data;
     const rng = Rng.derive(this.run.ctx.config.seed, `${label}-${this.run.session.stage.chapter}-${this.run.session.stage.stage}-${this.lootSeq++}`);
-    const grade = rollGrade(rng, weights, noMythic ? 0 : d.loot.mythicChance);
-    return rollWeapon(rng, grade, d.weapons.weapons, d.weapons.options, d.groupMultipliers, d.loot.uniqueWeaponFallback, exclude);
+    const grade = rollGrade(rng, this.run.paths.lootWeights(weights), noMythic ? 0 : this.run.paths.mythic(d.loot.mythicChance));
+    // 라스알게티: 원거리 무기는 나오지 않는다
+    const ex = this.run.paths.on('rasalgethi') ? [...exclude, ...d.weapons.weapons.filter((w) => this.run.paths.isRanged(plainWeapon(w))).map((w) => w.id)] : exclude;
+    return rollWeapon(rng, grade, d.weapons.weapons, d.weapons.options, d.groupMultipliers, d.loot.uniqueWeaponFallback, ex);
+  }
+
+  /** 라스알게티: 원거리 무기는 들 수 없다 */
+  private rangedBlocked(item: WeaponItem): boolean {
+    if (!this.run.paths.on('rasalgethi') || !this.run.paths.isRanged(item)) return false;
+    this.run.toastThrottled(this.run.ctx.t('path.noRanged'));
+    return true;
   }
 
   interact(): void {
     const t = this.run.ctx.t;
     const fw = this.nearestFloorWeapon();
     if (fw) {
+      if (this.rangedBlocked(fw.item)) return;
       this.floorWeapons = this.floorWeapons.filter((x) => x !== fw);
       const { x, y } = fw;
       fw.destroy();
@@ -240,6 +250,7 @@ export class LootInteract {
     const stand = this.nearStand();
     if (stand) {
       const p = this.run.session.player;
+      if (this.rangedBlocked(stand.stock.weapon)) return;
       if (!canBuy(p.coins, stand.stock)) {
         this.run.toastThrottled(t('merchant.noCoins'));
         return;
@@ -341,8 +352,8 @@ export class LootInteract {
     if (!id) {
       const { stage } = this.run.session;
       const rng = Rng.derive(this.run.ctx.config.seed, `item-${stage.chapter}-${stage.stage}-${this.lootSeq++}`);
-      const weights = effectiveWeights(chest.weights, p.lootShift);
-      id = (rollWanted(rng, p.meta.awakenItemChance ?? 0, this.run.progression.wantedAwakenItems()) ?? rollItem(rng, weights, chest.noMythic ? 0 : d.loot.mythicChance, d.items, new Set(p.itemsObtained))) ?? undefined;
+      const weights = this.run.paths.lootWeights(effectiveWeights(chest.weights, p.lootShift));
+      id = (rollWanted(rng, p.meta.awakenItemChance ?? 0, this.run.progression.wantedAwakenItems()) ?? rollItem(rng, weights, chest.noMythic ? 0 : this.run.paths.mythic(d.loot.mythicChance), d.items, new Set(p.itemsObtained))) ?? undefined;
     }
     if (id) {
       this.giveItem(id);

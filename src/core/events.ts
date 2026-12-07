@@ -125,6 +125,8 @@ export interface GameEvents {
   saveChanged: Record<string, never>;
   /** 인벤토리 아이템 탭: 그 슬롯의 무기를 발밑에 버린다 */
   inventoryDropWeapon: { slot: 0 | 1 };
+  /** 해킹 상점 (레굴루스의 길) */
+  hackBuy: { id: string };
   inventoryDiscardItem: { id: string };
   /** 인벤토리 열기 요청(보관 알림의 버튼) / 닫기 요청(닫기 버튼) */
   inventoryOpenRequest: Record<string, never>;

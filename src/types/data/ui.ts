@@ -20,6 +20,8 @@ export interface MobileLayoutData {
   skillFanDeg: [number, number, number];
   /** 궁극기 방향(도). 스킬 부채꼴 바깥쪽에 놓인다 */
   ultimateDeg: number;
+  /** 4번째 스킬 칸 방향(도, 아트리아의 길). 궁극기와 같은 바깥 고리 */
+  skill4Deg: number;
   minimapTab: { widthDp: number; heightDp: number };
   joystick: { radiusDp: number; knobDp: number; deadZone: number };
 }
